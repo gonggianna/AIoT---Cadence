@@ -1,0 +1,13 @@
+{
+  "session_id": "walk-01",
+  "sample_id": "42",
+  "observed_at_ms": 12000,
+  "scene": { "label": "outdoor_street", "score": 0.82 },
+  "sound_events": [
+    { "label": "traffic", "score": 0.78 },
+    { "label": "speech", "score": 0.61 },
+    { "label": "footsteps", "score": 0.32 }
+  ],
+  "activity": "walking",
+  "change": { "state": "confirmed", "event_id": "change-03" }
+}

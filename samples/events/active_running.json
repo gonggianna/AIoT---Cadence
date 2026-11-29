@@ -1,0 +1,12 @@
+{
+  "session_id": "run-01",
+  "sample_id": "88",
+  "observed_at_ms": 45000,
+  "scene": { "label": "gym", "score": 0.89 },
+  "sound_events": [
+    { "label": "footsteps", "score": 0.74 },
+    { "label": "music", "score": 0.55 }
+  ],
+  "activity": "running",
+  "change": { "state": "confirmed", "event_id": "change-run-01" }
+}

@@ -1,0 +1,62 @@
+{
+  "description": "Configurable mapping from Places365 scene labels, YAMNet sound labels, and IMU activity labels to target music energy [0, 1] and crossfade timing rules.",
+  "min_scene_score": 0.45,
+  "min_sound_score": 0.45,
+  "neutral_energy": 0.5,
+  "activity_energy": {
+    "stationary": 0.25,
+    "walking": 0.6,
+    "running": 0.9
+  },
+  "scene_energy": {
+    "quiet_indoor": 0.22,
+    "indoor_quiet": 0.22,
+    "library": 0.2,
+    "bedroom": 0.2,
+    "study": 0.22,
+    "office": 0.28,
+    "cafe": 0.38,
+    "indoor_social": 0.45,
+    "outdoor_park": 0.48,
+    "park": 0.48,
+    "campus": 0.52,
+    "outdoor": 0.58,
+    "outdoor_street": 0.62,
+    "street": 0.62,
+    "downtown": 0.65,
+    "transit": 0.65,
+    "subway": 0.68,
+    "gym": 0.88,
+    "track": 0.9,
+    "stadium": 0.88,
+    "unknown": null
+  },
+  "sound_energy_nudge": {
+    "silence": -0.1,
+    "quiet": -0.1,
+    "nature": -0.06,
+    "birds": -0.05,
+    "rain": -0.05,
+    "speech": 0.0,
+    "chatter": 0.03,
+    "footsteps": 0.05,
+    "traffic": 0.08,
+    "siren": 0.12,
+    "crowd": 0.1,
+    "music": 0.05
+  },
+  "max_sound_nudge": 0.12,
+  "fade_policy": {
+    "default_mode": "auto",
+    "sudden_fade_ms": 3000,
+    "gradual_fade_ms": 10000,
+    "sudden_energy_delta_threshold": 0.3,
+    "min_fade_ms": 500,
+    "max_fade_ms": 30000
+  },
+  "queue_policy": {
+    "queue_size": 5,
+    "hysteresis_energy_epsilon": 0.05,
+    "min_confirmed_cooldown_ms": 0
+  }
+}

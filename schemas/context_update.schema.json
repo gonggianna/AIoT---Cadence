@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cadence.local/schemas/context_update.schema.json",
+  "title": "Cadence Context Update (Inference -> Recommendation)",
+  "description": "Semantic context observation emitted by Member A inference and consumed by Member C recommendation. Matches Cadence Model and Interface Specification v1.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "session_id",
+    "sample_id",
+    "observed_at_ms",
+    "scene",
+    "sound_events",
+    "activity",
+    "change"
+  ],
+  "properties": {
+    "session_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Identifier shared across a continuous recording or live session."
+    },
+    "sample_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Unique sample identifier within the session."
+    },
+    "observed_at_ms": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Integer milliseconds elapsed from the start of the session."
+    },
+    "scene": {
+      "description": "Best mapped Places365 scene label and confidence score, or null if image inference was unavailable.",
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["label", "score"],
+          "properties": {
+            "label": { "type": "string", "minLength": 1 },
+            "score": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        }
+      ]
+    },
+    "sound_events": {
+      "description": "Top-k unique mapped YAMNet sound candidates sorted by descending score, empty array if none detected, or null if audio inference was unavailable.",
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label", "score"],
+            "properties": {
+              "label": { "type": "string", "minLength": 1 },
+              "score": { "type": "number", "minimum": 0, "maximum": 1 }
+            }
+          }
+        }
+      ]
+    },
+    "activity": {
+      "type": "string",
+      "enum": ["stationary", "walking", "running", "unknown"],
+      "description": "Classified user motion state."
+    },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state"],
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": ["stable", "candidate", "confirmed"],
+          "description": "Persistence state of the context change detector."
+        },
+        "event_id": {
+          "type": ["string", "null"],
+          "minLength": 1,
+          "description": "Present and non-empty only when state is 'confirmed'."
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "state": { "const": "confirmed" } } },
+          "then": {
+            "required": ["event_id"],
+            "properties": { "event_id": { "type": "string", "minLength": 1 } }
+          }
+        },
+        {
+          "if": { "properties": { "state": { "enum": ["stable", "candidate"] } } },
+          "then": {
+            "properties": { "event_id": { "type": "null" } }
+          }
+        }
+      ]
+    }
+  }
+}

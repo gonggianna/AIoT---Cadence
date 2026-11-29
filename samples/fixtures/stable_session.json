@@ -1,0 +1,47 @@
+[
+  {
+    "session_id": "stable-01",
+    "sample_id": "01",
+    "observed_at_ms": 2000,
+    "scene": { "label": "library", "score": 0.88 },
+    "sound_events": [{ "label": "silence", "score": 0.82 }],
+    "activity": "stationary",
+    "change": { "state": "stable" }
+  },
+  {
+    "session_id": "stable-01",
+    "sample_id": "02",
+    "observed_at_ms": 4000,
+    "scene": { "label": "library", "score": 0.85 },
+    "sound_events": [{ "label": "speech", "score": 0.35 }],
+    "activity": "stationary",
+    "change": { "state": "stable" }
+  },
+  {
+    "session_id": "stable-01",
+    "sample_id": "03",
+    "observed_at_ms": 6000,
+    "scene": { "label": "outdoor_street", "score": 0.52 },
+    "sound_events": [{ "label": "traffic", "score": 0.50 }],
+    "activity": "stationary",
+    "change": { "state": "candidate" }
+  },
+  {
+    "session_id": "stable-01",
+    "sample_id": "04",
+    "observed_at_ms": 8000,
+    "scene": null,
+    "sound_events": null,
+    "activity": "unknown",
+    "change": { "state": "stable" }
+  },
+  {
+    "session_id": "stable-01",
+    "sample_id": "05",
+    "observed_at_ms": 10000,
+    "scene": { "label": "library", "score": 0.90 },
+    "sound_events": [],
+    "activity": "stationary",
+    "change": { "state": "stable" }
+  }
+]

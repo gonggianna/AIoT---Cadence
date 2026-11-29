@@ -1,0 +1,12 @@
+{
+  "session_id": "demo-quiet-01",
+  "sample_id": "01",
+  "observed_at_ms": 5000,
+  "scene": { "label": "quiet_indoor", "score": 0.91 },
+  "sound_events": [
+    { "label": "silence", "score": 0.84 },
+    { "label": "speech", "score": 0.18 }
+  ],
+  "activity": "stationary",
+  "change": { "state": "confirmed", "event_id": "change-quiet-01" }
+}

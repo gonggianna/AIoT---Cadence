@@ -1,0 +1,69 @@
+[
+  {
+    "session_id": "walk-01",
+    "sample_id": "10",
+    "observed_at_ms": 2000,
+    "scene": { "label": "quiet_indoor", "score": 0.92 },
+    "sound_events": [{ "label": "silence", "score": 0.80 }],
+    "activity": "stationary",
+    "change": { "state": "stable" }
+  },
+  {
+    "session_id": "walk-01",
+    "sample_id": "25",
+    "observed_at_ms": 8000,
+    "scene": { "label": "outdoor_street", "score": 0.74 },
+    "sound_events": [
+      { "label": "traffic", "score": 0.65 },
+      { "label": "footsteps", "score": 0.42 }
+    ],
+    "activity": "walking",
+    "change": { "state": "candidate" }
+  },
+  {
+    "session_id": "walk-01",
+    "sample_id": "42",
+    "observed_at_ms": 12000,
+    "scene": { "label": "outdoor_street", "score": 0.82 },
+    "sound_events": [
+      { "label": "traffic", "score": 0.78 },
+      { "label": "speech", "score": 0.61 },
+      { "label": "footsteps", "score": 0.32 }
+    ],
+    "activity": "unknown",
+    "change": { "state": "confirmed", "event_id": "change-03" }
+  },
+  {
+    "session_id": "walk-01",
+    "sample_id": "43",
+    "observed_at_ms": 13000,
+    "scene": { "label": "outdoor_street", "score": 0.84 },
+    "sound_events": [
+      { "label": "traffic", "score": 0.79 },
+      { "label": "speech", "score": 0.58 }
+    ],
+    "activity": "walking",
+    "change": { "state": "confirmed", "event_id": "change-03" }
+  },
+  {
+    "session_id": "walk-01",
+    "sample_id": "60",
+    "observed_at_ms": 25000,
+    "scene": null,
+    "sound_events": null,
+    "activity": "unknown",
+    "change": { "state": "stable" }
+  },
+  {
+    "session_id": "walk-01",
+    "sample_id": "75",
+    "observed_at_ms": 38000,
+    "scene": { "label": "gym", "score": 0.90 },
+    "sound_events": [
+      { "label": "footsteps", "score": 0.76 },
+      { "label": "music", "score": 0.60 }
+    ],
+    "activity": "running",
+    "change": { "state": "confirmed", "event_id": "change-04" }
+  }
+]

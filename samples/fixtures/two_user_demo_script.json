@@ -1,0 +1,77 @@
+{
+  "description": "Sequential two-user demo rehearsal sequences aligned with Section 6 of Cadence Semester Execution Plan (one wearable filmed sequentially).",
+  "sequences": [
+    {
+      "shot_label": "User A — Warm acoustic (sequential session A)",
+      "profile": "atmospheric",
+      "updates": [
+        {
+          "session_id": "demo-userA-01",
+          "sample_id": "A1",
+          "observed_at_ms": 1000,
+          "scene": { "label": "quiet_indoor", "score": 0.93 },
+          "sound_events": [{ "label": "silence", "score": 0.85 }],
+          "activity": "stationary",
+          "change": { "state": "stable" }
+        },
+        {
+          "session_id": "demo-userA-01",
+          "sample_id": "A2",
+          "observed_at_ms": 15000,
+          "scene": { "label": "outdoor_street", "score": 0.86 },
+          "sound_events": [
+            { "label": "traffic", "score": 0.77 },
+            { "label": "footsteps", "score": 0.52 }
+          ],
+          "activity": "walking",
+          "change": { "state": "confirmed", "event_id": "userA-change-01" }
+        },
+        {
+          "session_id": "demo-userA-01",
+          "sample_id": "A3",
+          "observed_at_ms": 40000,
+          "scene": { "label": "outdoor_park", "score": 0.84 },
+          "sound_events": [{ "label": "birds", "score": 0.70 }],
+          "activity": "running",
+          "change": { "state": "confirmed", "event_id": "userA-change-02" }
+        }
+      ]
+    },
+    {
+      "shot_label": "User B — Rhythm-forward (sequential session B, comparable surroundings)",
+      "profile": "energetic",
+      "updates": [
+        {
+          "session_id": "demo-userB-01",
+          "sample_id": "B1",
+          "observed_at_ms": 1000,
+          "scene": { "label": "quiet_indoor", "score": 0.91 },
+          "sound_events": [{ "label": "silence", "score": 0.82 }],
+          "activity": "stationary",
+          "change": { "state": "stable" }
+        },
+        {
+          "session_id": "demo-userB-01",
+          "sample_id": "B2",
+          "observed_at_ms": 15000,
+          "scene": { "label": "outdoor_street", "score": 0.85 },
+          "sound_events": [
+            { "label": "traffic", "score": 0.75 },
+            { "label": "footsteps", "score": 0.50 }
+          ],
+          "activity": "walking",
+          "change": { "state": "confirmed", "event_id": "userB-change-01" }
+        },
+        {
+          "session_id": "demo-userB-01",
+          "sample_id": "B3",
+          "observed_at_ms": 40000,
+          "scene": { "label": "gym", "score": 0.90 },
+          "sound_events": [{ "label": "music", "score": 0.66 }],
+          "activity": "running",
+          "change": { "state": "confirmed", "event_id": "userB-change-02" }
+        }
+      ]
+    }
+  ]
+}

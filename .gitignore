@@ -1,0 +1,11 @@
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# Local browser recordings / temporary exports
+*.webm

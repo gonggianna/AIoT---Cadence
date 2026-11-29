@@ -1,0 +1,87 @@
+{
+  "mode": "automated_in_process_simulation",
+  "generated_at_utc": "2026-11-29T04:30:42.138Z",
+  "caveat": "Measures recommender logic, schema contract compliance, deduplication, queue stability, and processing latency. Does not replace physical headphone/speaker listening or live wearable filming.",
+  "stable_trials": {
+    "runs": 10,
+    "total_updates": 50,
+    "false_positive_crossfades": 0,
+    "stale_null_frames_handled": 10,
+    "total_queue_revisions": 5
+  },
+  "confirmed_transition_trials": {
+    "runs": 10,
+    "expected_unique_crossfades": 20,
+    "actual_crossfades_issued": 20,
+    "duplicate_retries_suppressed": 10,
+    "sudden_3000ms_count": 10,
+    "gradual_10000ms_count": 10,
+    "mean_decision_latency_ms": 0.039,
+    "p95_decision_latency_ms": 0.247
+  },
+  "two_user_comparison": [
+    {
+      "shot_label": "User A — Warm acoustic (sequential session A)",
+      "profile": "atmospheric",
+      "initial_track_id": "track_06",
+      "transitions": [
+        {
+          "event_id": "userA-change-01",
+          "scene": "outdoor_street",
+          "activity": "walking",
+          "to_track_id": "track_07",
+          "fade_ms": 3000,
+          "top_3_next_queue": [
+            "track_08",
+            "track_10",
+            "track_09"
+          ]
+        },
+        {
+          "event_id": "userA-change-02",
+          "scene": "outdoor_park",
+          "activity": "running",
+          "to_track_id": "track_08",
+          "fade_ms": 10000,
+          "top_3_next_queue": [
+            "track_10",
+            "track_07",
+            "track_09"
+          ]
+        }
+      ]
+    },
+    {
+      "shot_label": "User B — Rhythm-forward (sequential session B, comparable surroundings)",
+      "profile": "energetic",
+      "initial_track_id": "track_03",
+      "transitions": [
+        {
+          "event_id": "userB-change-01",
+          "scene": "outdoor_street",
+          "activity": "walking",
+          "to_track_id": "track_05",
+          "fade_ms": 3000,
+          "top_3_next_queue": [
+            "track_01",
+            "track_02",
+            "track_04"
+          ]
+        },
+        {
+          "event_id": "userB-change-02",
+          "scene": "gym",
+          "activity": "running",
+          "to_track_id": "track_02",
+          "fade_ms": 10000,
+          "top_3_next_queue": [
+            "track_04",
+            "track_01",
+            "track_05"
+          ]
+        }
+      ]
+    }
+  ],
+  "profiles_differ_on_comparable_context": true
+}

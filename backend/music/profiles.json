@@ -1,0 +1,52 @@
+{
+  "energetic": {
+    "name": "Rhythm-forward",
+    "description": "Prefers steady beats, electronic textures, dance pop and pop rock. Selects lower-energy tracks in quiet settings.",
+    "languages": {
+      "zh": 1.0,
+      "en": 1.0,
+      "instrumental": 1.0
+    },
+    "preferred_genres": [
+      "dance_pop",
+      "electronic",
+      "pop_rock",
+      "rnb_pop"
+    ],
+    "preferred_timbres": [
+      "electronic",
+      "band"
+    ],
+    "styles": {
+      "electronic": 1.0,
+      "ambient": 0.25
+    },
+    "note": "Both profiles accept Chinese and English songs equally by default; real-time Like/Skip feedback adapts style, genre, language, and energy bias."
+  },
+  "atmospheric": {
+    "name": "Warm acoustic",
+    "description": "Prefers gentle vocals, folk and acoustic pop. Selects more energetic tracks within the preferred style as activity increases.",
+    "languages": {
+      "zh": 1.0,
+      "en": 1.0,
+      "instrumental": 1.0
+    },
+    "preferred_genres": [
+      "folk_pop",
+      "acoustic_pop",
+      "soft_pop",
+      "jazz_pop",
+      "soul_pop",
+      "ballad"
+    ],
+    "preferred_timbres": [
+      "acoustic",
+      "band"
+    ],
+    "styles": {
+      "ambient": 1.0,
+      "electronic": 0.25
+    },
+    "note": "Ambient synthetic tracks approximate a softer listening style when using the playable 10-track test catalog."
+  }
+}

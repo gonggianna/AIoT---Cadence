@@ -1,0 +1,94 @@
+{
+  "mode": "offline numerical checks, not captured playback",
+  "wav_files_validated": 10,
+  "crossfade_checks": [
+    {
+      "pair": [
+        "track_06",
+        "track_07"
+      ],
+      "duration_seconds": 3,
+      "min_100ms_rms_pcm": 2473.6,
+      "peak_pcm": 9241.69,
+      "silence_gap_detected": false,
+      "clipping_detected": false
+    },
+    {
+      "pair": [
+        "track_06",
+        "track_07"
+      ],
+      "duration_seconds": 10,
+      "min_100ms_rms_pcm": 2474.23,
+      "peak_pcm": 10442.33,
+      "silence_gap_detected": false,
+      "clipping_detected": false
+    },
+    {
+      "pair": [
+        "track_07",
+        "track_10"
+      ],
+      "duration_seconds": 3,
+      "min_100ms_rms_pcm": 2448.79,
+      "peak_pcm": 10747.76,
+      "silence_gap_detected": false,
+      "clipping_detected": false
+    },
+    {
+      "pair": [
+        "track_07",
+        "track_10"
+      ],
+      "duration_seconds": 10,
+      "min_100ms_rms_pcm": 2445.02,
+      "peak_pcm": 11427.75,
+      "silence_gap_detected": false,
+      "clipping_detected": false
+    },
+    {
+      "pair": [
+        "track_03",
+        "track_05"
+      ],
+      "duration_seconds": 3,
+      "min_100ms_rms_pcm": 2290.6,
+      "peak_pcm": 11118.17,
+      "silence_gap_detected": false,
+      "clipping_detected": false
+    },
+    {
+      "pair": [
+        "track_03",
+        "track_05"
+      ],
+      "duration_seconds": 10,
+      "min_100ms_rms_pcm": 2112.59,
+      "peak_pcm": 12451.34,
+      "silence_gap_detected": false,
+      "clipping_detected": false
+    },
+    {
+      "pair": [
+        "track_05",
+        "track_02"
+      ],
+      "duration_seconds": 3,
+      "min_100ms_rms_pcm": 2304.36,
+      "peak_pcm": 10367.72,
+      "silence_gap_detected": false,
+      "clipping_detected": false
+    },
+    {
+      "pair": [
+        "track_05",
+        "track_02"
+      ],
+      "duration_seconds": 10,
+      "min_100ms_rms_pcm": 2216.38,
+      "peak_pcm": 12497.55,
+      "silence_gap_detected": false,
+      "clipping_detected": false
+    }
+  ]
+}

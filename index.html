@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Cadence · Recommendation &amp; Playback Lab (4764)</title>
+  <style>
+    body { font: 15px/1.5 system-ui, -apple-system, sans-serif; background: #f4f5f2; color: #16302a; max-width: 1160px; margin: 24px auto; padding: 18px; }
+    h1 { font-size: 30px; margin: 0 0 6px; }
+    h2 { font-size: 19px; margin: 0 0 10px; }
+    .subtitle { color: #546660; margin: 0 0 12px; }
+    .badge { display: inline-block; background: #e1ece7; color: #164438; font-weight: 600; padding: 4px 10px; border-radius: 999px; font-size: 13px; margin-bottom: 12px; }
+    section { background: #ffffff; border: 1px solid #d4dfd9; border-radius: 12px; padding: 20px; margin: 16px 0; }
+    .grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 16px; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    button, select, input { font: inherit; padding: 8px 12px; margin: 4px; border-radius: 7px; border: 1px solid #9eb5aa; }
+    button { background: #194d40; color: #ffffff; cursor: pointer; border-color: #194d40; }
+    button.secondary { background: #eef4f1; color: #16302a; border-color: #9eb5aa; }
+    button.mini { padding: 3px 9px; font-size: 12.5px; margin: 4px 6px 2px 0; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    textarea { width: 100%; box-sizing: border-box; height: 210px; font: 12.5px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; padding: 10px; border: 1px solid #b8c9c1; border-radius: 8px; }
+    pre { white-space: pre-wrap; max-height: 230px; overflow: auto; font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; background: #f8faf9; padding: 10px; border-radius: 8px; border: 1px solid #dde6e1; }
+    .muted { color: #5d6e67; font-size: 13.5px; }
+    .overlay { background: #132a24; color: #ebf3ef; border-radius: 10px; padding: 14px 16px; margin-top: 10px; font-size: 14px; }
+    .overlay-row { margin: 4px 0; }
+    .overlay strong { color: #8ad6be; }
+    .learn-box { background: #f1f7f4; border: 1px solid #c5dcd2; border-radius: 8px; padding: 10px 12px; margin: 10px 0; font-size: 13.5px; }
+    #status { font-weight: 700; }
+    ol#queue { padding-left: 20px; }
+    ol#queue li { margin: 10px 0; padding-bottom: 8px; border-bottom: 1px solid #edf2ef; font-size: 13.5px; }
+    a { color: #1c5b4b; }
+  </style>
+</head>
+<body>
+  <h1>Cadence · Recommendation &amp; Playback Lab</h1>
+  <p class="subtitle">Course 4764 · Member C · Multi-Feature Recommendation + Real-Time Feedback Learning + v1 Handshake (<code>context_update</code> → <code>crossfade_command</code>)</p>
+  <div id="mode-badge" class="badge">Mode: Initializing...</div>
+
+  <section>
+    <h2>1. Playback, Catalog Switcher &amp; Listener Profile</h2>
+    <div>
+      <label>Catalog
+        <select id="catalog-mode">
+          <option value="playable_10">Playable Local Audio (10 WAV tracks)</option>
+          <option value="shortlist_30">30-Song CN/EN Shortlist (Metadata Lab)</option>
+        </select>
+      </label>
+      <label>Listener profile
+        <select id="profile">
+          <option value="atmospheric">User A — Warm acoustic</option>
+          <option value="energetic">User B — Rhythm-forward</option>
+        </select>
+      </label>
+      <label>Fade duration
+        <select id="fade">
+          <option value="auto">Auto (3s sudden / 10s gradual)</option>
+          <option value="3000">Fixed 3 seconds (3000 ms)</option>
+          <option value="10000">Fixed 10 seconds (10000 ms)</option>
+        </select>
+      </label>
+      <label>Volume
+        <input id="volume" type="range" min="0" max="0.7" value="0.35" step="0.01">
+      </label>
+    </div>
+    <div style="margin-top: 8px;">
+      <button id="start">Start playback</button>
+      <button id="stop" class="secondary">Stop</button>
+      <button id="like-current" class="secondary">Like active track</button>
+      <button id="skip-current" class="secondary">Skip active track</button>
+      <button id="record" class="secondary">Start recording</button>
+      <button id="save" class="secondary">Export log (JSON)</button>
+    </div>
+    <p id="status" role="status">Ready. Click Start playback (or switch to the 30-Song Shortlist Lab).</p>
+    <p id="now">Now playing: —</p>
+    <p id="progress"></p>
+    <div id="downloads"></div>
+
+    <div class="overlay" aria-label="Demo rehearsal telemetry overlay">
+      <div class="overlay-row"><strong>Profile:</strong> <span id="ov-profile">—</span></div>
+      <div class="overlay-row"><strong>Session:</strong> <span id="ov-session">Waiting for context_update...</span></div>
+      <div class="overlay-row"><strong>Context:</strong> <span id="ov-context">—</span></div>
+      <div class="overlay-row"><strong>Active Track:</strong> <span id="ov-track">Stopped</span></div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section>
+      <h2>2. Context Update Input (<code>context_update.schema.json</code>)</h2>
+      <p class="muted">In Live HTTP mode, Member A/B posts directly to <code>POST /context-update</code>. Pick a preset below to test recommendations and transitions immediately.</p>
+      <div>
+        <button class="secondary" data-event="quiet_indoor">Quiet indoor</button>
+        <button class="secondary" data-event="outdoor_walking">Outdoor street</button>
+        <button class="secondary" data-event="active_running">Gym / running</button>
+      </div>
+      <textarea id="event" aria-label="context_update JSON payload"></textarea>
+      <div style="margin-top: 8px;">
+        <button id="trigger">Send context_update</button>
+        <button id="compare-btn" class="secondary">Compare User A vs User B</button>
+      </div>
+      <pre id="compare-output" style="margin-top: 10px; min-height: 44px;">Click "Compare User A vs User B" to inspect contrasting Top-3 recommendations on the current context.</pre>
+    </section>
+
+    <section>
+      <h2>3. Recommendation System &amp; Real-Time Feedback Lab</h2>
+      <p id="queue-rev" class="muted">Revision #0</p>
+      <div class="learn-box">
+        <strong>Online Learned Weights:</strong> <span id="learned-summary">No feedback yet</span><br>
+        <button id="reset-learning" class="mini secondary" style="margin-top: 6px;">Reset learned weights</button>
+      </div>
+      <p class="muted">Multi-feature score = 0.42 Preference + 0.30 Context Energy + 0.14 Transition Smoothness + 0.14 Novelty + Feedback. Click <strong>Like</strong> or <strong>Skip</strong> on any track to watch rankings adapt immediately.</p>
+      <ol id="queue"></ol>
+
+      <h2 style="margin-top: 16px;">Optional: Audition Local Audio File</h2>
+      <p class="muted">Load a local DRM-free WAV/MP3/M4A file into the playable catalog for browser auditioning.</p>
+      <div>
+        <input id="local-audio" type="file" accept="audio/*">
+        <select id="local-style">
+          <option value="ambient">ambient (Warm acoustic)</option>
+          <option value="electronic">electronic (Rhythm-forward)</option>
+        </select>
+        <input id="local-energy" type="number" min="0" max="1" step="0.05" value="0.55" style="width: 72px;" title="Estimated energy 0..1">
+      </div>
+    </section>
+  </div>
+
+  <section>
+    <h2>4. Playback &amp; Handshake Log</h2>
+    <p class="muted">Logs record audio-engine scheduling, feedback events, and outcomes per <code>(session_id, event_id)</code>.</p>
+    <pre id="logs"></pre>
+  </section>
+
+  <script src="backend/music/core.js"></script>
+  <script src="backend/music/recommender.js"></script>
+  <script src="backend/music/data.js"></script>
+  <script src="backend/music/player.js"></script>
+</body>
+</html>

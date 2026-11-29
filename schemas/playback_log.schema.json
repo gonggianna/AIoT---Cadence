@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cadence.local/schemas/playback_log.schema.json",
+  "title": "Cadence Playback & Evaluation Log Entry",
+  "description": "Structured log entry produced by recommendation and playback for Week 3 integration and Week 4 evaluation.",
+  "type": "object",
+  "required": ["timestamp_utc", "component", "action"],
+  "properties": {
+    "timestamp_utc": { "type": "string", "format": "date-time" },
+    "component": { "type": "string", "enum": ["recommender", "playback", "server"] },
+    "action": { "type": "string" },
+    "session_id": { "type": ["string", "null"] },
+    "sample_id": { "type": ["string", "null"] },
+    "event_id": { "type": ["string", "null"] },
+    "observed_at_ms": { "type": ["integer", "null"] },
+    "profile": { "type": ["string", "null"] },
+    "from_track_id": { "type": ["string", "null"] },
+    "to_track_id": { "type": ["string", "null"] },
+    "queue_revision": { "type": ["integer", "null"] },
+    "planned_fade_ms": { "type": ["integer", "null"] },
+    "actual_fade_ms": { "type": ["number", "null"] },
+    "response_latency_ms": { "type": ["number", "null"] },
+    "scheduled_start_audio_seconds": { "type": ["number", "null"] },
+    "completion_observed_audio_seconds": { "type": ["number", "null"] },
+    "outcome": {
+      "type": ["string", "null"],
+      "enum": ["scheduled", "completed", "interrupted", "ignored", "duplicate", "rejected", "error", null]
+    },
+    "timing_basis": { "type": ["string", "null"] }
+  }
+}
