@@ -80,7 +80,33 @@ python3 backend/inference/cadence_inference.py \
 
 ---
 
-## 5. Run All 7 Automated Verification Suites
+## 5. Full Live Hardware -> Inference -> Music Pipeline (ESP32-S3 Sense)
+
+Once the Seeed XIAO ESP32-S3 Sense is flashed with `CadenceMedia.ino` and powered on:
+
+1. **Join ESP32 Wi-Fi AP:** Connect your Mac to Wi-Fi **`Cadence-Media`** (password: `cadence-bench`) and verify `http://192.168.4.1/health` returns `{"camera":true,"mic":true}`.
+2. **Terminal 1 — Start the Music Server** (and open `http://127.0.0.1:8765/` in Chrome/Edge → `shortlist_30` → **Start playback**):
+   ```bash
+   cd ~/Desktop/4764/Final_Project/Cadence_4764_C
+   node backend/music/server.js
+   ```
+3. **Terminal 2 — Pipe Live ESP32 Capture → Inference → Music Server:**
+   ```bash
+   cd ~/Desktop/4764/Final_Project/Cadence_4764_C
+   python3 scripts/capture_esp32.py \
+     --esp-url http://192.168.4.1 \
+     --media-dir samples/live_capture/demo1 \
+     --jsonl-out samples/live_capture/demo1/sensor_log.jsonl \
+     | python3 backend/inference/cadence_inference.py \
+         --media-root samples/live_capture/demo1 \
+         --places-weights /path/to/resnet18_places365.pth.tar \
+         --audio-seconds 2.0 \
+         --post-url http://127.0.0.1:8765/context-update
+   ```
+
+---
+
+## 6. Run All 8 Automated Verification Suites
 
 ```bash
 node tests/test_core.js
@@ -88,6 +114,7 @@ node tests/test_recommender.js
 node tests/test_player.js
 node tests/test_http_integration.js
 node tests/test_inference_to_music_integration.js
+node tests/test_esp32_to_music_e2e.js
 node tests/run_week4_eval.js
 python3 tests/check_audio.py
 ```

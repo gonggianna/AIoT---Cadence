@@ -13,3 +13,7 @@ __pycache__/
 # Local user-supplied audio for private testing (never push to GitHub)
 samples/local_audio/
 
+# Live ESP32 hardware capture sessions (temporary JPEGs, WAVs, JSONL)
+samples/live_capture/
+
+
