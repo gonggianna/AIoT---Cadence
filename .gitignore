@@ -9,3 +9,7 @@ __pycache__/
 
 # Local browser recordings / temporary exports
 *.webm
+
+# Local user-supplied audio for private testing (never push to GitHub)
+samples/local_audio/
+

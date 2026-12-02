@@ -1,0 +1,3 @@
+{"session_id":"walk-01","sample_id":"01","observed_at_ms":5000,"image":{"ref":"images/34603.jpg","captured_at_ms":5000},"audio":null,"imu":null}
+{"session_id":"walk-01","sample_id":"02","observed_at_ms":5750,"image":{"ref":"images/14406.jpg","captured_at_ms":5750},"audio":{"ref":"audio/5-117118-A-42.wav","start_at_ms":750,"end_at_ms":5750},"imu":null}
+{"session_id":"walk-01","sample_id":"03","observed_at_ms":6500,"image":{"ref":"images/7601.jpg","captured_at_ms":6500},"audio":null,"imu":null}

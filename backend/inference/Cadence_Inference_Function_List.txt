@@ -1,0 +1,102 @@
+CADENCE STANDALONE INFERENCE
+Function list and implementation status
+
+Task 1 objective
+Read one v1 sensor_sample per JSONL line and emit one v1 context_update
+per valid sample. Keep the models resident. No HTTP client, recommender,
+player, or browser is involved.
+
+Implemented in cadence_inference.py
+
+1. parse_args(argv)
+   Reads CLI switches and checks the numeric settings. Defaults to a CPU,
+   one thread, five-second audio windows, a 0.45 scene threshold, two
+   supporting frames, and three sound candidates.
+2. load_contract(name)
+   Reads the named schema beside the script, checks Draft 2020-12 schema
+   structure, and returns a reusable validator.
+3. load_models(args)
+   Loads both frozen checkpoints once and returns a predictor pair.
+   Places365 competes across all native scene classes. YAMNet scores the
+   configured Cadence sound vocabulary through the existing model adapter.
+4. resolve_media(media_root, ref)
+   Resolves relative file references against the media root. An absolute
+   reference is used directly. The input stream is intended for trusted
+   local file references.
+5. predict_scene(path, predict, threshold)
+   Takes the top native Places365 result, applies the score threshold and
+   demo label mapping, and returns a label/score pair or null.
+6. predict_sounds(path, predict, top_k)
+   Sorts unique mapped YAMNet labels by score and returns up to top_k
+   candidates. Scores are retained for later policy decisions.
+7. update_change(state, scene, image_time, sample_id, persistence)
+   Advances the session baseline, candidate and count. A new scene must
+   reach the configured persistence count. Repeated or older qualifying
+   image timestamps cannot supply another vote. Confirmation carries an ID
+   derived from the confirming sample ID. Missing scene evidence clears the
+   candidate while retaining the last confirmed scene.
+8. make_context(packet, state, predictors, args, diagnostics)
+   Runs the available modalities independently, creates the change state,
+   and constructs the v1 output with the original IDs and observation time.
+   Activity is unknown in this first standalone version.
+9. run_stream(source, output, diagnostics, contracts, predictors, args)
+   Reads nonblank JSON lines, validates input, checks audio window ordering,
+   and keeps one SessionState per session_id. Validates and flushes each
+   output line. Rejects malformed input to stderr and returns 1 at EOF if
+   any line was rejected; otherwise returns 0.
+10. main(argv)
+    Builds the validators and models, opens the optional input file or stdin,
+    and runs the stream loop. Redirects upstream progress text to stderr;
+    stdout is reserved for context packets.
+11. infer_media(stream, predict, media_root, diagnostics, stream_name)
+    Calls one modality predictor for a present stream. A missing stream or
+    recognized media I/O error yields null for that modality. I/O diagnostics
+    go to stderr so the other modality remains usable.
+12. reject_constant(value)
+    Rejects NaN and Infinity tokens while parsing JSON.
+
+Standalone acceptance runner in cadence_inference_acceptance.py
+- fixtures(cases) formats the saved media cases as v1 sensor packets and
+  interleaves their sessions by observation time.
+- check_case(case, packets) checks labels, change states, event IDs,
+  fixture timing, and ranked audio expectations for one session.
+- main() starts the real standalone command, streams the fixtures to stdin,
+  validates every output, and saves a JSON acceptance report.
+
+State and shared code
+SessionState stores the current scene, candidate, count, and most recent
+qualifying image timestamp. Session and sample IDs come from acquisition;
+provide unique sample IDs within each session. cadence_models.py owns the
+checkpoint adapters and shared SCENE_MAP and AUDIO_MAP dictionaries. The
+media smoke harness imports those same mappings and retains its existing
+HTTP and playback responsibilities.
+
+Run from the Cadence workspace after installing outputs/requirements.txt.
+The following uses the existing locally downloaded pilot and weights.
+
+python outputs/cadence_inference.py --input outputs/cadence_inference_example.jsonl --media-root work/pilot --places-weights work/checkpoints/resnet18_places365.pth.tar --places-labels work/pilot/categories_places365.txt --cache work/cache
+
+Omit --input when piping one sensor_sample JSON object per line to stdin.
+The first input sets quiet_indoor as the baseline. The next outdoor input
+is a candidate and the final outdoor input confirms change-03. There is an
+audio clip on the candidate row so the example also exercises top-k.
+
+Verified
+- Real Places365 and YAMNet run: three valid outputs, with states stable,
+  candidate, and confirmed. The siren clip ranked siren first. The final
+  packet emitted change-03. See cadence_inference_example_output.jsonl.
+- Stream checks with stub predictors: invalid JSON, unexpected keys, and
+  reversed or zero-length audio windows are rejected. Session state stays
+  isolated, repeated image timestamps do not advance persistence, and an
+  unreadable image does not prevent audio inference.
+- Full standalone acceptance: five cases passed and all 19 outputs validated
+  with the real checkpoints. Both expected changes confirmed 750 ms after
+  the candidate in fixture time. The command processed the inputs without
+  real-time pacing. See cadence_inference_acceptance_results.json.
+
+Remaining work after Task 1
+- Define freshness and cross-stream synchronization rules for live inputs.
+- Add and validate IMU activity classification.
+- Tune the demo vocabulary, thresholds, and confirmation policy on
+  held-out recordings before changing the tested defaults.
+- Connect the live acquisition writer and recommendation consumer.

@@ -66,17 +66,56 @@ Double-click `index.html` directly in Chrome or Edge. All 10 synthetic test trac
 
 ---
 
-## 3. Running All Automated Checks
+## 3. Unified Inference + Recommendation/Playback Integration
 
-From the extracted `Cadence_4764_C/` directory:
+The standalone inference subsystem (Places365 ResNet-18 + YAMNet v1) is integrated under `backend/inference/`, with the upstream `schemas/sensor_sample.schema.json` contract placed alongside `schemas/context_update.schema.json` and `schemas/crossfade_command.schema.json`.
+
+### Stream Saved Inference Output Into the Live Music Server (No Model Weights Required)
+
+1. Start the music server:
+   ```bash
+   node backend/music/server.js
+   ```
+2. Open `http://127.0.0.1:8765/` and click **Start playback**.
+3. Replay the verified inference output JSONL via the zero-dependency Python bridge:
+   ```bash
+   python scripts/bridge_inference.py --input backend/inference/cadence_inference_example_output.jsonl --url http://127.0.0.1:8765 --delay-ms 750 --reset --retry-confirmed
+   ```
+
+### Stream Live Model Inference Directly Into the Music Server
+
+With `backend/inference/requirements.txt` installed and the Places365 checkpoint available, either post directly with `--post-url`:
+
+```bash
+python backend/inference/cadence_inference.py \
+  --input backend/inference/cadence_inference_example.jsonl \
+  --media-root /path/to/pilot \
+  --places-weights /path/to/resnet18_places365.pth.tar \
+  --cache /path/to/cache \
+  --post-url http://127.0.0.1:8765/context-update
+```
+
+Or pipe stdout JSONL through `scripts/bridge_inference.py`:
+
+```bash
+python backend/inference/cadence_inference.py --media-root /path/to/pilot --places-weights /path/to/resnet18_places365.pth.tar \
+  | python scripts/bridge_inference.py --url http://127.0.0.1:8765
+```
+
+---
+
+## 4. Running All Automated Checks
+
+From the `Cadence_4764_C/` directory:
 
 ```bash
 node tests/test_core.js
 node tests/test_recommender.js
 node tests/test_player.js
 node tests/test_http_integration.js
+node tests/test_inference_to_music_integration.js
 node tests/run_week4_eval.js
-python3 tests/check_audio.py
+python tests/check_audio.py
 ```
 
 ---

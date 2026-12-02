@@ -1,0 +1,514 @@
+{
+  "generated_at_utc": "2026-11-30T05:43:16.976120+00:00",
+  "cases_passed": 5,
+  "cases_total": 5,
+  "packets_validated": 19,
+  "cli_elapsed_seconds_including_startup": 72.8869198000175,
+  "confirmation_timing_basis": "Timestamp difference in the saved fixture. Input was piped without realtime pacing.",
+  "scene_mapping": {
+    "/u/utility_room": "quiet_indoor",
+    "/b/bedroom": "quiet_indoor",
+    "/f/forest_path": "outdoor_park",
+    "/b/bamboo_forest": "outdoor_park"
+  },
+  "cases": [
+    {
+      "case": "visual_sustained",
+      "checks": {
+        "expected_scenes": true,
+        "expected_change_states": true,
+        "confirmed_event_ids": true,
+        "fixture_confirmation_delay": true,
+        "unknown_activity": true,
+        "audio_availability": true,
+        "ranked_unique_top_three": true
+      },
+      "confirmed_event_ids": [
+        "change-04"
+      ],
+      "fixture_confirmation_delays_ms": [
+        750
+      ],
+      "packets": [
+        {
+          "session_id": "visual_sustained",
+          "sample_id": "01",
+          "observed_at_ms": 5000,
+          "scene": {
+            "label": "quiet_indoor",
+            "score": 0.7505759000778198
+          },
+          "sound_events": null,
+          "activity": "unknown",
+          "change": {
+            "state": "stable"
+          }
+        },
+        {
+          "session_id": "visual_sustained",
+          "sample_id": "02",
+          "observed_at_ms": 5750,
+          "scene": {
+            "label": "quiet_indoor",
+            "score": 0.5837044715881348
+          },
+          "sound_events": null,
+          "activity": "unknown",
+          "change": {
+            "state": "stable"
+          }
+        },
+        {
+          "session_id": "visual_sustained",
+          "sample_id": "03",
+          "observed_at_ms": 6500,
+          "scene": {
+            "label": "outdoor_park",
+            "score": 0.6674191951751709
+          },
+          "sound_events": null,
+          "activity": "unknown",
+          "change": {
+            "state": "candidate"
+          }
+        },
+        {
+          "session_id": "visual_sustained",
+          "sample_id": "04",
+          "observed_at_ms": 7250,
+          "scene": {
+            "label": "outdoor_park",
+            "score": 0.825675904750824
+          },
+          "sound_events": null,
+          "activity": "unknown",
+          "change": {
+            "state": "confirmed",
+            "event_id": "change-04"
+          }
+        }
+      ]
+    },
+    {
+      "case": "visual_outlier",
+      "checks": {
+        "expected_scenes": true,
+        "expected_change_states": true,
+        "confirmed_event_ids": true,
+        "fixture_confirmation_delay": true,
+        "unknown_activity": true,
+        "audio_availability": true,
+        "ranked_unique_top_three": true
+      },
+      "confirmed_event_ids": [],
+      "fixture_confirmation_delays_ms": [],
+      "packets": [
+        {
+          "session_id": "visual_outlier",
+          "sample_id": "01",
+          "observed_at_ms": 5000,
+          "scene": {
+            "label": "quiet_indoor",
+            "score": 0.7505759000778198
+          },
+          "sound_events": null,
+          "activity": "unknown",
+          "change": {
+            "state": "stable"
+          }
+        },
+        {
+          "session_id": "visual_outlier",
+          "sample_id": "02",
+          "observed_at_ms": 5750,
+          "scene": {
+            "label": "outdoor_park",
+            "score": 0.6674191951751709
+          },
+          "sound_events": null,
+          "activity": "unknown",
+          "change": {
+            "state": "candidate"
+          }
+        },
+        {
+          "session_id": "visual_outlier",
+          "sample_id": "03",
+          "observed_at_ms": 6500,
+          "scene": {
+            "label": "quiet_indoor",
+            "score": 0.5837044715881348
+          },
+          "sound_events": null,
+          "activity": "unknown",
+          "change": {
+            "state": "stable"
+          }
+        }
+      ]
+    },
+    {
+      "case": "audio_overlap",
+      "checks": {
+        "expected_scenes": true,
+        "expected_change_states": true,
+        "confirmed_event_ids": true,
+        "fixture_confirmation_delay": true,
+        "unknown_activity": true,
+        "audio_availability": true,
+        "ranked_unique_top_three": true,
+        "overlap_top_two": true,
+        "quiet_top_one": true
+      },
+      "confirmed_event_ids": [],
+      "fixture_confirmation_delays_ms": [],
+      "packets": [
+        {
+          "session_id": "audio_overlap",
+          "sample_id": "01",
+          "observed_at_ms": 5000,
+          "scene": {
+            "label": "quiet_indoor",
+            "score": 0.7505759000778198
+          },
+          "sound_events": [
+            {
+              "label": "silence",
+              "score": 1.0
+            },
+            {
+              "label": "speech",
+              "score": 8.634544457208904e-08
+            },
+            {
+              "label": "music",
+              "score": 7.066330857854585e-15
+            }
+          ],
+          "activity": "unknown",
+          "change": {
+            "state": "stable"
+          }
+        },
+        {
+          "session_id": "audio_overlap",
+          "sample_id": "02",
+          "observed_at_ms": 5750,
+          "scene": {
+            "label": "quiet_indoor",
+            "score": 0.7505759000778198
+          },
+          "sound_events": [
+            {
+              "label": "rain",
+              "score": 0.09463228285312653
+            },
+            {
+              "label": "siren",
+              "score": 0.06543132662773132
+            },
+            {
+              "label": "speech",
+              "score": 0.027974968776106834
+            }
+          ],
+          "activity": "unknown",
+          "change": {
+            "state": "stable"
+          }
+        },
+        {
+          "session_id": "audio_overlap",
+          "sample_id": "03",
+          "observed_at_ms": 6500,
+          "scene": {
+            "label": "quiet_indoor",
+            "score": 0.7505759000778198
+          },
+          "sound_events": [
+            {
+              "label": "rain",
+              "score": 0.09463228285312653
+            },
+            {
+              "label": "siren",
+              "score": 0.06543132662773132
+            },
+            {
+              "label": "speech",
+              "score": 0.027974968776106834
+            }
+          ],
+          "activity": "unknown",
+          "change": {
+            "state": "stable"
+          }
+        }
+      ]
+    },
+    {
+      "case": "missing_conflicting",
+      "checks": {
+        "expected_scenes": true,
+        "expected_change_states": true,
+        "confirmed_event_ids": true,
+        "fixture_confirmation_delay": true,
+        "unknown_activity": true,
+        "audio_availability": true,
+        "ranked_unique_top_three": true,
+        "fully_missing_is_null": true,
+        "audio_survives_missing_scene": true
+      },
+      "confirmed_event_ids": [],
+      "fixture_confirmation_delays_ms": [],
+      "packets": [
+        {
+          "session_id": "missing_conflicting",
+          "sample_id": "01",
+          "observed_at_ms": 5000,
+          "scene": {
+            "label": "quiet_indoor",
+            "score": 0.7505759000778198
+          },
+          "sound_events": [
+            {
+              "label": "silence",
+              "score": 1.0
+            },
+            {
+              "label": "speech",
+              "score": 8.634544457208904e-08
+            },
+            {
+              "label": "music",
+              "score": 7.066330857854585e-15
+            }
+          ],
+          "activity": "unknown",
+          "change": {
+            "state": "stable"
+          }
+        },
+        {
+          "session_id": "missing_conflicting",
+          "sample_id": "02",
+          "observed_at_ms": 5750,
+          "scene": null,
+          "sound_events": null,
+          "activity": "unknown",
+          "change": {
+            "state": "stable"
+          }
+        },
+        {
+          "session_id": "missing_conflicting",
+          "sample_id": "03",
+          "observed_at_ms": 6500,
+          "scene": null,
+          "sound_events": [
+            {
+              "label": "siren",
+              "score": 0.5175058245658875
+            },
+            {
+              "label": "music",
+              "score": 0.10089802742004395
+            },
+            {
+              "label": "speech",
+              "score": 0.0010508198756724596
+            }
+          ],
+          "activity": "unknown",
+          "change": {
+            "state": "stable"
+          }
+        },
+        {
+          "session_id": "missing_conflicting",
+          "sample_id": "04",
+          "observed_at_ms": 7250,
+          "scene": {
+            "label": "quiet_indoor",
+            "score": 0.5837044715881348
+          },
+          "sound_events": [
+            {
+              "label": "siren",
+              "score": 0.5175058245658875
+            },
+            {
+              "label": "music",
+              "score": 0.10089802742004395
+            },
+            {
+              "label": "speech",
+              "score": 0.0010508198756724596
+            }
+          ],
+          "activity": "unknown",
+          "change": {
+            "state": "stable"
+          }
+        },
+        {
+          "session_id": "missing_conflicting",
+          "sample_id": "05",
+          "observed_at_ms": 8000,
+          "scene": {
+            "label": "quiet_indoor",
+            "score": 0.7505759000778198
+          },
+          "sound_events": [
+            {
+              "label": "silence",
+              "score": 1.0
+            },
+            {
+              "label": "speech",
+              "score": 8.634544457208904e-08
+            },
+            {
+              "label": "music",
+              "score": 7.066330857854585e-15
+            }
+          ],
+          "activity": "unknown",
+          "change": {
+            "state": "stable"
+          }
+        }
+      ]
+    },
+    {
+      "case": "aligned_playback",
+      "checks": {
+        "expected_scenes": true,
+        "expected_change_states": true,
+        "confirmed_event_ids": true,
+        "fixture_confirmation_delay": true,
+        "unknown_activity": true,
+        "audio_availability": true,
+        "ranked_unique_top_three": true,
+        "aligned_sound_change": true
+      },
+      "confirmed_event_ids": [
+        "change-04"
+      ],
+      "fixture_confirmation_delays_ms": [
+        750
+      ],
+      "packets": [
+        {
+          "session_id": "aligned_playback",
+          "sample_id": "01",
+          "observed_at_ms": 5000,
+          "scene": {
+            "label": "quiet_indoor",
+            "score": 0.7505759000778198
+          },
+          "sound_events": [
+            {
+              "label": "silence",
+              "score": 1.0
+            },
+            {
+              "label": "speech",
+              "score": 8.634544457208904e-08
+            },
+            {
+              "label": "music",
+              "score": 7.066330857854585e-15
+            }
+          ],
+          "activity": "unknown",
+          "change": {
+            "state": "stable"
+          }
+        },
+        {
+          "session_id": "aligned_playback",
+          "sample_id": "02",
+          "observed_at_ms": 5750,
+          "scene": {
+            "label": "quiet_indoor",
+            "score": 0.5837044715881348
+          },
+          "sound_events": [
+            {
+              "label": "silence",
+              "score": 1.0
+            },
+            {
+              "label": "speech",
+              "score": 8.634544457208904e-08
+            },
+            {
+              "label": "music",
+              "score": 7.066330857854585e-15
+            }
+          ],
+          "activity": "unknown",
+          "change": {
+            "state": "stable"
+          }
+        },
+        {
+          "session_id": "aligned_playback",
+          "sample_id": "03",
+          "observed_at_ms": 6500,
+          "scene": {
+            "label": "outdoor_park",
+            "score": 0.6674191951751709
+          },
+          "sound_events": [
+            {
+              "label": "siren",
+              "score": 0.5175058245658875
+            },
+            {
+              "label": "music",
+              "score": 0.10089802742004395
+            },
+            {
+              "label": "speech",
+              "score": 0.0010508198756724596
+            }
+          ],
+          "activity": "unknown",
+          "change": {
+            "state": "candidate"
+          }
+        },
+        {
+          "session_id": "aligned_playback",
+          "sample_id": "04",
+          "observed_at_ms": 7250,
+          "scene": {
+            "label": "outdoor_park",
+            "score": 0.825675904750824
+          },
+          "sound_events": [
+            {
+              "label": "siren",
+              "score": 0.5175058245658875
+            },
+            {
+              "label": "music",
+              "score": 0.10089802742004395
+            },
+            {
+              "label": "speech",
+              "score": 0.0010508198756724596
+            }
+          ],
+          "activity": "unknown",
+          "change": {
+            "state": "confirmed",
+            "event_id": "change-04"
+          }
+        }
+      ]
+    }
+  ]
+}
