@@ -71,6 +71,14 @@ function findTrack(trackId) {
   return recommender.catalog.find(t => t.id === trackId) || null;
 }
 
+function hasPlayableAudio(track) {
+  return Boolean(
+    track &&
+    track.playable !== false &&
+    (DEMO.audio[track.id] || localBlobUrls.has(track.id) || track.file)
+  );
+}
+
 function formatDeltas(obj) {
   const entries = Object.entries(obj || {}).filter(([, v]) => Math.abs(v) > 0.0001);
   if (!entries.length) return 'none yet';
@@ -93,11 +101,12 @@ function renderQueue(state) {
       const li = document.createElement('li');
       const artistPart = t.artist ? ` — ${t.artist}` : '';
       const langPart = t.language ? ` [${t.language.toUpperCase()}]` : '';
+      const localBadge = t.playable && t.file && String(t.file).includes('local_audio') ? ' [MP3 Ready]' : '';
       const genrePart = Array.isArray(t.genres) && t.genres.length ? t.genres.join('/') : t.style;
       const b = t.score_breakdown || {};
       const titleLine = document.createElement('div');
       titleLine.textContent =
-        `${t.id} · ${t.title}${artistPart}${langPart} (${genrePart}, E=${t.energy}) — ` +
+        `${t.id} · ${t.title}${artistPart}${langPart}${localBadge} (${genrePart}, E=${t.energy}) — ` +
         `Total ${(t.total_score ?? 0).toFixed(3)} [Pref ${(b.preference ?? t.preference_fit ?? 0).toFixed(2)} | ` +
         `Ctx ${(b.context ?? t.context_fit ?? 0).toFixed(2)} | Smooth ${(b.transition ?? 0.75).toFixed(2)} | ` +
         `Nov ${(b.novelty ?? 1).toFixed(2)} | FB ${(b.feedback ?? 0) >= 0 ? '+' : ''}${(b.feedback ?? 0).toFixed(2)}]`;
@@ -189,9 +198,9 @@ async function loadTrackBuffer(track) {
 }
 
 function preloadTopCandidate(queue) {
-  if (!ctx || recommender.catalogMode !== 'playable_10' || !Array.isArray(queue) || queue.length === 0) return;
+  if (!ctx || !Array.isArray(queue) || queue.length === 0) return;
   const top = queue[0];
-  if (top && !buffers.has(top.id) && (DEMO.audio[top.id] || localBlobUrls.has(top.id) || top.file)) {
+  if (top && !buffers.has(top.id) && hasPlayableAudio(top)) {
     loadTrackBuffer(top).catch(() => {});
   }
 }
@@ -215,10 +224,10 @@ function createLoopedSource(track, startAt, initialGain) {
 }
 
 async function startPlayback() {
-  if (recommender.catalogMode === 'shortlist_30') {
-    const chosen = recommender.selectInitialTrack();
-    $('now').textContent = `Simulated active track (metadata-only): ${chosen.title} — ${chosen.artist} (${chosen.id})`;
-    setStatus('Shortlist Metadata Lab active (switch to Playable Local Audio for real speaker output)');
+  const chosenPreview = recommender.selectInitialTrack();
+  if (!hasPlayableAudio(chosenPreview)) {
+    $('now').textContent = `Simulated active track (metadata-only): ${chosenPreview.title}${chosenPreview.artist ? ' — ' + chosenPreview.artist : ''} (${chosenPreview.id})`;
+    setStatus('Shortlist Metadata Lab active (no local audio bound for this track)');
     const state = recommender.getState();
     renderQueue(state);
     updateOverlay(state, state.last_context);
@@ -229,11 +238,12 @@ async function startPlayback() {
   loading = true;
   try {
     await initAudio();
-    const chosen = recommender.selectInitialTrack();
+    const chosen = chosenPreview;
+    setStatus(`Loading ${chosen.title}...`);
     await loadTrackBuffer(chosen);
     if (token !== sessionToken) return;
     current = createLoopedSource(chosen, ctx.currentTime + 0.05, 1);
-    $('now').textContent = `Now playing: ${chosen.title} (${chosen.id})`;
+    $('now').textContent = `Now playing: ${chosen.title}${chosen.artist ? ' — ' + chosen.artist : ''} (${chosen.id})`;
     setStatus('Playing');
     const state = recommender.getState();
     renderQueue(state);
@@ -291,11 +301,11 @@ async function executeCrossfadeCommand(command, receivedWallMs = Date.now()) {
     throw new Error(`Unknown track in crossfade_command: ${command.to_track_id}`);
   }
 
-  // Metadata-only mode (30-song CN/EN shortlist lab): simulate transition without decoding copyrighted audio
-  if (recommender.catalogMode === 'shortlist_30' || nextTrack.playable === false) {
+  // Metadata-only fallback when a shortlist track has no local audio file bound
+  if (!hasPlayableAudio(nextTrack)) {
     seenCommands.add(key);
     $('now').textContent = `Recommended transition (metadata-only): ${nextTrack.title}${nextTrack.artist ? ' — ' + nextTrack.artist : ''} (${(command.fade_ms / 1000).toFixed(1)}s)`;
-    setStatus('Shortlist recommendation transition simulated');
+    setStatus('Shortlist recommendation transition simulated (no local audio file for target track)');
     recordLog({
       action: 'crossfade_simulated_metadata',
       session_id: command.session_id,
@@ -468,9 +478,31 @@ function connectLiveServerIfAvailable() {
     eventSource.onopen = () => {
       liveMode = true;
       if ($('mode-badge')) $('mode-badge').textContent = 'Mode: Live HTTP + SSE Connected';
+      if (typeof fetch === 'function') {
+        fetch('/local-audio-manifest')
+          .then(r => (r.ok ? r.json() : null))
+          .then(data => {
+            if (!data || !data.files) return;
+            let bound = 0;
+            for (const track of (recommender.catalogs.shortlist_30 || [])) {
+              if (data.files[track.id]) {
+                track.playable = true;
+                track.file = data.files[track.id];
+                bound += 1;
+              }
+            }
+            if (bound > 0) {
+              renderQueue(recommender.getState());
+            }
+          })
+          .catch(() => {});
+      }
     };
     eventSource.addEventListener('state_sync', evt => {
       const state = JSON.parse(evt.data);
+      if (state.catalog_mode && state.catalog_mode !== recommender.catalogMode) {
+        recommender.setCatalogMode(state.catalog_mode);
+      }
       if ($('catalog-mode')) $('catalog-mode').value = state.catalog_mode;
       renderQueue(state);
       updateOverlay(state, state.last_context);
@@ -551,6 +583,7 @@ if ($('catalog-mode')) {
     const mode = $('catalog-mode').value;
     if (current) stopPlayback();
     if (liveMode && typeof fetch === 'function') {
+      recommender.setCatalogMode(mode);
       const resp = await fetch('/catalog-mode', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

@@ -26,6 +26,26 @@ function loadJson(relPath) {
   return JSON.parse(fs.readFileSync(path.join(ROOT_DIR, relPath), 'utf8'));
 }
 
+function attachLocalAudioFiles(shortlistCatalog) {
+  const localDir = path.join(ROOT_DIR, 'samples', 'local_audio');
+  const manifest = {};
+  if (!fs.existsSync(localDir)) return manifest;
+  const exts = ['.mp3', '.wav', '.m4a'];
+  for (const track of shortlistCatalog) {
+    for (const ext of exts) {
+      const candidate = path.join(localDir, `${track.id}${ext}`);
+      if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+        const relUrl = `samples/local_audio/${track.id}${ext}`;
+        track.playable = true;
+        track.file = relUrl;
+        manifest[track.id] = relUrl;
+        break;
+      }
+    }
+  }
+  return manifest;
+}
+
 function readJsonBody(req, maxBytes = 1024 * 1024) {
   return new Promise((resolve, reject) => {
     let total = 0;
@@ -66,6 +86,7 @@ function sendJson(res, statusCode, payload) {
 function createCadenceServer(options = {}) {
   const catalog = options.catalog || loadJson('backend/music/catalog.json');
   const shortlistCatalog = options.shortlistCatalog || loadJson('backend/music/catalog_30_shortlist.json');
+  const localAudioManifest = attachLocalAudioFiles(shortlistCatalog);
   const profiles = options.profiles || loadJson('backend/music/profiles.json');
   const contextMap = options.contextMap || loadJson('backend/music/context_map.json');
 
@@ -125,8 +146,13 @@ function createCadenceServer(options = {}) {
         schemas: ['context_update.schema.json', 'crossfade_command.schema.json'],
         connected_players: sseClients.size,
         catalog_mode: recommender.catalogMode,
-        catalog_size: recommender.catalog.length
+        catalog_size: recommender.catalog.length,
+        local_audio_bound: Object.keys(localAudioManifest).length
       });
+    }
+
+    if (req.method === 'GET' && pathname === '/local-audio-manifest') {
+      return sendJson(res, 200, { files: localAudioManifest });
     }
 
     if (req.method === 'GET' && pathname === '/state') {
