@@ -1,6 +1,6 @@
 {
   "mode": "automated_in_process_simulation",
-  "generated_at_utc": "2026-12-02T03:12:35.707Z",
+  "generated_at_utc": "2026-12-02T03:19:45.001Z",
   "caveat": "Measures recommender logic, schema contract compliance, deduplication, queue stability, and processing latency. Does not replace physical headphone/speaker listening or live wearable filming.",
   "stable_trials": {
     "runs": 10,
@@ -16,8 +16,8 @@
     "duplicate_retries_suppressed": 10,
     "sudden_3000ms_count": 10,
     "gradual_10000ms_count": 10,
-    "mean_decision_latency_ms": 0.039,
-    "p95_decision_latency_ms": 0.27
+    "mean_decision_latency_ms": 0.038,
+    "p95_decision_latency_ms": 0.254
   },
   "two_user_comparison": [
     {

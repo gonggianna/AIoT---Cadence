@@ -3,9 +3,11 @@
 Thumbs.db
 desktop.ini
 
-# Python bytecode
+# Python bytecode & local virtualenvs / model caches
 __pycache__/
 *.py[cod]
+.venv/
+.cadence-cache/
 
 # Local browser recordings / temporary exports
 *.webm

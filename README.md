@@ -1,112 +1,147 @@
-# Cadence · Member C (Weeks 2–4: Music Planning, Integration & Evaluation)
+# Cadence
 
-Course **4764** · Wearable Computing Final Project · Member C deliverable.
+Context-aware adaptive music playback system built for **4764 Wearable Computing**.
 
-This package extends the Week 1 standalone prototype to complete Member C's **Week 2** (independent recommendation/queue/fade modules), **Week 3** (live local HTTP + SSE handshake with Member A/B under `Cadence Model and Interface Specification v1`), and **Week 4** (reliability evaluation harness, multi-pair audio verification, and two-user demo rehearsal overlay).
+Cadence uses a wearable **Seeed XIAO ESP32-S3 Sense** to capture surroundings (camera snapshots and short microphone clips), runs **Places365** and **YAMNet** on a nearby laptop to detect sustained environmental changes, re-ranks a personalized upcoming song queue, and transitions between songs in real time with smooth Web Audio crossfades.
 
----
-
-## 1. Contract Handshake (with Member A & Member B)
-
-Member C strictly implements the two downstream contracts defined in `Cadence Model and Interface Specification (Version 1)`:
-
-1. **Inference → Recommendation (`schemas/context_update.schema.json`)**
-   - Required fields: `session_id`, `sample_id`, `observed_at_ms` (integer ms), `scene` (`null` or `{label, score}`), `sound_events` (`null` or array of `{label, score}`), `activity` (`stationary | walking | running | unknown`), `change` (`{state: "stable" | "candidate" | "confirmed", event_id?}`).
-   - **Stable / Candidate behavior:** Updates internal context state and revises the provisional queue (with hysteresis anti-churn), **never** triggers a crossfade.
-   - **Confirmed behavior:** Requires non-empty `change.event_id`. Deduplicated strictly by the `(session_id, event_id)` pair so retrying a confirmed event produces **at most one** crossfade.
-   - **Null / Stale streams:** `scene: null`, `sound_events: null`, and `activity: "unknown"` are handled gracefully without crashing or churning the queue.
-
-2. **Recommendation → Playback (`schemas/crossfade_command.schema.json`)**
-   - Payload: `{"session_id", "event_id", "to_track_id", "fade_ms"}`.
-   - Playback deduplicates again by `(session_id, event_id)`, preloads the incoming track, executes a constant-power cosine/sine crossfade on one `AudioContext` clock, and logs actual start/duration/outcome under the same `(session_id, event_id)`.
-
-3. **Places365 / YAMNet Mapping & Fade Duration Policy (`backend/music/context_map.json`)**
-   - Configurable mapping from Places365 scene labels (e.g. `outdoor_street`, `quiet_indoor`, `library`, `gym`) and YAMNet sound candidates (`traffic`, `footsteps`, `silence`, etc.) to target energy in `[0, 1]`.
-   - Automatic `fade_ms` mode: large energy jump (`>= 0.30`) uses a **3000 ms** sudden crossfade; smaller shift uses a **10000 ms** gradual crossfade. Fixed `3000 ms` and `10000 ms` manual overrides remain selectable in the UI and via `POST /profile`.
+For step-by-step installation and run instructions from scratch, see **[SETUP.md](SETUP.md)**.
 
 ---
 
-## 2. Quick Start
+## System Architecture
 
-### Option A: Live HTTP + SSE Integration Mode (Recommended for Week 3–4 Team Handshake)
-
-Requires Node.js (zero `npm install` needed):
-
-```bash
-node backend/music/server.js
+```text
++-----------------------------------+
+|  1. Wearable Hardware             |   Wi-Fi AP: "Cadence-Media"
+|  Seeed XIAO ESP32-S3 Sense        |   GET /health, /snapshot.jpg, /mic.wav
+|  (CadenceMedia.ino)               |
++-----------------+-----------------+
+                  |  scripts/capture_esp32.py
+                  v  (sensor_sample.schema.json JSONL)
++-----------------------------------+
+|  2. Context Inference             |   Places365 ResNet-18 (scenes)
+|  backend/inference/               |   YAMNet v1 (sound events)
+|  (cadence_inference.py)           |   Persistence filter: stable / candidate / confirmed
++-----------------+-----------------+
+                  |  --post-url or scripts/bridge_inference.py
+                  v  (POST /context-update, context_update.schema.json)
++-----------------------------------+
+|  3. Music Recommendation & Player |   Multi-feature ranking + Like/Skip learning
+|  backend/music/ + index.html      |   HTTP + SSE server (127.0.0.1:8765)
+|  (server.js, recommender.js,      |   Web Audio loudness matching, smart cue points,
+|   player.js)                      |   Soft Reverb Wash / EQ / Beat-Matched transitions
++-----------------------------------+
 ```
 
-1. Open `http://127.0.0.1:8765/` in Chrome or Edge.
-2. Click **Start playback** (the top badge will show `Mode: Live HTTP + SSE Connected`).
-3. Have Member A/B's inference pipeline POST `context_update.schema.json` packets to:
-   - `POST http://127.0.0.1:8765/context-update`
-4. Or replay the included ordered fixtures from a second terminal:
-   ```bash
-   node scripts/replay_fixture.js samples/fixtures/stable_session.json --url http://127.0.0.1:8765 --delay-ms 300
-   node scripts/replay_fixture.js samples/fixtures/confirmed_transition.json --url http://127.0.0.1:8765 --delay-ms 500
-   ```
+Three JSON Schemas in `schemas/` define the exact boundaries between stages so each subsystem can be developed, mocked, and tested independently:
+1. `schemas/sensor_sample.schema.json` — Hardware → Inference
+2. `schemas/context_update.schema.json` — Inference → Recommendation
+3. `schemas/crossfade_command.schema.json` — Recommendation → Playback
 
-### HTTP API Summary
+---
+
+## Repository Structure
+
+```text
+.
+├── CadenceMedia.ino                 # ESP32-S3 Sense firmware (camera + PDM mic HTTP server over Wi-Fi AP)
+├── index.html                       # Browser player, context editor, profile comparison & recording UI
+├── README.md                        # Project overview, architecture, and subsystem manual
+├── SETUP.md                         # Step-by-step setup and full end-to-end runbook
+├── backend/
+│   ├── inference/                   # Frozen Places365 + YAMNet inference pipeline (Python)
+│   │   ├── cadence_inference.py     # JSONL stream processor with scene persistence & optional HTTP POST
+│   │   ├── cadence_models.py        # Places365 ResNet-18 & YAMNet v1 wrappers + label mappings
+│   │   ├── cadence_media_smoke.py   # End-to-end media smoke test harness
+│   │   ├── cadence_inference_acceptance.py
+│   │   └── requirements.txt
+│   └── music/                       # Zero-dependency Node.js + Web Audio music engine
+│       ├── server.js                # Local HTTP + SSE server (default port 8765)
+│       ├── core.js                  # Schema validation, energy mapping, fade curves
+│       ├── recommender.js           # Multi-feature scorer, provisional queue, Like/Skip learning, dedup
+│       ├── player.js                # Web Audio playback, loudness norm, cue detection & transitions
+│       ├── catalog.json             # 10 built-in synthetic test tracks
+│       ├── catalog_30_shortlist.json# 30 CN/EN shortlist songs (metadata + auto-bound local MP3s)
+│       ├── context_map.json         # Scene/sound/activity -> target energy [0, 1] & fade policy
+│       ├── profiles.json            # Two contrasting listener profiles (atmospheric vs. energetic)
+│       └── data.js                  # Embedded bundle for offline file:// playback
+├── schemas/                         # Strict JSON Schema v1 contracts + playback log schema
+├── scripts/
+│   ├── capture_esp32.py             # Polls ESP32 /snapshot.jpg & /mic.wav -> sensor_sample JSONL
+│   ├── bridge_inference.py          # Streams context_update JSONL -> POST /context-update
+│   ├── replay_fixture.js            # Replays saved context_update fixture arrays to the server
+│   ├── bundle_demo.py               # Rebuilds backend/music/data.js after metadata edits
+│   ├── import_audio.py              # Inspects local WAV files (RMS/peak/duration) for catalog entry
+│   └── evaluate_logs.py             # Summarizes exported playback/evaluation logs
+├── samples/
+│   ├── audio/                       # 10 synthetic WAV test tracks (track_01.wav .. track_10.wav)
+│   ├── events/                      # Single-shot sample context_update payloads
+│   └── fixtures/                    # Ordered test sessions (stable, confirmed transition, two-user demo)
+├── tests/                           # 8 automated test suites (unit, HTTP+SSE, inference bridge, ESP32 E2E, audio)
+└── evidence/                        # Automated evaluation reports and offline WAV overlap checks
+```
+
+---
+
+## How Each Subsystem Works
+
+### 1. Wearable Hardware (`CadenceMedia.ino` + `scripts/capture_esp32.py`)
+- **Firmware:** Runs on a Seeed XIAO ESP32-S3 Sense. Initializes the onboard OV2640 camera (QVGA JPEG) and PDM microphone (16 kHz, 16-bit mono WAV, 2-second clips), then creates a local Wi-Fi access point (`Cadence-Media`).
+- **Endpoints:**
+  - `GET /health` — reports whether camera and microphone initialized properly.
+  - `GET /snapshot.jpg` — discards any stale buffered frame and captures a fresh JPEG.
+  - `GET /mic.wav` — records a 2-second WAV clip on demand.
+- **Laptop Capture Bridge:** `scripts/capture_esp32.py` polls the ESP32 on a fixed interval, saves each JPEG/WAV into a local session folder (`samples/live_capture/`, ignored by Git), and prints one validated `sensor_sample` JSON line per observation to `stdout`. If either sensor fails on a frame, it emits `null` for that stream instead of crashing.
+
+### 2. Context Inference (`backend/inference/`)
+- **Models:** Uses frozen pretrained **Places365 ResNet-18** for scene classification and **YAMNet v1** for audio event recognition on CPU.
+- **Label Mapping:** Native model outputs are mapped in `cadence_models.py` (`SCENE_MAP` and `AUDIO_MAP`) into compact semantic labels (`quiet_indoor`, `outdoor_park`, `silence`, `speech`, `footsteps`, `rain`, `siren`, `music`) that match `backend/music/context_map.json`.
+- **Change Persistence:** Single noisy frames do not trigger song changes. `cadence_inference.py` tracks each `session_id` independently and requires consecutive distinct image timestamps (`--scene-persistence`, default `2`) supporting a new scene before promoting `stable` → `candidate` → `confirmed` with a unique `event_id`.
+- **Forwarding:** Passing `--post-url http://127.0.0.1:8765/context-update` sends each validated `context_update` straight to the music server while keeping clean JSONL on `stdout`.
+
+### 3. Music Recommendation & Real-Time Playback (`backend/music/` + `index.html`)
+- **Energy Mapping & Fade Policy (`context_map.json`):** Combines Places365 scene energy, YAMNet sound nudges (capped at `±0.12`), and activity state into a target energy in `[0, 1]`. Energy jumps `>= 0.30` select a **3000 ms** sudden transition; smaller shifts select a **10000 ms** gradual transition (manual 3 s / 10 s overrides are also available in the UI).
+- **Multi-Feature Ranking & Real-Time Learning (`recommender.js`):**
+  - Supports two contrasting listener profiles (`atmospheric` / Warm acoustic vs. `energetic` / Rhythm-forward) and two catalog modes (`playable_10` built-in WAVs vs. `shortlist_30` 30-song CN/EN pool).
+  - Scores candidates on profile preference, context energy fit, transition smoothness, novelty, and live **Like / Skip** feedback adjustments.
+  - Only `change.state === "confirmed"` emits a `crossfade_command`; `stable` and `candidate` updates revise the provisional queue (with hysteresis anti-churn) and never interrupt playback.
+  - Both `recommender.js` and `player.js` deduplicate strictly by `(session_id, event_id)` so retried packets trigger at most one transition.
+- **Web Audio Playback & Transitions (`player.js`):**
+  - Automatically scans `samples/local_audio/` at server startup and binds any `shortlist_01.mp3`–`shortlist_30.mp3` files for local testing (commercial audio files are gitignored and never committed).
+  - Performs ReplayGain-style RMS loudness normalization on decode, analyzes energy envelopes for optional **Smart Entry Cues** (`Clean Intro`, `Main Groove`, `Chorus / Peak`), and offers three transition styles:
+    - **Soft Reverb Wash** — dissolves the outgoing track into a warm 1.8 s stereo reverb tail while the incoming track enters cleanly (default for large style/energy jumps).
+    - **Smooth EQ Crossfade** — S-curve equal-power crossfade with bass swap (`220 Hz` low-shelf) and mid-range vocal ducking (`1800 Hz` peaking EQ).
+    - **Beat-Matched Mix** — estimates BPM via onset autocorrelation and gently aligns tempo within `±6%` during overlap before ramping back to `1.0x`.
+  - Built-in **MediaRecorder** exports `.webm` recordings alongside timestamped JSON playback logs.
+
+---
+
+## Local HTTP + SSE API (`backend/music/server.js`)
+
+Default address: `http://127.0.0.1:8765`
 
 | Method & Path | Purpose |
 |---|---|
-| `GET /health` | Health & v1 schema handshake check |
+| `GET /health` | Server status, v1 contract info, active catalog size, bound local MP3 count |
 | `GET /state` | Current profile, active track, target energy, provisional queue, queue revision |
-| `GET /events` | Server-Sent Events stream pushing `state_sync`, `context_update`, `crossfade_command` to the browser player |
-| `POST /context-update` | Primary intake from Member A/B inference (`context_update.schema.json`) |
-| `POST /crossfade-command` | Direct playback command intake (`crossfade_command.schema.json`) |
-| `POST /profile` | Update listener profile (`{"profile": "atmospheric" \| "energetic"}`) and/or `{"fade_mode": "auto" \| 3000 \| 10000}` |
-| `POST /playback-ack` | Browser player posts scheduled/completed timing and outcome logs |
+| `GET /events` | Server-Sent Events stream (`state_sync`, `context_update`, `crossfade_command`) |
+| `GET /local-audio-manifest` | Lists locally bound `samples/local_audio/shortlist_*.mp3` files |
+| `POST /context-update` | Primary intake from inference (`context_update.schema.json`) |
+| `POST /crossfade-command` | Direct playback transition command (`crossfade_command.schema.json`) |
+| `POST /profile` | Switch listener profile (`atmospheric` \| `energetic`) and/or `fade_mode` (`auto` \| `3000` \| `10000`) |
+| `POST /feedback` | Submit real-time `like` or `skip` feedback for a track |
+| `POST /catalog-mode` | Switch between `playable_10` and `shortlist_30` |
+| `POST /reset-learning` | Clear Like/Skip preference deltas for the active profile |
+| `GET /compare` | Compare Top-3 rankings for both listener profiles on the current context |
+| `POST /playback-ack` | Browser player posts scheduled/completed transition timings |
 | `GET /logs` | Export combined recommender, playback, and server logs |
-| `POST /reset` | Reset session state cleanly between evaluation runs or demo filming takes |
-
-### Option B: Standalone Offline Mode (No Server Needed)
-
-Double-click `index.html` directly in Chrome or Edge. All 10 synthetic test tracks are embedded in `backend/music/data.js`.
+| `POST /reset` | Reset session state cleanly between runs |
 
 ---
 
-## 3. Unified Inference + Recommendation/Playback Integration
+## Automated Tests
 
-The standalone inference subsystem (Places365 ResNet-18 + YAMNet v1) is integrated under `backend/inference/`, with the upstream `schemas/sensor_sample.schema.json` contract placed alongside `schemas/context_update.schema.json` and `schemas/crossfade_command.schema.json`.
-
-### Stream Saved Inference Output Into the Live Music Server (No Model Weights Required)
-
-1. Start the music server:
-   ```bash
-   node backend/music/server.js
-   ```
-2. Open `http://127.0.0.1:8765/` and click **Start playback**.
-3. Replay the verified inference output JSONL via the zero-dependency Python bridge:
-   ```bash
-   python scripts/bridge_inference.py --input backend/inference/cadence_inference_example_output.jsonl --url http://127.0.0.1:8765 --delay-ms 750 --reset --retry-confirmed
-   ```
-
-### Stream Live Model Inference Directly Into the Music Server
-
-With `backend/inference/requirements.txt` installed and the Places365 checkpoint available, either post directly with `--post-url`:
-
-```bash
-python backend/inference/cadence_inference.py \
-  --input backend/inference/cadence_inference_example.jsonl \
-  --media-root /path/to/pilot \
-  --places-weights /path/to/resnet18_places365.pth.tar \
-  --cache /path/to/cache \
-  --post-url http://127.0.0.1:8765/context-update
-```
-
-Or pipe stdout JSONL through `scripts/bridge_inference.py`:
-
-```bash
-python backend/inference/cadence_inference.py --media-root /path/to/pilot --places-weights /path/to/resnet18_places365.pth.tar \
-  | python scripts/bridge_inference.py --url http://127.0.0.1:8765
-```
-
----
-
-## 4. Running All Automated Checks
-
-From the `Cadence_4764_C/` directory:
+All 8 test suites run with zero `npm install` required:
 
 ```bash
 node tests/test_core.js
@@ -114,23 +149,9 @@ node tests/test_recommender.js
 node tests/test_player.js
 node tests/test_http_integration.js
 node tests/test_inference_to_music_integration.js
+node tests/test_esp32_to_music_e2e.js
 node tests/run_week4_eval.js
-python tests/check_audio.py
+python3 tests/check_audio.py
 ```
 
----
-
-## 4. Managing Audio Assets (Synthetic vs. Real Local Songs)
-
-- `scripts/bundle_demo.py` bundles `catalog.json`, `profiles.json`, `context_map.json`, sample events, and audio files into `backend/music/data.js` **without overwriting audio files**.
-- `scripts/generate_catalog.py` is only needed if you intentionally want to regenerate the 10 synthetic WAV test tracks.
-- `scripts/import_audio.py` inspects any DRM-free local WAV file (duration, sample rate, RMS/peak dBFS) and registers it in `backend/music/catalog.json`.
-- You can also audition local DRM-free audio files directly in `index.html` using the **Audition Local Audio File** picker.
-- **Note on Apple Music:** Streaming tracks saved in Apple Music are DRM-protected (FairPlay) and cannot be exported as raw local WAV/MP3 files for Web Audio decoding or course video licensing. To replace synthetic test tracks with real songs, use DRM-free local audio files whose course-demo/video use is cleared.
-
----
-
-## 5. Recommended Save Location
-
-Save the extracted `Cadence_4764_C` folder inside:
-`C:\Users\txb08\iCloudDrive\Desktop\4764\Final_Project`
+On Windows PowerShell, use `python` instead of `python3`.
