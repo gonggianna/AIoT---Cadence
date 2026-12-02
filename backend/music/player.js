@@ -10,6 +10,7 @@ const $ = id => document.getElementById(id);
 
 let ctx = null;
 let master = null;
+let reverbBuffer = null;
 let recorder = null;
 let recordDestination = null;
 let current = null;
@@ -20,6 +21,9 @@ let liveMode = false;
 let eventSource = null;
 
 const buffers = new Map();
+const cuePoints = new Map();
+const trackGains = new Map();
+const trackBpms = new Map();
 const localBlobUrls = new Map();
 const logs = [];
 const seenCommands = new Set();
@@ -176,6 +180,256 @@ async function initAudio() {
   }
 }
 
+function formatCueTime(seconds) {
+  const s = Math.max(0, Math.round(seconds || 0));
+  const mins = Math.floor(s / 60);
+  const secs = String(s % 60).padStart(2, '0');
+  return `${mins}:${secs}`;
+}
+
+function estimateTrackBpm(channel, sampleRate) {
+  // Lightweight onset-envelope autocorrelation over up to 30s from the middle of the track
+  const hop = Math.max(1, Math.floor(sampleRate / 50)); // 50 Hz envelope (20 ms frames)
+  const totalFrames = Math.floor(channel.length / hop);
+  if (totalFrames < 400) return null; // < 8 seconds
+  const startFrame = Math.floor(totalFrames * 0.2);
+  const frameCount = Math.min(1500, totalFrames - startFrame); // up to 30 seconds
+  const flux = new Float32Array(frameCount);
+  let prevEnergy = 0;
+
+  for (let f = 0; f < frameCount; f += 1) {
+    const base = (startFrame + f) * hop;
+    let sum = 0;
+    const step = 4;
+    for (let i = 0; i < hop; i += step) {
+      const v = channel[base + i] || 0;
+      sum += v * v;
+    }
+    const energy = Math.sqrt(sum / (hop / step));
+    flux[f] = Math.max(0, energy - prevEnergy);
+    prevEnergy = energy;
+  }
+
+  // Search lags corresponding to 75..165 BPM at 50 Hz
+  let bestBpm = null;
+  let bestCorr = 0;
+  for (let bpm = 75; bpm <= 165; bpm += 1) {
+    const lag = Math.round((50 * 60) / bpm);
+    let corr = 0;
+    for (let i = 0; i < frameCount - lag; i += 1) {
+      corr += flux[i] * flux[i + lag];
+    }
+    if (corr > bestCorr) {
+      bestCorr = corr;
+      bestBpm = bpm;
+    }
+  }
+  return bestCorr > 0 ? bestBpm : null;
+}
+
+function computeTempoMatchRatio(fromBpm, toBpm) {
+  if (!fromBpm || !toBpm) return 1.0;
+  const candidates = [toBpm, toBpm * 2, toBpm / 2];
+  let bestRatio = 1.0;
+  let bestDiff = Infinity;
+  for (const cand of candidates) {
+    const r = fromBpm / cand;
+    const diff = Math.abs(r - 1.0);
+    if (diff < bestDiff) {
+      bestDiff = diff;
+      bestRatio = r;
+    }
+  }
+  return bestDiff <= 0.06 ? bestRatio : 1.0;
+}
+
+function getSoftReverbBuffer() {
+  if (reverbBuffer || !ctx || typeof ctx.createBuffer !== 'function') return reverbBuffer;
+  // Synthesize a smooth, warm 1.8s stereo reverb impulse response (no metallic echo repeats)
+  const sr = ctx.sampleRate || 44100;
+  const length = Math.floor(sr * 1.8);
+  const buf = ctx.createBuffer(2, length, sr);
+  for (let ch = 0; ch < 2; ch += 1) {
+    const data = buf.getChannelData(ch);
+    let lp = 0;
+    for (let i = 0; i < length; i += 1) {
+      const t = i / length;
+      const decay = Math.pow(1 - t, 3.2);
+      const white = Math.random() * 2 - 1;
+      lp = lp * 0.72 + white * 0.28; // gentle low-pass warmth
+      data[i] = lp * decay * 0.55;
+    }
+  }
+  reverbBuffer = buf;
+  return reverbBuffer;
+}
+
+function selectTransitionStyle(oldTrack, newTrack, fadeMs, fromBpm, toBpm) {
+  const chosen = ($('transition-style') && $('transition-style').value) || 'auto';
+  if (chosen !== 'auto') return chosen;
+  const energyDelta = Math.abs((newTrack.energy || 0.5) - (oldTrack.energy || 0.5));
+  const styleChanged = oldTrack.style && newTrack.style && oldTrack.style !== newTrack.style;
+  if (fadeMs <= 4000 || energyDelta >= 0.25 || styleChanged) {
+    return 'reverb_wash';
+  }
+  const tempoRatio = computeTempoMatchRatio(fromBpm, toBpm);
+  if (Math.abs(tempoRatio - 1.0) > 0.002 && Math.abs(tempoRatio - 1.0) <= 0.06) {
+    return 'beat_match';
+  }
+  return 'vocal_duck';
+}
+
+function analyzeTrackAudio(track, decoded) {
+  const duration = Number(decoded && decoded.duration) || 0;
+  if (!decoded || typeof decoded.getChannelData !== 'function' || duration < 10) {
+    return {
+      cues: track && track.cue_points
+        ? {
+            intro: Number(track.cue_points.intro || 0),
+            groove: Number(track.cue_points.groove || 0),
+            peak: Number(track.cue_points.peak || 0)
+          }
+        : { intro: 0, groove: 0, peak: 0 },
+      normGain: 1.0
+    };
+  }
+  const channel = decoded.getChannelData(0);
+  const sampleRate = decoded.sampleRate || 44100;
+  const totalSec = Math.floor(duration);
+  const rms = new Float32Array(totalSec);
+  let maxRms = 0;
+
+  for (let sec = 0; sec < totalSec; sec += 1) {
+    const start = sec * sampleRate;
+    const end = Math.min(channel.length, start + sampleRate);
+    let sumSq = 0;
+    const step = 4; // downsample by 4x for fast UI-thread analysis
+    let count = 0;
+    for (let i = start; i < end; i += step) {
+      const v = channel[i];
+      sumSq += v * v;
+      count += 1;
+    }
+    const val = count > 0 ? Math.sqrt(sumSq / count) : 0;
+    rms[sec] = val;
+    if (val > maxRms) maxRms = val;
+  }
+  if (maxRms <= 1e-6) {
+    return { cues: { intro: 0, groove: 0, peak: 0 }, normGain: 1.0 };
+  }
+
+  // Loudness matching (ReplayGain-style): align 75th-percentile RMS to 0.16
+  const activeRms = Array.from(rms).filter(v => v > maxRms * 0.1).sort((a, b) => a - b);
+  const refRms = activeRms.length ? activeRms[Math.floor(activeRms.length * 0.75)] : maxRms * 0.5;
+  const normGain = Math.max(0.55, Math.min(1.55, 0.16 / Math.max(refRms, 0.02)));
+
+  if (track && track.cue_points) {
+    return {
+      cues: {
+        intro: Number(track.cue_points.intro || 0),
+        groove: Number(track.cue_points.groove || 0),
+        peak: Number(track.cue_points.peak || 0)
+      },
+      normGain
+    };
+  }
+  if (duration < 40) {
+    return { cues: { intro: 0, groove: 0, peak: 0 }, normGain };
+  }
+
+  const safeEnd = Math.max(10, totalSec - 25);
+
+  // Helper: find the quietest local dip just before a target second (phrase boundary pre-roll)
+  function snapToPhraseEdge(targetSec, lookback = 5) {
+    const lo = Math.max(0, targetSec - lookback);
+    let best = lo;
+    let lowest = rms[lo];
+    for (let s = lo; s <= targetSec; s += 1) {
+      if (rms[s] < lowest) {
+        lowest = rms[s];
+        best = s;
+      }
+    }
+    return best;
+  }
+
+  // 1. intro: first audible second (skip leading silence)
+  let intro = 0;
+  const silenceFloor = maxRms * 0.12;
+  for (let s = 0; s < Math.min(15, safeEnd); s += 1) {
+    if (rms[s] >= silenceFloor) {
+      intro = Math.max(0, s - 1);
+      break;
+    }
+  }
+
+  // 2. groove: phrase edge right before the song settles into its main rhythm (60th percentile)
+  const sorted = Array.from(rms.slice(0, safeEnd)).sort((a, b) => a - b);
+  const grooveThreshold = sorted[Math.floor(sorted.length * 0.6)] || (maxRms * 0.5);
+  let groove = intro;
+  const grooveLimit = Math.min(safeEnd - 3, Math.floor(totalSec * 0.45));
+  for (let s = intro; s < grooveLimit; s += 1) {
+    const avg3 = (rms[s] + rms[s + 1] + rms[s + 2]) / 3;
+    if (avg3 >= grooveThreshold) {
+      groove = snapToPhraseEdge(s, 4);
+      break;
+    }
+  }
+
+  // 3. peak: find the strongest energy rise into a chorus/hook and enter on its pre-roll phrase edge
+  const win = 12;
+  const peakStartMin = Math.min(12, Math.max(0, safeEnd - win - 1));
+  const peakStartMax = Math.max(peakStartMin + 1, Math.min(safeEnd - win, Math.floor(totalSec * 0.65)));
+  let bestPeak = groove;
+  let bestScore = -1;
+  for (let s = peakStartMin; s < peakStartMax; s += 1) {
+    let afterSum = 0;
+    for (let k = 0; k < win; k += 1) afterSum += rms[s + k];
+    const afterAvg = afterSum / win;
+    let beforeSum = 0;
+    const preWin = Math.min(4, s);
+    for (let k = 1; k <= preWin; k += 1) beforeSum += rms[s - k];
+    const beforeAvg = preWin > 0 ? beforeSum / preWin : afterAvg;
+    // Favor high sustained energy with a natural build-up rise right before it
+    const riseBonus = Math.max(0, afterAvg - beforeAvg) * 0.45;
+    const score = afterAvg + riseBonus;
+    if (score > bestScore) {
+      bestScore = score;
+      bestPeak = s;
+    }
+  }
+  const peak = snapToPhraseEdge(bestPeak, 4);
+  const estimatedBpm = Number(track && track.bpm) || estimateTrackBpm(channel, sampleRate);
+  return { cues: { intro, groove, peak }, normGain, estimatedBpm };
+}
+
+function selectEntryCue(track, options = {}) {
+  const modeSetting = ($('entry-cue') && $('entry-cue').value) || 'intro';
+  if (modeSetting === 'start') {
+    return { mode: 'start', offset: 0 };
+  }
+  const cues = cuePoints.get(track.id) || { intro: 0, groove: 0, peak: 0 };
+  if (modeSetting === 'intro') return { mode: 'intro', offset: cues.intro };
+  if (modeSetting === 'peak') return { mode: 'peak', offset: cues.peak };
+  if (modeSetting === 'groove') return { mode: 'groove', offset: cues.groove };
+
+  const targetEnergy = Number(options.targetEnergy ?? 0.5);
+  const fadeMs = Number(options.fadeMs ?? 10000);
+  if (options.isInitial) {
+    if (targetEnergy >= 0.72) return { mode: 'peak', offset: cues.peak };
+    if (targetEnergy >= 0.45) return { mode: 'groove', offset: cues.groove };
+    return { mode: 'intro', offset: cues.intro };
+  }
+  // Sudden transitions or high-energy targets jump straight into peak/chorus
+  if (fadeMs <= 4000 || targetEnergy >= 0.72) {
+    return { mode: 'peak', offset: cues.peak };
+  }
+  if (targetEnergy >= 0.45) {
+    return { mode: 'groove', offset: cues.groove };
+  }
+  return { mode: 'intro', offset: cues.intro };
+}
+
 async function loadTrackBuffer(track) {
   if (buffers.has(track.id)) return buffers.get(track.id);
   let arrayBuffer;
@@ -193,7 +447,18 @@ async function loadTrackBuffer(track) {
   }
   const decoded = await ctx.decodeAudioData(arrayBuffer);
   buffers.set(track.id, decoded);
-  recordLog({ action: 'decoded', to_track_id: track.id, duration_seconds: decoded.duration });
+  const analysis = analyzeTrackAudio(track, decoded);
+  cuePoints.set(track.id, analysis.cues);
+  trackGains.set(track.id, analysis.normGain);
+  if (analysis.estimatedBpm) trackBpms.set(track.id, analysis.estimatedBpm);
+  recordLog({
+    action: 'decoded',
+    to_track_id: track.id,
+    duration_seconds: decoded.duration,
+    cue_points: analysis.cues,
+    norm_gain: Number(analysis.normGain.toFixed(3)),
+    estimated_bpm: analysis.estimatedBpm || null
+  });
   return decoded;
 }
 
@@ -205,22 +470,80 @@ function preloadTopCandidate(queue) {
   }
 }
 
-function createLoopedSource(track, startAt, initialGain) {
+function smoothEqualPowerCurves(points = 1025) {
+  // S-curve eased equal-power curves: zero slope at start/end removes abrupt fade edges
+  const outgoing = new Float32Array(points);
+  const incoming = new Float32Array(points);
+  for (let i = 0; i < points; i += 1) {
+    const t = i / (points - 1);
+    const eased = t * t * (3 - 2 * t);
+    outgoing[i] = Math.cos((Math.PI * eased) / 2);
+    incoming[i] = Math.sin((Math.PI * eased) / 2);
+  }
+  return { outgoing, incoming };
+}
+
+function createLoopedSource(track, startAt, initialGain, offsetSeconds = 0) {
   const source = ctx.createBufferSource();
+  const trimGain = ctx.createGain();
   const gain = ctx.createGain();
-  source.buffer = buffers.get(track.id);
+  const buf = buffers.get(track.id);
+  source.buffer = buf;
   source.loop = true;
+
+  const norm = trackGains.get(track.id) || 1.0;
+  trimGain.gain.setValueAtTime(norm, startAt);
   gain.gain.setValueAtTime(initialGain, startAt);
-  source.connect(gain);
+
+  // Optional DJ-style EQ filters (low-shelf bass swap + mid vocal duck + gentle high-frequency sweep)
+  let lowShelf = null;
+  let vocalEq = null;
+  let lowPass = null;
+  if (typeof ctx.createBiquadFilter === 'function') {
+    lowShelf = ctx.createBiquadFilter();
+    lowShelf.type = 'lowshelf';
+    lowShelf.frequency.setValueAtTime(220, startAt);
+    lowShelf.gain.setValueAtTime(0, startAt);
+
+    vocalEq = ctx.createBiquadFilter();
+    vocalEq.type = 'peaking';
+    vocalEq.frequency.setValueAtTime(1800, startAt);
+    vocalEq.Q.setValueAtTime(1.1, startAt);
+    vocalEq.gain.setValueAtTime(0, startAt);
+
+    lowPass = ctx.createBiquadFilter();
+    lowPass.type = 'lowpass';
+    lowPass.frequency.setValueAtTime(20000, startAt);
+    lowPass.Q.setValueAtTime(0.7, startAt);
+
+    source.connect(lowShelf);
+    lowShelf.connect(vocalEq);
+    vocalEq.connect(lowPass);
+    lowPass.connect(trimGain);
+  } else {
+    source.connect(trimGain);
+  }
+  trimGain.connect(gain);
   gain.connect(master);
+
   activeSources.add(source);
   source.onended = () => {
     activeSources.delete(source);
     source.disconnect();
+    if (lowShelf) lowShelf.disconnect();
+    if (vocalEq) vocalEq.disconnect();
+    if (lowPass) lowPass.disconnect();
+    trimGain.disconnect();
     gain.disconnect();
   };
-  source.start(startAt);
-  return { source, gain, track };
+  const maxOffset = buf && buf.duration ? Math.max(0, buf.duration - 5) : 0;
+  const safeOffset = Math.max(0, Math.min(offsetSeconds || 0, maxOffset));
+  if (safeOffset > 0) {
+    source.start(startAt, safeOffset);
+  } else {
+    source.start(startAt);
+  }
+  return { source, gain, trimGain, lowShelf, vocalEq, lowPass, track, entryOffset: safeOffset };
 }
 
 async function startPlayback() {
@@ -242,8 +565,11 @@ async function startPlayback() {
     setStatus(`Loading ${chosen.title}...`);
     await loadTrackBuffer(chosen);
     if (token !== sessionToken) return;
-    current = createLoopedSource(chosen, ctx.currentTime + 0.05, 1);
-    $('now').textContent = `Now playing: ${chosen.title}${chosen.artist ? ' — ' + chosen.artist : ''} (${chosen.id})`;
+    const initState = recommender.getState();
+    const cue = selectEntryCue(chosen, { targetEnergy: initState.target_energy, isInitial: true });
+    current = createLoopedSource(chosen, ctx.currentTime + 0.05, 1, cue.offset);
+    const cueLabel = cue.offset > 0 ? ` · cue ${cue.mode} @ ${formatCueTime(cue.offset)}` : '';
+    $('now').textContent = `Now playing: ${chosen.title}${chosen.artist ? ' — ' + chosen.artist : ''} (${chosen.id})${cueLabel}`;
     setStatus('Playing');
     const state = recommender.getState();
     renderQueue(state);
@@ -254,6 +580,8 @@ async function startPlayback() {
       profile: state.profile,
       to_track_id: chosen.id,
       queue_revision: state.queue_revision,
+      entry_mode: cue.mode,
+      entry_offset_seconds: cue.offset,
       outcome: 'scheduled'
     });
   } finally {
@@ -296,9 +624,19 @@ async function executeCrossfadeCommand(command, receivedWallMs = Date.now()) {
     return { executed: false, reason: 'duplicate' };
   }
 
-  const nextTrack = findTrack(command.to_track_id);
+  let nextTrack = findTrack(command.to_track_id);
   if (!nextTrack) {
     throw new Error(`Unknown track in crossfade_command: ${command.to_track_id}`);
+  }
+  // Never crossfade a track into itself (can happen if server/browser initial track drifted)
+  if (current && nextTrack.id === current.track.id) {
+    const stateNow = recommender.getState();
+    const alt = (stateNow.provisional_queue || []).find(t => t.id !== current.track.id && hasPlayableAudio(t))
+      || recommender.catalog.find(t => t.id !== current.track.id && hasPlayableAudio(t));
+    if (alt) {
+      nextTrack = alt;
+      recommender.currentTrackId = alt.id;
+    }
   }
 
   // Metadata-only fallback when a shortlist track has no local audio file bound
@@ -340,11 +678,100 @@ async function executeCrossfadeCommand(command, receivedWallMs = Date.now()) {
     const oldSource = current;
     const startAt = ctx.currentTime + 0.1;
     const endAt = startAt + durationSec;
-    const incoming = createLoopedSource(nextTrack, startAt, 0);
-    const curves = CadenceCore.fadeCurves();
+    const currentState = recommender.getState();
+    const cue = selectEntryCue(nextTrack, {
+      fadeMs: command.fade_ms,
+      targetEnergy: currentState.target_energy,
+      isInitial: false
+    });
+    const fromBpm = trackBpms.get(oldSource.track.id) || null;
+    const toBpm = trackBpms.get(nextTrack.id) || null;
+    const transitionStyle = selectTransitionStyle(oldSource.track, nextTrack, command.fade_ms, fromBpm, toBpm);
+    const tempoRatio = transitionStyle === 'beat_match' ? computeTempoMatchRatio(fromBpm, toBpm) : 1.0;
 
-    oldSource.gain.gain.setValueCurveAtTime(curves.outgoing, startAt, durationSec);
-    incoming.gain.gain.setValueCurveAtTime(curves.incoming, startAt, durationSec);
+    const incomingStartAt = transitionStyle === 'reverb_wash' ? startAt + Math.min(1.4, durationSec * 0.25) : startAt;
+    const incomingFadeDur = Math.max(0.8, endAt - incomingStartAt);
+    const incoming = createLoopedSource(nextTrack, incomingStartAt, 0, cue.offset);
+    const curves = smoothEqualPowerCurves();
+
+    if (transitionStyle === 'reverb_wash' && typeof ctx.createConvolver === 'function' && getSoftReverbBuffer()) {
+      // Soft Reverb Wash: outgoing track dissolves into a warm stereo reverb mist while incoming enters cleanly
+      const convolver = ctx.createConvolver();
+      convolver.buffer = getSoftReverbBuffer();
+      const wetFilter = ctx.createBiquadFilter();
+      wetFilter.type = 'lowpass';
+      wetFilter.frequency.setValueAtTime(3600, startAt);
+      const reverbSend = ctx.createGain();
+      reverbSend.gain.setValueAtTime(0.001, startAt);
+      reverbSend.gain.linearRampToValueAtTime(0.45, startAt + Math.min(0.8, durationSec * 0.25));
+      reverbSend.gain.linearRampToValueAtTime(0.001, startAt + durationSec * 0.72);
+      const reverbReturn = ctx.createGain();
+      reverbReturn.gain.setValueAtTime(0.8, startAt);
+      reverbReturn.gain.linearRampToValueAtTime(0.001, endAt + 1.4);
+
+      oldSource.trimGain.connect(reverbSend);
+      reverbSend.connect(convolver);
+      convolver.connect(wetFilter);
+      wetFilter.connect(reverbReturn);
+      reverbReturn.connect(master);
+
+      // Outgoing dry signal fades out smoothly in first 65% so vocals never clash
+      const dryFadeDur = Math.max(0.9, durationSec * 0.65);
+      oldSource.gain.gain.setValueCurveAtTime(curves.outgoing, startAt, dryFadeDur);
+      if (oldSource.lowShelf && oldSource.vocalEq && oldSource.lowPass) {
+        oldSource.lowShelf.gain.setValueAtTime(0, startAt);
+        oldSource.lowShelf.gain.linearRampToValueAtTime(-16, startAt + dryFadeDur);
+        oldSource.vocalEq.gain.setValueAtTime(0, startAt);
+        oldSource.vocalEq.gain.linearRampToValueAtTime(-8, startAt + dryFadeDur);
+        oldSource.lowPass.frequency.setValueAtTime(18000, startAt);
+        oldSource.lowPass.frequency.exponentialRampToValueAtTime(3400, startAt + dryFadeDur);
+      }
+
+      // Incoming enters warmly without muddy bass clash
+      incoming.gain.gain.setValueCurveAtTime(curves.incoming, incomingStartAt, incomingFadeDur);
+      if (incoming.lowShelf && incoming.lowPass) {
+        incoming.lowShelf.gain.setValueAtTime(-8, incomingStartAt);
+        incoming.lowShelf.gain.linearRampToValueAtTime(0, incomingStartAt + incomingFadeDur * 0.55);
+        incoming.lowPass.frequency.setValueAtTime(4200, incomingStartAt);
+        incoming.lowPass.frequency.exponentialRampToValueAtTime(20000, incomingStartAt + incomingFadeDur * 0.6);
+      }
+
+      setTimeout(() => {
+        try {
+          oldSource.trimGain.disconnect(reverbSend);
+          reverbSend.disconnect();
+          convolver.disconnect();
+          wetFilter.disconnect();
+          reverbReturn.disconnect();
+        } catch {}
+      }, Math.round((durationSec + 2.0) * 1000));
+    } else {
+      // Vocal-Duck EQ Crossfade or Apple Music-style Beat-Matched Mix
+      oldSource.gain.gain.setValueCurveAtTime(curves.outgoing, startAt, durationSec);
+      incoming.gain.gain.setValueCurveAtTime(curves.incoming, startAt, durationSec);
+
+      if (tempoRatio !== 1.0 && incoming.source.playbackRate && typeof incoming.source.playbackRate.setValueAtTime === 'function') {
+        incoming.source.playbackRate.setValueAtTime(tempoRatio, startAt);
+        incoming.source.playbackRate.linearRampToValueAtTime(1.0, endAt + 2.5);
+      }
+
+      const midAt = startAt + durationSec * 0.55;
+      if (oldSource.lowShelf && oldSource.vocalEq && oldSource.lowPass) {
+        oldSource.lowShelf.gain.setValueAtTime(0, startAt);
+        oldSource.lowShelf.gain.linearRampToValueAtTime(-16, midAt);
+        oldSource.vocalEq.gain.setValueAtTime(0, startAt);
+        oldSource.vocalEq.gain.linearRampToValueAtTime(-9, midAt);
+        oldSource.lowPass.frequency.setValueAtTime(18000, startAt);
+        oldSource.lowPass.frequency.exponentialRampToValueAtTime(2800, endAt);
+      }
+      if (incoming.lowShelf && incoming.lowPass) {
+        incoming.lowShelf.gain.setValueAtTime(-14, startAt);
+        incoming.lowShelf.gain.linearRampToValueAtTime(0, midAt);
+        incoming.lowPass.frequency.setValueAtTime(2400, startAt);
+        incoming.lowPass.frequency.exponentialRampToValueAtTime(20000, startAt + durationSec * 0.75);
+      }
+    }
+
     oldSource.source.stop(endAt);
 
     current = incoming;
@@ -360,13 +787,20 @@ async function executeCrossfadeCommand(command, receivedWallMs = Date.now()) {
       from_track_id: oldSource.track.id,
       to_track_id: nextTrack.id,
       planned_fade_ms: command.fade_ms,
+      transition_style: transitionStyle,
+      tempo_match_ratio: Number(tempoRatio.toFixed(4)),
+      entry_mode: cue.mode,
+      entry_offset_seconds: cue.offset,
       response_latency_ms: responseLatencyMs,
       scheduled_start_audio_seconds: startAt,
       outcome: 'scheduled',
       timing_basis: 'Web Audio scheduled envelope; not hardware loopback measurement'
     });
 
-    $('now').textContent = `${oldSource.track.title} → ${nextTrack.title} (${durationSec.toFixed(1)}s)`;
+    const tempoLabel = tempoRatio !== 1.0 ? ` ${tempoRatio.toFixed(2)}x` : '';
+    const cuePart = cue.offset > 0 ? ` · cue ${cue.mode} @ ${formatCueTime(cue.offset)}` : '';
+    const cueSuffix = ` [${transitionStyle}${tempoLabel}${cuePart}]`;
+    $('now').textContent = `${oldSource.track.title} → ${nextTrack.title} (${durationSec.toFixed(1)}s)${cueSuffix}`;
     setStatus('Crossfade in progress');
     updateOverlay(recommender.getState(), recommender.getState().last_context);
 
@@ -376,7 +810,7 @@ async function executeCrossfadeCommand(command, receivedWallMs = Date.now()) {
       $('progress').textContent = `Crossfade remaining: ${remaining.toFixed(1)}s`;
       if (ctx.currentTime >= endAt) {
         fading = false;
-        $('now').textContent = `Now playing: ${nextTrack.title} (${nextTrack.id})`;
+        $('now').textContent = `Now playing: ${nextTrack.title}${nextTrack.artist ? ' — ' + nextTrack.artist : ''} (${nextTrack.id})${cueSuffix}`;
         $('progress').textContent = '';
         setStatus('Crossfade complete');
         recordLog({
@@ -502,6 +936,9 @@ function connectLiveServerIfAvailable() {
       const state = JSON.parse(evt.data);
       if (state.catalog_mode && state.catalog_mode !== recommender.catalogMode) {
         recommender.setCatalogMode(state.catalog_mode);
+      }
+      if (!current && state.current_track_id) {
+        recommender.currentTrackId = state.current_track_id;
       }
       if ($('catalog-mode')) $('catalog-mode').value = state.catalog_mode;
       renderQueue(state);

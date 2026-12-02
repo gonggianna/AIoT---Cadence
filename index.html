@@ -57,6 +57,23 @@
           <option value="10000">Fixed 10 seconds (10000 ms)</option>
         </select>
       </label>
+      <label>Smart Entry Cue
+        <select id="entry-cue">
+          <option value="intro">Clean Intro (skip silence only — most natural)</option>
+          <option value="auto">Auto (skip flat intro / match energy)</option>
+          <option value="groove">Always Main Groove</option>
+          <option value="peak">Always Chorus / Peak</option>
+          <option value="start">Off (exact 0:00)</option>
+        </select>
+      </label>
+      <label>Transition Style
+        <select id="transition-style">
+          <option value="auto">Auto (Soft Reverb / Smooth EQ)</option>
+          <option value="reverb_wash">Soft Reverb Wash (clean vocal handoff)</option>
+          <option value="vocal_duck">Smooth EQ Crossfade (Apple Music style)</option>
+          <option value="beat_match">Beat-Matched Mix (BPM ±6%)</option>
+        </select>
+      </label>
       <label>Volume
         <input id="volume" type="range" min="0" max="0.7" value="0.35" step="0.01">
       </label>
