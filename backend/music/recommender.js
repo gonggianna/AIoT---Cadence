@@ -129,6 +129,12 @@
       return this.getState();
     }
 
+    reviseQueue() {
+      this._recordRecent(this.currentTrackId);
+      this._refreshQueue(this.lastTargetEnergy, true);
+      return this.getState();
+    }
+
     _rankForEnergy(energy, excluded, profileId = this.profileId) {
       const profile = this.profiles[profileId];
       const currentTrack = this._findTrack(this.currentTrackId);
