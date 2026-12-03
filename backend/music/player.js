@@ -549,7 +549,77 @@ function createLoopedSource(track, startAt, initialGain, offsetSeconds = 0) {
   } else {
     source.start(startAt);
   }
-  return { source, gain, trimGain, lowShelf, vocalEq, lowPass, track, entryOffset: safeOffset };
+  return {
+    source,
+    gain,
+    trimGain,
+    lowShelf,
+    vocalEq,
+    lowPass,
+    track,
+    entryOffset: safeOffset,
+    startedAt: startAt,
+    duration: (buf && buf.duration) || track.duration_seconds || 0
+  };
+}
+
+function updateHeroVisuals(track, isPlaying) {
+  const art = $('hero-artwork');
+  if (art && art.classList) {
+    art.classList.toggle('is-playing', Boolean(isPlaying));
+    art.classList.remove('mood-calm', 'mood-warm', 'mood-groove', 'mood-peak');
+    if (track) {
+      const e = Number(track.energy || 0.5);
+      if (e < 0.38) art.classList.add('mood-calm');
+      else if (e >= 0.72) art.classList.add('mood-peak');
+      else if (track.style === 'electronic') art.classList.add('mood-groove');
+      else art.classList.add('mood-warm');
+    } else {
+      art.classList.add('mood-warm');
+    }
+  }
+  const likeBtn = $('like-current');
+  if (likeBtn && likeBtn.classList && (!isPlaying || !track)) {
+    likeBtn.classList.remove('liked');
+  }
+}
+
+function setCrossfadeVisual(active, remainingSec) {
+  const trackEl = $('prog-track');
+  const pillEl = $('fade-pill');
+  if (trackEl && trackEl.classList) {
+    trackEl.classList.toggle('is-fading', Boolean(active));
+  }
+  if (pillEl && pillEl.classList) {
+    pillEl.classList.toggle('active', Boolean(active));
+    if (active && typeof remainingSec === 'number') {
+      pillEl.textContent = `Crossfading ${remainingSec.toFixed(1)}s…`;
+    }
+  }
+}
+
+function syncPlaybackProgress() {
+  const fill = $('prog-fill');
+  const elEl = $('prog-elapsed');
+  const totEl = $('prog-total');
+  if (!fill && !elEl && !totEl) return;
+  if (!current || !ctx || !current.duration) {
+    if (fill && fill.style) fill.style.width = '0%';
+    if (elEl) elEl.textContent = '0:00';
+    if (totEl) totEl.textContent = '--:--';
+    return;
+  }
+  const dur = current.duration;
+  const elapsed = Math.max(0, (ctx.currentTime - (current.startedAt || 0)) + (current.entryOffset || 0));
+  const pos = dur > 0 ? (elapsed % dur) : 0;
+  const pct = dur > 0 ? Math.min(100, (pos / dur) * 100) : 0;
+  if (fill && fill.style) fill.style.width = `${pct.toFixed(1)}%`;
+  if (elEl) elEl.textContent = formatCueTime(pos);
+  if (totEl) totEl.textContent = formatCueTime(dur);
+}
+
+if (typeof setInterval === 'function') {
+  setInterval(syncPlaybackProgress, 250);
 }
 
 async function startPlayback() {
@@ -577,6 +647,8 @@ async function startPlayback() {
     const cueLabel = cue.offset > 0 ? ` · cue ${cue.mode} @ ${formatCueTime(cue.offset)}` : '';
     $('now').textContent = `Now playing: ${chosen.title}${chosen.artist ? ' — ' + chosen.artist : ''} (${chosen.id})${cueLabel}`;
     setStatus('Playing');
+    updateHeroVisuals(chosen, true);
+    syncPlaybackProgress();
     const state = recommender.getState();
     renderQueue(state);
     updateOverlay(state, state.last_context);
@@ -609,6 +681,9 @@ function stopPlayback() {
   $('now').textContent = 'Now playing: —';
   $('progress').textContent = '';
   setStatus('Stopped');
+  updateHeroVisuals(null, false);
+  setCrossfadeVisual(false);
+  syncPlaybackProgress();
   if (recorder && recorder.state === 'recording') recorder.stop();
   recordLog({ action: 'stop', outcome: 'completed' });
   updateOverlay(recommender.getState(), recommender.getState().last_context);
@@ -816,14 +891,19 @@ async function executeCrossfadeCommand(command, receivedWallMs = Date.now()) {
     const cueSuffix = ` [${transitionStyle}${tempoLabel}${cuePart}]`;
     $('now').textContent = `${oldSource.track.title} → ${nextTrack.title} (${durationSec.toFixed(1)}s)${cueSuffix}`;
     setStatus('Crossfade in progress');
+    updateHeroVisuals(nextTrack, true);
+    if ($('like-current') && $('like-current').classList) $('like-current').classList.remove('liked');
+    setCrossfadeVisual(true, durationSec);
     updateOverlay(recommender.getState(), recommender.getState().last_context);
 
     const poll = () => {
       if (token !== sessionToken) return;
       const remaining = Math.max(0, endAt - ctx.currentTime);
       $('progress').textContent = `Crossfade remaining: ${remaining.toFixed(1)}s`;
+      setCrossfadeVisual(true, remaining);
       if (ctx.currentTime >= endAt) {
         fading = false;
+        setCrossfadeVisual(false);
         $('now').textContent = `Now playing: ${nextTrack.title}${nextTrack.artist ? ' — ' + nextTrack.artist : ''} (${nextTrack.id})${cueSuffix}`;
         $('progress').textContent = '';
         setStatus('Crossfade complete');
@@ -858,6 +938,19 @@ async function executeCrossfadeCommand(command, receivedWallMs = Date.now()) {
 
 async function sendFeedback(trackId, action) {
   if (!trackId) throw new Error('No active track selected for feedback.');
+  const notifyFeedbackUi = () => {
+    const likeBtn = $('like-current');
+    if (likeBtn && likeBtn.classList && current && current.track.id === trackId) {
+      if (action === 'like') likeBtn.classList.add('liked');
+      if (action === 'skip') likeBtn.classList.remove('liked');
+    }
+    if (typeof window !== 'undefined' && typeof window.showCadenceToast === 'function') {
+      window.showCadenceToast(action === 'like' ? '♥ Liked · Taste weights updated' : '✕ Skipped · Less like this');
+    }
+    if (typeof window !== 'undefined' && typeof window.refreshCadenceDevVisuals === 'function') {
+      window.refreshCadenceDevVisuals();
+    }
+  };
   if (liveMode && typeof fetch === 'function') {
     const resp = await fetch('/feedback', {
       method: 'POST',
@@ -867,11 +960,13 @@ async function sendFeedback(trackId, action) {
     const data = await resp.json();
     if (!resp.ok) throw new Error(data.error || 'Feedback rejected');
     renderQueue(data.state);
+    notifyFeedbackUi();
     setStatus(`Recorded ${action.toUpperCase()} for ${trackId} — weights & queue updated`);
     return;
   }
   const result = recommender.recordFeedback(trackId, action);
   renderQueue(result.state);
+  notifyFeedbackUi();
   setStatus(`Recorded ${action.toUpperCase()} for ${trackId} — weights & queue updated`);
 }
 
@@ -1208,6 +1303,12 @@ if ($('reset-learning')) {
       renderQueue(recommender.resetLearning());
     }
     setStatus('Reset learned feedback weights for current profile');
+    if (typeof window !== 'undefined' && typeof window.showCadenceToast === 'function') {
+      window.showCadenceToast('Learned weights reset');
+    }
+    if (typeof window !== 'undefined' && typeof window.refreshCadenceDevVisuals === 'function') {
+      window.refreshCadenceDevVisuals();
+    }
   });
 }
 if ($('compare-btn')) {
@@ -1280,7 +1381,12 @@ $('volume').oninput = () => {
 };
 
 document.querySelectorAll('[data-event]').forEach(btn => {
-  btn.onclick = () => loadSampleEvent(btn.dataset.event);
+  btn.onclick = safe(async () => {
+    loadSampleEvent(btn.dataset.event);
+    if (btn.dataset.autoSend === '1') {
+      await submitContextFromEditor();
+    }
+  });
 });
 
 $('save').onclick = () => {

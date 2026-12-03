@@ -10,8 +10,8 @@
   <style>
     :root {
       --bg: #eef1f7;
-      --glass-fill: linear-gradient(135deg, rgba(255, 255, 255, 0.66) 0%, rgba(255, 255, 255, 0.34) 55%, rgba(255, 255, 255, 0.52) 100%);
-      --glass-fill-strong: linear-gradient(135deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.54) 100%);
+      --glass-fill: linear-gradient(135deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0.36) 55%, rgba(255, 255, 255, 0.54) 100%);
+      --glass-fill-strong: linear-gradient(135deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.58) 100%);
       --glass-border: rgba(255, 255, 255, 0.78);
       --glass-shadow:
         inset 0 1.5px 1px rgba(255, 255, 255, 0.92),
@@ -20,10 +20,12 @@
         0 2px 8px rgba(0, 0, 0, 0.04);
       --ink: #16161a;
       --muted: #5a5a66;
-      --line: rgba(255, 255, 255, 0.52);
       --accent: #fa243c;
       --accent-soft: rgba(250, 36, 60, 0.14);
       --green: #30d158;
+      --blue: #0a84ff;
+      --amber: #ff9f0a;
+      --purple: #bf5af2;
       --radius-lg: 28px;
       --radius-md: 18px;
       --radius-sm: 14px;
@@ -76,62 +78,19 @@
       margin: 0 auto;
       position: relative;
     }
-
-    /* Foldable / Unfolded iPhone Duo & Tablet Dual-Pane Layout (>= 660px) */
-    .split-wrap {
-      display: block;
-    }
-    .duo-only {
-      display: none;
-    }
-    @media (min-width: 660px) {
-      .app-shell {
-        max-width: 1080px;
-        padding-left: max(6px, env(safe-area-inset-left, 0px));
-        padding-right: max(6px, env(safe-area-inset-right, 0px));
-      }
-      .duo-only {
-        display: block;
-      }
-      .segmented.has-split {
-        grid-template-columns: 1fr 1fr 1fr;
-        max-width: 420px;
-        margin: 0 auto 18px;
-      }
+    @media (min-width: 780px) {
+      .app-shell { max-width: 980px; }
+      .segmented { max-width: 340px; margin: 0 auto 18px; }
       .desktop-two-col {
         display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 22px; /* Hinge-safe center gutter when unfolded */
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 20px;
         align-items: start;
       }
-      .sticky-pane {
-        position: sticky;
-        top: 14px;
-      }
-      .split-wrap.is-split {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 22px;
-        align-items: start;
-      }
-      .split-wrap.is-split .desktop-two-col {
-        display: block;
-      }
-      .split-wrap.is-split .player-panel,
-      .split-wrap.is-split .dev-panel {
-        display: block !important;
-      }
-    }
-    /* Native foldable viewport-segment crease awareness (where supported) */
-    @media (horizontal-viewport-segments: 2) {
-      .desktop-two-col,
-      .split-wrap.is-split {
-        grid-template-columns: env(viewport-segment-width 0 0) env(viewport-segment-width 1 0);
-        gap: calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0));
-      }
+      .sticky-pane { position: sticky; top: 14px; }
     }
 
-    /* Header & Liquid Glass Pill Segmented Control */
+    /* Header & Segmented Control (Player | Dev Lab) */
     .topbar {
       display: flex;
       align-items: center;
@@ -139,11 +98,7 @@
       gap: 10px;
       padding: 10px 4px 14px;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; }
     .brand-dot {
       width: 10px;
       height: 10px;
@@ -172,13 +127,13 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 215px;
+      max-width: 220px;
     }
 
     .segmented {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      background: rgba(255, 255, 255, 0.36);
+      background: rgba(255, 255, 255, 0.38);
       backdrop-filter: blur(28px) saturate(190%);
       -webkit-backdrop-filter: blur(28px) saturate(190%);
       border: 1px solid rgba(255, 255, 255, 0.68);
@@ -218,41 +173,79 @@
       margin-bottom: 14px;
     }
     .card-title {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
       color: var(--muted);
       margin: 0 0 12px;
     }
 
-    /* Hero Now Playing */
+    /* ==================== PLAYER HERO & PROGRESS ==================== */
     .hero-top {
       display: flex;
       align-items: center;
       gap: 14px;
-      margin-bottom: 15px;
+      margin-bottom: 14px;
     }
     .artwork {
-      width: 70px;
-      height: 70px;
+      width: 72px;
+      height: 72px;
       border-radius: 20px;
-      background: linear-gradient(135deg, rgba(250, 36, 60, 0.92) 0%, rgba(255, 114, 138, 0.88) 48%, rgba(94, 92, 230, 0.92) 100%);
+      background: linear-gradient(135deg, #fa243c 0%, #ff6b81 48%, #5e5ce6 100%);
       border: 1px solid rgba(255, 255, 255, 0.55);
-      box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.55), 0 12px 26px rgba(250, 36, 60, 0.28);
+      box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.52), 0 12px 26px rgba(250, 36, 60, 0.26);
       display: flex;
       align-items: center;
       justify-content: center;
       color: #fff;
-      font-size: 28px;
       flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.6s ease, box-shadow 0.6s ease;
     }
-    .now-meta {
-      min-width: 0;
-      flex: 1;
+    .artwork.mood-calm {
+      background: linear-gradient(135deg, #2b5876 0%, #4e4376 55%, #3a7bd5 100%);
+      box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.45), 0 12px 26px rgba(58, 123, 213, 0.28);
     }
+    .artwork.mood-warm {
+      background: linear-gradient(135deg, #f2994a 0%, #eb5757 52%, #b92b27 100%);
+      box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.48), 0 12px 26px rgba(235, 87, 87, 0.28);
+    }
+    .artwork.mood-groove {
+      background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+      box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.48), 0 12px 26px rgba(37, 117, 252, 0.28);
+    }
+    .artwork.mood-peak {
+      background: linear-gradient(135deg, #fa243c 0%, #ff5e3a 50%, #ff2d55 100%);
+      box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.52), 0 12px 28px rgba(250, 36, 60, 0.36);
+    }
+    .eq-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 26px;
+    }
+    .eq-bars span {
+      width: 5px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      transition: height 0.25s ease;
+    }
+    .eq-bars span:nth-child(2) { height: 16px; }
+    .eq-bars span:nth-child(3) { height: 11px; }
+    .artwork.is-playing .eq-bars span:nth-child(1) { animation: eqBounce 0.85s ease-in-out infinite alternate; }
+    .artwork.is-playing .eq-bars span:nth-child(2) { animation: eqBounce 0.65s ease-in-out 0.15s infinite alternate; }
+    .artwork.is-playing .eq-bars span:nth-child(3) { animation: eqBounce 0.95s ease-in-out 0.3s infinite alternate; }
+    @keyframes eqBounce {
+      0% { height: 6px; opacity: 0.72; }
+      100% { height: 25px; opacity: 1; }
+    }
+
+    .now-meta { min-width: 0; flex: 1; }
     #now {
-      margin: 0 0 4px;
+      margin: 0 0 3px;
       font-size: 17px;
       font-weight: 700;
       letter-spacing: -0.015em;
@@ -263,20 +256,62 @@
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
     }
-    #status {
-      margin: 0;
-      font-size: 13px;
-      color: var(--muted);
-    }
+    #status { margin: 0; font-size: 13px; color: var(--muted); }
     #progress {
-      margin: 4px 0 0;
+      margin: 3px 0 0;
       font-size: 12px;
       color: var(--accent);
       font-weight: 600;
-      min-height: 16px;
+      min-height: 15px;
     }
 
-    /* Liquid Glass Transport Buttons */
+    /* Apple-style Track Progress & Crossfade Bar */
+    .prog-wrap { margin-bottom: 14px; }
+    .prog-track {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(22, 22, 26, 0.10);
+      overflow: hidden;
+      position: relative;
+    }
+    .prog-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #fa243c, #ff6482);
+      transition: width 0.25s linear;
+    }
+    .prog-track.is-fading .prog-fill {
+      background: linear-gradient(90deg, #fa243c, #bf5af2, #30d158, #fa243c);
+      background-size: 200% 100%;
+      animation: fadeShimmer 1.4s linear infinite;
+    }
+    @keyframes fadeShimmer {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+    .prog-times {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 5px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .fade-pill {
+      display: none;
+      font-family: var(--font);
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(90deg, #fa243c, #bf5af2);
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+    .fade-pill.active { display: inline-block; }
+
+    /* Buttons */
     .transport-main {
       display: grid;
       grid-template-columns: 1.25fr 1.25fr 0.75fr;
@@ -297,40 +332,42 @@
       border-radius: 999px;
       padding: 12px 14px;
       cursor: pointer;
-      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.15s ease, box-shadow 0.18s ease;
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.15s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.18s ease;
     }
     button:active { transform: scale(0.95); }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
 
     .btn-primary {
-      background: linear-gradient(180deg, rgba(255, 58, 82, 0.92) 0%, rgba(235, 24, 52, 0.94) 100%);
+      background: linear-gradient(180deg, rgba(255, 58, 82, 0.94) 0%, rgba(235, 24, 52, 0.96) 100%);
       color: #ffffff;
       border-color: rgba(255, 255, 255, 0.45);
-      box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.48), 0 8px 20px rgba(250, 36, 60, 0.32);
+      box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.48), 0 8px 20px rgba(250, 36, 60, 0.30);
     }
     .btn-dark {
-      background: linear-gradient(180deg, rgba(44, 44, 50, 0.88) 0%, rgba(22, 22, 26, 0.92) 100%);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+      background: linear-gradient(180deg, rgba(44, 44, 50, 0.9) 0%, rgba(22, 22, 26, 0.94) 100%);
       color: #ffffff;
       border-color: rgba(255, 255, 255, 0.28);
       box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.3), 0 8px 18px rgba(0, 0, 0, 0.16);
     }
     .btn-soft, button.secondary {
-      background: rgba(255, 255, 255, 0.52);
+      background: rgba(255, 255, 255, 0.56);
       backdrop-filter: blur(18px) saturate(180%);
       -webkit-backdrop-filter: blur(18px) saturate(180%);
       color: var(--ink);
-      border: 1px solid rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.84);
       box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 4px 12px rgba(0, 0, 0, 0.05);
     }
     .btn-tint {
       background: linear-gradient(135deg, rgba(250, 36, 60, 0.16) 0%, rgba(255, 110, 130, 0.10) 100%);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
       color: var(--accent);
-      border: 1px solid rgba(250, 36, 60, 0.24);
+      border: 1px solid rgba(250, 36, 60, 0.26);
       box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.72), 0 4px 12px rgba(250, 36, 60, 0.08);
+    }
+    .btn-tint.liked {
+      background: linear-gradient(180deg, #ff3a52 0%, #e61938 100%);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.45);
+      box-shadow: 0 6px 18px rgba(250, 36, 60, 0.36);
     }
     button.mini {
       padding: 6px 12px;
@@ -346,8 +383,8 @@
       gap: 10px;
       padding: 8px 12px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.42);
-      border: 1px solid rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.44);
+      border: 1px solid rgba(255, 255, 255, 0.74);
       box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.85);
       color: var(--muted);
       font-size: 13px;
@@ -372,41 +409,85 @@
       cursor: pointer;
     }
 
-    /* Offline AI DJ Box */
-    .dj-input-row {
+    /* Quick Interactive Pills in Player */
+    .quick-pills {
       display: flex;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+      align-items: center;
     }
+    .pill-tag {
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.50);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      padding: 6px 12px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .pill-tag strong { color: var(--ink); }
+    button.pill-switch {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(250, 36, 60, 0.28);
+      box-shadow: 0 3px 10px rgba(250, 36, 60, 0.08);
+    }
+    .pill-switch .swap-ico { color: var(--accent); margin-left: 3px; }
+
+    /* Feedback Toast inside Player */
+    .toast-banner {
+      position: fixed;
+      left: 50%;
+      bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(22, 22, 26, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 9000;
+      white-space: nowrap;
+    }
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Offline AI DJ Box */
+    .dj-input-row { display: flex; gap: 8px; margin-bottom: 10px; }
     .dj-input-row input[type="text"] {
       flex: 1;
       min-width: 0;
       font-family: var(--font);
-      font-size: 16px; /* Prevents iOS Safari auto-zoom on focus */
+      font-size: 16px;
       padding: 11px 16px;
       border-radius: 999px;
       border: 1px solid rgba(255, 255, 255, 0.82);
       background: rgba(255, 255, 255, 0.56);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
       color: var(--ink);
       outline: none;
     }
     .dj-input-row input[type="text"]:focus {
-      background: rgba(255, 255, 255, 0.86);
+      background: rgba(255, 255, 255, 0.88);
       border-color: rgba(250, 36, 60, 0.55);
     }
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      margin-bottom: 10px;
-    }
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
     .chip {
-      background: rgba(255, 255, 255, 0.50);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      background: rgba(255, 255, 255, 0.54);
       border: 1px solid rgba(255, 255, 255, 0.82);
       box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.9), 0 3px 10px rgba(0, 0, 0, 0.04);
       color: var(--ink);
@@ -426,11 +507,7 @@
     .dj-note strong { color: var(--accent); }
 
     /* Queue List */
-    ol#queue {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-    }
+    ol#queue { list-style: none; padding: 0; margin: 0; }
     ol#queue li {
       padding: 12px 0;
       border-bottom: 1px solid rgba(0, 0, 0, 0.06);
@@ -445,152 +522,170 @@
       border-color: rgba(255, 255, 255, 0.25);
     }
 
-    /* Quick Profile Pill Bar in Player */
-    .quick-pills {
-      display: flex;
-      gap: 8px;
-      margin-top: 12px;
-      flex-wrap: wrap;
-    }
-    .quick-pills .pill-tag {
-      font-size: 12px;
-      color: var(--muted);
-      background: rgba(255, 255, 255, 0.48);
-      border: 1px solid rgba(255, 255, 255, 0.75);
-      padding: 5px 11px;
-      border-radius: 999px;
-    }
-
-    /* Dev Lab Specific Styles */
+    /* ==================== DEV LAB REDESIGN ==================== */
     .dev-panel { display: none; }
     .dev-panel.visible { display: block; }
     .player-panel.hidden { display: none; }
 
     .terminal-card {
-      background: linear-gradient(145deg, rgba(28, 28, 34, 0.78) 0%, rgba(16, 16, 20, 0.86) 100%);
+      background: linear-gradient(145deg, rgba(26, 26, 32, 0.84) 0%, rgba(14, 14, 18, 0.90) 100%);
       backdrop-filter: blur(36px) saturate(190%);
       -webkit-backdrop-filter: blur(36px) saturate(190%);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.22), 0 16px 38px rgba(0, 0, 0, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.20), 0 16px 38px rgba(0, 0, 0, 0.22);
       color: #f5f5f7;
       border-radius: var(--radius-lg);
-      padding: 18px;
+      padding: 16px 18px;
       margin-bottom: 14px;
       font-size: 13px;
     }
-    .terminal-card .card-title { color: #9a9aa6; }
-    .telemetry-row {
-      display: flex;
-      flex-direction: column;
-      padding: 7px 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .telemetry-row:last-child { border-bottom: none; }
-    .telemetry-row strong {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: #30d158;
-      margin-bottom: 2px;
-    }
-    .telemetry-row span {
-      font-family: var(--mono);
-      font-size: 12px;
-      color: #eef0f5;
-      word-break: break-word;
-    }
+    .terminal-card .card-title { color: #a1a1aa; margin-bottom: 10px; }
 
-    .settings-grid {
+    /* Compact Live Status Bar with Health Dots */
+    .status-bar {
       display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
     }
-    @media (min-width: 600px) {
-      .settings-grid { grid-template-columns: 1fr 1fr; }
+    @media (max-width: 560px) {
+      .status-bar { grid-template-columns: 1fr; }
     }
-    .setting-item {
+    .status-pill {
       display: flex;
-      flex-direction: column;
-      gap: 4px;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--muted);
-    }
-    select, input[type="number"], input[type="file"] {
-      font-family: var(--font);
-      font-size: 16px; /* Prevents iOS Safari auto-zoom on focus */
-      padding: 10px 12px;
+      align-items: center;
+      gap: 9px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.8);
-      background: rgba(255, 255, 255, 0.62);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      color: var(--ink);
-      width: 100%;
+      padding: 9px 11px;
     }
-    textarea {
-      width: 100%;
-      height: 190px;
-      font-family: var(--mono);
-      font-size: 12px;
-      line-height: 1.45;
-      padding: 12px;
-      border-radius: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.78);
-      background: rgba(255, 255, 255, 0.58);
-      color: var(--ink);
-      margin-top: 8px;
+    .led {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #71717a;
+      flex-shrink: 0;
     }
-    pre {
-      white-space: pre-wrap;
-      word-break: break-word;
-      max-height: 240px;
-      overflow: auto;
-      font-family: var(--mono);
+    .led.ok { background: var(--green); box-shadow: 0 0 10px rgba(48, 209, 88, 0.8); }
+    .led.warn { background: var(--amber); box-shadow: 0 0 10px rgba(255, 159, 10, 0.75); }
+    .led.err { background: var(--accent); box-shadow: 0 0 10px rgba(250, 36, 60, 0.8); }
+    .sp-body { min-width: 0; }
+    .sp-name { font-size: 11px; font-weight: 700; color: #a1a1aa; text-transform: uppercase; letter-spacing: 0.04em; }
+    .sp-val { font-family: var(--mono); font-size: 12px; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Compact Horizontal 8GB RAM Bar */
+    .ram-bar-wrap {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+    .ram-bar-head {
+      display: flex;
+      justify-content: space-between;
       font-size: 11.5px;
-      line-height: 1.45;
-      background: rgba(18, 18, 22, 0.84);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #d1f5d3;
-      padding: 12px;
-      border-radius: 16px;
-      margin: 8px 0 0;
+      color: #d4d4d8;
+      margin-bottom: 6px;
     }
-    .dev-actions {
+    .ram-bar-head strong { font-family: var(--mono); color: #ffffff; }
+    .ram-bar-track {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.10);
+      overflow: hidden;
+      display: flex;
+    }
+    .ram-seg-a { background: var(--blue); transition: width 0.4s ease; }
+    .ram-seg-c { background: var(--accent); transition: width 0.4s ease; }
+    .ram-legend {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
+      gap: 12px;
+      margin-top: 7px;
+      font-size: 11px;
+      color: #a1a1aa;
     }
-    .dev-actions button {
-      padding: 9px 14px;
-      font-size: 13px;
-      border-radius: 999px;
+    .dot-swatch {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 5px;
     }
 
-    /* Pro Dev Lab Data Visualizations (Zero-Dependency Lightweight SVG) */
-    .viz-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-      margin-bottom: 14px;
+    /* Interactive Scene Rail + Profile Toggle inside Live Brain */
+    .brain-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
     }
-    @media (min-width: 660px) {
-      .viz-grid { grid-template-columns: 1fr 1fr; }
+    .brain-head .card-title { margin: 0; }
+    .mini-seg {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 3px;
     }
+    .mini-seg button {
+      padding: 5px 11px;
+      font-size: 11.5px;
+      border: none;
+      background: transparent;
+      color: #a1a1aa;
+      border-radius: 999px;
+    }
+    .mini-seg button.active {
+      background: #ffffff;
+      color: #16161a;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    .scene-rail {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 2px 2px 10px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .scene-rail::-webkit-scrollbar { display: none; }
+    .scene-pill {
+      flex-shrink: 0;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #f4f4f5;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .scene-pill.active {
+      background: linear-gradient(135deg, #fa243c, #ff5e3a);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.45);
+      box-shadow: 0 4px 14px rgba(250, 36, 60, 0.4);
+    }
+
     .viz-box {
       background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.11);
       border-radius: 18px;
-      padding: 14px;
+      padding: 13px 14px;
+      margin-bottom: 12px;
     }
+    .viz-box:last-child { margin-bottom: 0; }
     .viz-header {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      margin-bottom: 10px;
+      gap: 8px;
+      margin-bottom: 9px;
     }
     .viz-title {
       font-size: 11px;
@@ -601,40 +696,25 @@
     }
     .viz-val {
       font-family: var(--mono);
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
-      color: #30d158;
+      color: var(--green);
     }
-    .donut-row {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-    .donut-legend {
-      flex: 1;
-      font-size: 11.5px;
-      line-height: 1.65;
-      color: #d4d4d8;
-    }
-    .dot-swatch {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      margin-right: 6px;
-    }
-    .score-bar-row {
-      margin: 8px 0;
-    }
+
+    /* Top-5 Score Bars */
+    .score-bar-row { margin: 8px 0; }
     .score-bar-label {
       display: flex;
       justify-content: space-between;
+      gap: 8px;
       font-size: 12px;
       margin-bottom: 4px;
       color: #e4e4e7;
     }
+    .score-bar-label span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .score-bar-label span:last-child { font-family: var(--mono); flex-shrink: 0; color: #d4d4d8; }
     .score-bar-track {
-      height: 10px;
+      height: 9px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.08);
       overflow: hidden;
@@ -652,23 +732,145 @@
       color: #a1a1aa;
       margin-top: 8px;
     }
-    .kpi-strip {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
+
+    /* Visual Online Learning Badges */
+    .learn-stats {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
-    @media (max-width: 520px) {
-      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+    .learn-counts { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .count-chip {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #ffffff;
     }
-    .kpi-tile {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 14px;
+    .delta-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .delta-chip {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+    .delta-chip.pos {
+      background: rgba(48, 209, 88, 0.16);
+      border: 1px solid rgba(48, 209, 88, 0.42);
+      color: #6ef295;
+    }
+    .delta-chip.neg {
+      background: rgba(250, 36, 60, 0.16);
+      border: 1px solid rgba(250, 36, 60, 0.42);
+      color: #ff8291;
+    }
+    .delta-chip.neutral {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #a1a1aa;
+    }
+    .sr-only-text {
+      font-size: 11px;
+      color: #71717a;
+      margin: 6px 0 0;
+      font-family: var(--mono);
+      display: none;
+    }
+
+    /* Collapsible iOS Accordion Drawers for Low-Frequency Tools */
+    details.drawer {
+      background: var(--glass-fill);
+      backdrop-filter: blur(36px) saturate(210%);
+      -webkit-backdrop-filter: blur(36px) saturate(210%);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--glass-shadow);
+      padding: 14px 18px;
+      margin-bottom: 12px;
+    }
+    details.drawer summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      user-select: none;
+    }
+    details.drawer summary::-webkit-details-marker { display: none; }
+    details.drawer summary::after {
+      content: "›";
+      font-size: 18px;
+      color: var(--muted);
+      transition: transform 0.2s ease;
+    }
+    details.drawer[open] summary::after { transform: rotate(90deg); }
+    .drawer-body { padding-top: 14px; }
+
+    .settings-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 600px) { .settings-grid { grid-template-columns: 1fr 1fr; } }
+    .setting-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    select, input[type="number"], input[type="file"] {
+      font-family: var(--font);
+      font-size: 16px;
       padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.65);
+      color: var(--ink);
+      width: 100%;
     }
-    .kpi-tile .k-lbl { font-size: 10.5px; color: #9a9aa6; text-transform: uppercase; letter-spacing: 0.04em; }
-    .kpi-tile .k-num { font-family: var(--mono); font-size: 17px; font-weight: 700; color: #ffffff; margin-top: 2px; }
+    textarea {
+      width: 100%;
+      height: 170px;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.45;
+      padding: 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      background: rgba(255, 255, 255, 0.60);
+      color: var(--ink);
+      margin-top: 6px;
+    }
+    pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 220px;
+      overflow: auto;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      line-height: 1.45;
+      background: rgba(18, 18, 22, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #d1f5d3;
+      padding: 12px;
+      border-radius: 16px;
+      margin: 8px 0 0;
+    }
+    .dev-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .dev-actions button { padding: 9px 14px; font-size: 13px; border-radius: 999px; }
+
+    /* Hidden compatibility telemetry anchors */
+    .compat-anchors { display: none; }
+
+    /* Unmistakable iOS Liquid Glass Shutdown Confirmation Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -685,8 +887,8 @@
     .modal-sheet {
       width: 100%;
       max-width: 360px;
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.92), rgba(245, 245, 250, 0.86));
-      border: 1.5px solid rgba(255, 255, 255, 0.95);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.94), rgba(245, 245, 250, 0.88));
+      border: 1.5px solid rgba(255, 255, 255, 0.96);
       border-radius: 28px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35), inset 0 1.5px 1px #ffffff;
       padding: 24px 20px 20px;
@@ -708,13 +910,7 @@
     .modal-sheet p { margin: 0 0 18px; font-size: 13.5px; color: #5a5a66; line-height: 1.5; }
     .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .muted { color: var(--muted); font-size: 13px; margin: 4px 0 8px; }
-    #downloads a {
-      display: inline-block;
-      margin: 6px 8px 0 0;
-      color: var(--accent);
-      font-weight: 600;
-      font-size: 13px;
-    }
+    #downloads a { display: inline-block; margin: 6px 8px 0 0; color: var(--accent); font-weight: 600; font-size: 13px; }
   </style>
 </head>
 <body>
@@ -727,24 +923,35 @@
       <div id="mode-badge" class="badge">Connecting…</div>
     </header>
 
-    <nav class="segmented has-split" aria-label="View mode">
+    <nav class="segmented" aria-label="View mode">
       <button type="button" id="tab-player" class="seg-btn active">Player</button>
-      <button type="button" id="tab-split" class="seg-btn duo-only">Duo Split</button>
       <button type="button" id="tab-dev" class="seg-btn">Dev Lab</button>
     </nav>
 
-    <div id="split-wrap" class="split-wrap">
     <!-- ==================== MINIMALIST APPLE PLAYER VIEW ==================== -->
     <main id="panel-player" class="player-panel">
       <div class="desktop-two-col">
         <div class="sticky-pane">
           <section class="card">
             <div class="hero-top">
-              <div class="artwork" aria-hidden="true">♫</div>
+              <div id="hero-artwork" class="artwork mood-warm" aria-hidden="true">
+                <div class="eq-bars"><span></span><span></span><span></span></div>
+              </div>
               <div class="now-meta">
                 <p id="now">Now playing: —</p>
                 <p id="status" role="status">Tap Play to start adaptive audio.</p>
                 <p id="progress"></p>
+              </div>
+            </div>
+
+            <div class="prog-wrap">
+              <div id="prog-track" class="prog-track">
+                <div id="prog-fill" class="prog-fill"></div>
+              </div>
+              <div class="prog-times">
+                <span id="prog-elapsed">0:00</span>
+                <span id="fade-pill" class="fade-pill">Crossfading…</span>
+                <span id="prog-total">--:--</span>
               </div>
             </div>
 
@@ -766,7 +973,9 @@
             </div>
 
             <div class="quick-pills">
-              <span class="pill-tag">Profile: <strong id="ov-profile-mini">Warm acoustic</strong></span>
+              <button type="button" id="quick-profile-btn" class="pill-switch" title="Tap to switch between User A and User B">
+                Profile: <strong id="ov-profile-mini">Warm acoustic</strong> <span class="swap-ico">⇄</span>
+              </button>
               <span class="pill-tag">Context: <strong id="ov-context-mini">Ready</strong></span>
             </div>
           </section>
@@ -774,14 +983,14 @@
           <section class="card">
             <h2 class="card-title">Offline Edge AI DJ · CLAP + Qwen2.5</h2>
             <div class="dj-input-row">
-              <input id="vibe-input" type="text" placeholder="Describe a vibe in CN or EN…">
+              <input id="vibe-input" type="text" placeholder="Describe a vibe in EN or CN…">
               <button id="vibe-send" class="btn-primary" style="padding: 10px 16px;">Go</button>
             </div>
             <div class="chips">
-              <button type="button" class="chip" data-vibe="轻松温暖的中文民谣，适合散步">轻松中文散步</button>
-              <button type="button" class="chip" data-vibe="高燃动感英文流行，适合跑步健身">高燃英文跑步</button>
-              <button type="button" class="chip" data-vibe="安静舒缓的木吉他独唱，适合在房间发呆">安静治愈木吉他</button>
-              <button type="button" class="chip" data-vibe="late night chill lo-fi R&B groove">深夜 Lo-fi</button>
+              <button type="button" class="chip" data-vibe="warm relaxing Chinese acoustic folk for an easy walk">Chill CN Walk</button>
+              <button type="button" class="chip" data-vibe="high energy upbeat workout pop for running">Workout Pop</button>
+              <button type="button" class="chip" data-vibe="quiet gentle acoustic guitar solo for relaxing indoors">Quiet Acoustic</button>
+              <button type="button" class="chip" data-vibe="late night chill lo-fi R&B groove">Late-Night Lo-fi</button>
             </div>
             <div class="dj-note"><strong>AI DJ:</strong> <span id="ov-dj">Ready on Raspberry Pi 4B (100% offline).</span></div>
           </section>
@@ -795,65 +1004,112 @@
       </div>
     </main>
 
-    <!-- ==================== FULL DEV & EDGE TELEMETRY LAB ==================== -->
+    <!-- ==================== INTUITIVE DEV & EDGE TELEMETRY LAB ==================== -->
     <section id="panel-dev" class="dev-panel" aria-label="Developer Debugging Lab">
+      <!-- 1. Compact Live Edge Health Bar -->
       <div class="terminal-card">
-        <h2 class="card-title">Live Raspberry Pi 4B (8 GB) Edge Command Center</h2>
-
-        <div class="kpi-strip">
-          <div class="kpi-tile"><div class="k-lbl">Pi RAM Used</div><div class="k-num" id="kpi-ram">—</div></div>
-          <div class="kpi-tile"><div class="k-lbl">SoC Temp</div><div class="k-num" id="kpi-temp">—</div></div>
-          <div class="kpi-tile"><div class="k-lbl">RAM Audio</div><div class="k-num" id="kpi-cache">—</div></div>
-          <div class="kpi-tile"><div class="k-lbl">Target Energy</div><div class="k-num" id="kpi-energy">0.50</div></div>
+        <div class="brain-head">
+          <h2 class="card-title">Raspberry Pi 4B Edge Node</h2>
+          <span class="viz-val" id="dev-ram-cache-pill">— MP3 in RAM</span>
         </div>
 
-        <div class="viz-grid">
-          <div class="viz-box">
-            <div class="viz-header">
-              <span class="viz-title">8 GB Memory Partition</span>
-              <span class="viz-val" id="viz-ram-pct">—%</span>
-            </div>
-            <div class="donut-row">
-              <svg id="ram-donut" width="84" height="84" viewBox="0 0 100 100" aria-label="RAM usage ring">
-                <circle cx="50" cy="50" r="38" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="11"/>
-                <circle id="ram-arc-a" cx="50" cy="50" r="38" fill="none" stroke="#0a84ff" stroke-width="11" stroke-dasharray="0 239" stroke-linecap="round" transform="rotate(-90 50 50)"/>
-                <circle id="ram-arc-c" cx="50" cy="50" r="38" fill="none" stroke="#fa243c" stroke-width="11" stroke-dasharray="0 239" stroke-linecap="round" transform="rotate(-90 50 50)"/>
-                <text id="ram-donut-txt" x="50" y="54" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="700" font-family="ui-monospace, monospace">--</text>
-              </svg>
-              <div class="donut-legend">
-                <div><span class="dot-swatch" style="background:#0a84ff"></span>Charles Sensing: <strong id="leg-a">—</strong></div>
-                <div><span class="dot-swatch" style="background:#fa243c"></span>Thomas Music+AI: <strong id="leg-c">—</strong></div>
-                <div><span class="dot-swatch" style="background:#30d158"></span>Free Headroom: <strong id="leg-free">—</strong></div>
-              </div>
+        <div class="status-bar">
+          <div class="status-pill">
+            <span id="led-pi" class="led"></span>
+            <div class="sp-body">
+              <div class="sp-name">Pi 4B Thermal &amp; Load</div>
+              <div class="sp-val" id="sp-pi">Connecting…</div>
             </div>
           </div>
-
-          <div class="viz-box">
-            <div class="viz-header">
-              <span class="viz-title">Thermal &amp; Load Sparkline</span>
-              <span class="viz-val" id="viz-load-val">Load —</span>
+          <div class="status-pill">
+            <span id="led-sensing" class="led"></span>
+            <div class="sp-body">
+              <div class="sp-name">Charles · Sensing :8766</div>
+              <div class="sp-val" id="sp-sensing">Checking…</div>
             </div>
-            <svg id="thermal-spark" width="100%" height="78" viewBox="0 0 240 78" preserveAspectRatio="none" aria-label="Temperature sparkline">
-              <defs>
-                <linearGradient id="sparkGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#30d158" stop-opacity="0.45"/>
-                  <stop offset="100%" stop-color="#30d158" stop-opacity="0.0"/>
-                </linearGradient>
-              </defs>
-              <line x1="0" y1="20" x2="240" y2="20" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3 3"/>
-              <line x1="0" y1="50" x2="240" y2="50" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3 3"/>
-              <path id="spark-area" d="" fill="url(#sparkGrad)"/>
-              <polyline id="spark-line" points="" fill="none" stroke="#30d158" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
+          </div>
+          <div class="status-pill">
+            <span id="led-music" class="led"></span>
+            <div class="sp-body">
+              <div class="sp-name">Thomas · Music AI :8767</div>
+              <div class="sp-val" id="sp-music">Checking…</div>
+            </div>
           </div>
         </div>
 
-        <div class="viz-box" style="margin-bottom: 14px;">
+        <div class="ram-bar-wrap">
+          <div class="ram-bar-head">
+            <span>8 GB RAM Partition</span>
+            <strong id="viz-ram-pct">—% used</strong>
+          </div>
+          <div class="ram-bar-track">
+            <div id="ram-seg-a" class="ram-seg-a" style="width:0%"></div>
+            <div id="ram-seg-c" class="ram-seg-c" style="width:0%"></div>
+          </div>
+          <div class="ram-legend">
+            <span><span class="dot-swatch" style="background:#0a84ff"></span>Charles Sensing: <strong id="leg-a">—</strong></span>
+            <span><span class="dot-swatch" style="background:#fa243c"></span>Thomas Music+AI: <strong id="leg-c">—</strong></span>
+            <span><span class="dot-swatch" style="background:#30d158"></span>Free Headroom: <strong id="leg-free">—</strong></span>
+          </div>
+        </div>
+
+        <!-- Compatibility anchors kept updated by player.js -->
+        <div class="compat-anchors">
+          <span id="ov-edge"></span>
+          <span id="ov-ai"></span>
+          <span id="ov-music-ai"></span>
+          <span id="ov-profile"></span>
+          <span id="ov-session"></span>
+          <span id="ov-context"></span>
+          <span id="ov-track"></span>
+        </div>
+      </div>
+
+      <!-- 2. Core Live Brain: Instant Scene Trigger -> Energy Map -> Top-5 -> Online Learning -->
+      <div class="terminal-card">
+        <div class="brain-head">
+          <h2 class="card-title">Live Brain · Tap Scene to Test Instantly</h2>
+          <div class="mini-seg" role="group" aria-label="Listener Profile">
+            <button type="button" id="dev-prof-a" class="active">User A · Acoustic</button>
+            <button type="button" id="dev-prof-b">User B · Rhythm</button>
+          </div>
+        </div>
+
+        <div class="scene-rail" aria-label="Quick scene triggers">
+          <button type="button" class="scene-pill" data-event="quiet_indoor" data-auto-send="1">🏠 Quiet</button>
+          <button type="button" class="scene-pill" data-event="rainy_indoor" data-auto-send="1">🌧️ Rainy</button>
+          <button type="button" class="scene-pill" data-event="cafe_indoor" data-auto-send="1">☕ Cafe</button>
+          <button type="button" class="scene-pill" data-event="outdoor_park" data-auto-send="1">🌳 Park</button>
+          <button type="button" class="scene-pill" data-event="outdoor_walking" data-auto-send="1">🚶 Street</button>
+          <button type="button" class="scene-pill" data-event="commute_transit" data-auto-send="1">🚇 Commute</button>
+          <button type="button" class="scene-pill" data-event="brisk_jog" data-auto-send="1">🏃 Jog</button>
+          <button type="button" class="scene-pill" data-event="active_running" data-auto-send="1">🏋️ Gym</button>
+          <button type="button" class="scene-pill" data-event="candidate_noise" data-auto-send="1">⚡ Noise (Hold)</button>
+          <button type="button" class="scene-pill" data-event="sensor_dropout" data-auto-send="1">📷 Cam Dropout</button>
+        </div>
+
+        <!-- Real 98-Track Catalog Energy Map -->
+        <div class="viz-box">
+          <div class="viz-header">
+            <span class="viz-title">98-Track Catalog Energy Map</span>
+            <span class="viz-val" id="viz-energy-label">Target Energy 0.50</span>
+          </div>
+          <svg id="energy-map-svg" width="100%" height="96" viewBox="0 0 320 96" aria-label="Catalog energy scatter map"></svg>
+          <div class="score-legend">
+            <span><span class="dot-swatch" style="background:#30d158"></span>Target Energy</span>
+            <span><span class="dot-swatch" style="background:#fa243c"></span>Now Playing</span>
+            <span><span class="dot-swatch" style="background:#0a84ff"></span>Top-5 Queue</span>
+            <span><span class="dot-swatch" style="background:rgba(255,255,255,0.35)"></span>Other Catalog Tracks</span>
+          </div>
+        </div>
+
+        <!-- Top-5 Live Score Breakdown -->
+        <div class="viz-box">
           <div class="viz-header">
             <span class="viz-title">Top-5 Live Recommendation Score Decomposition</span>
             <span class="viz-val" id="viz-score-mode">CLAP + Multi-Feature</span>
           </div>
-          <div id="score-bars"><div style="color:#8e8e93;font-size:12px;">Waiting for queue state...</div></div>
+          <div id="score-bars"><div style="color:#8e8e93;font-size:12px;">Waiting for queue state…</div></div>
           <div class="score-legend">
             <span><span class="dot-swatch seg-pref"></span>Preference (42%)</span>
             <span><span class="dot-swatch seg-ctx"></span>Context Energy (30%)</span>
@@ -862,139 +1118,128 @@
           </div>
         </div>
 
-        <div class="viz-box" style="margin-bottom: 14px;">
+        <!-- Visual Online Learning Card -->
+        <div class="viz-box">
           <div class="viz-header">
-            <span class="viz-title">Equal-Power Crossfade Envelope &amp; Catalog Energy Map</span>
-            <span class="viz-val" id="viz-fade-label">Adaptive 3–10s</span>
+            <span class="viz-title">Online Personalization (Like / Skip Learning)</span>
+            <button type="button" id="reset-learning" class="btn-soft" style="padding:4px 10px;font-size:11px;background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.2);">Reset Weights</button>
           </div>
-          <svg id="fade-curve-svg" width="100%" height="62" viewBox="0 0 260 62" preserveAspectRatio="none">
-            <path d="M 0 10 Q 130 10 260 56" fill="none" stroke="#fa243c" stroke-width="2.4"/>
-            <path d="M 0 56 Q 130 10 260 10" fill="none" stroke="#30d158" stroke-width="2.4"/>
-            <text x="6" y="18" fill="#fa243c" font-size="9" font-family="ui-monospace, monospace">Outgoing cos(πx/2)</text>
-            <text x="150" y="18" fill="#30d158" font-size="9" font-family="ui-monospace, monospace">Incoming sin(πx/2)</text>
-          </svg>
+          <div class="learn-stats">
+            <div class="learn-counts">
+              <span class="count-chip" id="learn-likes">♥ 0 Likes</span>
+              <span class="count-chip" id="learn-skips">✕ 0 Skips</span>
+              <span class="count-chip" id="learn-ebias">Energy Bias 0.000</span>
+            </div>
+          </div>
+          <div id="learn-chips" class="delta-chips">
+            <span class="delta-chip neutral">Tap Like or Skip in Player to train live taste weights</span>
+          </div>
+          <span id="learned-summary" class="sr-only-text">No feedback yet</span>
         </div>
-
-        <div class="telemetry-row"><strong>Edge Hardware</strong><span id="ov-edge">Connecting to server...</span></div>
-        <div class="telemetry-row"><strong>Charles · Sensing AI (:8766)</strong><span id="ov-ai">Checking warm daemon...</span></div>
-        <div class="telemetry-row"><strong>Thomas · Music AI (:8767)</strong><span id="ov-music-ai">Checking CLAP + Ollama...</span></div>
-        <div class="telemetry-row"><strong>Listener Profile</strong><span id="ov-profile">—</span></div>
-        <div class="telemetry-row"><strong>Active Session</strong><span id="ov-session">Waiting for context_update...</span></div>
-        <div class="telemetry-row"><strong>Detected Context</strong><span id="ov-context">—</span></div>
-        <div class="telemetry-row"><strong>Active Track</strong><span id="ov-track">Stopped</span></div>
       </div>
 
-      <section class="card">
-        <h2 class="card-title">Engine &amp; Mixing Parameters</h2>
-        <div class="settings-grid">
-          <label class="setting-item">Catalog
-            <select id="catalog-mode">
-              <option value="playable_10">Playable Local Audio (10 WAV tracks)</option>
-              <option value="shortlist_30">100-Song CN/EN Catalog (Local MP3s)</option>
-            </select>
-          </label>
-          <label class="setting-item">Listener Profile
-            <select id="profile">
-              <option value="atmospheric">User A — Warm acoustic</option>
-              <option value="energetic">User B — Rhythm-forward</option>
-            </select>
-          </label>
-          <label class="setting-item">Fade Duration
-            <select id="fade">
-              <option value="adaptive">Adaptive Smooth (3.0–10.0s continuous)</option>
-              <option value="auto">Classic Auto (3s sudden / 10s gradual)</option>
-              <option value="3000">Fixed 3 seconds (3000 ms)</option>
-              <option value="5000">Fixed 5 seconds (5000 ms)</option>
-              <option value="7000">Fixed 7 seconds (7000 ms)</option>
-              <option value="10000">Fixed 10 seconds (10000 ms)</option>
-            </select>
-          </label>
-          <label class="setting-item">Exit Timing (Stretch)
-            <select id="exit-mode">
-              <option value="phrase">Beat / Bar-Aligned Exit (respects phrasing)</option>
-              <option value="immediate">Immediate (0.1s)</option>
-            </select>
-          </label>
-          <label class="setting-item">Transition Style
-            <select id="transition-style">
-              <option value="auto">Auto (Soft Reverb / Smooth EQ)</option>
-              <option value="reverb_wash">Soft Reverb Wash (clean vocal handoff)</option>
-              <option value="vocal_duck">Smooth EQ Crossfade (Apple Music style)</option>
-              <option value="beat_match">Beat-Matched Mix (BPM ±6%)</option>
-            </select>
-          </label>
-          <label class="setting-item">Smart Entry Cue
-            <select id="entry-cue">
-              <option value="intro">Clean Intro (skip silence only)</option>
-              <option value="auto">Auto (skip flat intro / match energy)</option>
-              <option value="groove">Always Main Groove</option>
-              <option value="peak">Always Chorus / Peak</option>
-              <option value="start">Off (exact 0:00)</option>
-            </select>
-          </label>
-        </div>
-
-        <div class="dev-actions">
-          <button id="edge-replay" class="btn-primary">Run Pi AI Replay (Real Capture)</button>
-          <button id="record" class="btn-soft">Start Recording (.webm)</button>
-          <button id="save" class="btn-soft">Export Log (JSON)</button>
-          <button id="reset-learning" class="btn-soft">Reset Learned Weights</button>
-        </div>
-        <p class="muted" style="margin-top: 10px;"><strong>Online Learned Weights:</strong> <span id="learned-summary">No feedback yet</span></p>
-        <div id="downloads"></div>
-      </section>
-
-      <section class="card">
-        <h2 class="card-title">Context Event Simulator &amp; Profile A/B Test</h2>
-        <div class="dev-actions" style="margin-top: 0;">
-          <button class="secondary" data-event="quiet_indoor">🏠 Quiet indoor</button>
-          <button class="secondary" data-event="rainy_indoor">🌧️ Rainy room</button>
-          <button class="secondary" data-event="cafe_indoor">☕ Cozy cafe</button>
-          <button class="secondary" data-event="outdoor_park">🌳 Park stroll</button>
-          <button class="secondary" data-event="outdoor_walking">🚶 City street</button>
-          <button class="secondary" data-event="commute_transit">🚇 Busy commute</button>
-          <button class="secondary" data-event="brisk_jog">🏃 Park jog</button>
-          <button class="secondary" data-event="active_running">🏋️ Gym / sprint</button>
-          <button class="secondary" data-event="candidate_noise">⚡ Candidate (no fade)</button>
-          <button class="secondary" data-event="sensor_dropout">📷 Cam dropout (null)</button>
-        </div>
-        <textarea id="event" aria-label="context_update JSON payload"></textarea>
-        <div class="dev-actions">
-          <button id="trigger" class="btn-dark">Send context_update</button>
-          <button id="compare-btn" class="btn-soft">Compare User A vs User B</button>
-        </div>
-        <pre id="compare-output">Click "Compare User A vs User B" to inspect contrasting Top-3 rankings.</pre>
-      </section>
-
-      <section class="card">
-        <h2 class="card-title">Live API Inspector &amp; Local Audition</h2>
-        <div class="dev-actions" style="margin-top: 0;">
-          <button type="button" class="btn-soft" data-inspect="/health">GET /health</button>
-          <button type="button" class="btn-soft" data-inspect="/system-metrics">GET /system-metrics</button>
-          <button type="button" class="btn-soft" data-inspect="/state">GET /state</button>
-          <button type="button" class="btn-soft" data-inspect="/edge-ai-status">GET /edge-ai-status</button>
-          <button type="button" class="btn-soft" data-inspect="/music-ai-status">GET /music-ai-status</button>
-        </div>
-        <pre id="api-inspector">Tap any endpoint above to inspect live JSON from the Raspberry Pi edge node.</pre>
-
-        <h3 class="card-title" style="margin-top: 16px;">Audition Local Audio File</h3>
-        <div class="settings-grid">
-          <input id="local-audio" type="file" accept="audio/*">
-          <div style="display: flex; gap: 8px;">
-            <select id="local-style">
-              <option value="ambient">ambient</option>
-              <option value="electronic">electronic</option>
-            </select>
-            <input id="local-energy" type="number" min="0" max="1" step="0.05" value="0.55" style="width: 88px;" title="Energy 0..1">
+      <!-- 3. Collapsible Advanced Drawers (Clean by Default) -->
+      <details class="drawer">
+        <summary>🎛️ Engine, Mixing &amp; Demo Recording</summary>
+        <div class="drawer-body">
+          <div class="settings-grid">
+            <label class="setting-item">Catalog
+              <select id="catalog-mode">
+                <option value="playable_10">Playable Local Audio (10 WAV tracks)</option>
+                <option value="shortlist_30">100-Song CN/EN Catalog (Local MP3s)</option>
+              </select>
+            </label>
+            <label class="setting-item">Listener Profile
+              <select id="profile">
+                <option value="atmospheric">User A — Warm acoustic</option>
+                <option value="energetic">User B — Rhythm-forward</option>
+              </select>
+            </label>
+            <label class="setting-item">Fade Duration
+              <select id="fade">
+                <option value="adaptive">Adaptive Smooth (3.0–10.0s continuous)</option>
+                <option value="auto">Classic Auto (3s sudden / 10s gradual)</option>
+                <option value="3000">Fixed 3 seconds (3000 ms)</option>
+                <option value="5000">Fixed 5 seconds (5000 ms)</option>
+                <option value="7000">Fixed 7 seconds (7000 ms)</option>
+                <option value="10000">Fixed 10 seconds (10000 ms)</option>
+              </select>
+            </label>
+            <label class="setting-item">Exit Timing (Stretch)
+              <select id="exit-mode">
+                <option value="phrase">Beat / Bar-Aligned Exit (respects phrasing)</option>
+                <option value="immediate">Immediate (0.1s)</option>
+              </select>
+            </label>
+            <label class="setting-item">Transition Style
+              <select id="transition-style">
+                <option value="auto">Auto (Soft Reverb / Smooth EQ)</option>
+                <option value="reverb_wash">Soft Reverb Wash (clean vocal handoff)</option>
+                <option value="vocal_duck">Smooth EQ Crossfade (Apple Music style)</option>
+                <option value="beat_match">Beat-Matched Mix (BPM ±6%)</option>
+              </select>
+            </label>
+            <label class="setting-item">Smart Entry Cue
+              <select id="entry-cue">
+                <option value="intro">Clean Intro (skip silence only)</option>
+                <option value="auto">Auto (skip flat intro / match energy)</option>
+                <option value="groove">Always Main Groove</option>
+                <option value="peak">Always Chorus / Peak</option>
+                <option value="start">Off (exact 0:00)</option>
+              </select>
+            </label>
           </div>
+          <div class="dev-actions">
+            <button id="edge-replay" class="btn-primary">Run Pi AI Replay (Real Capture)</button>
+            <button id="record" class="btn-soft">Start Recording (.webm)</button>
+            <button id="save" class="btn-soft">Export Log (JSON)</button>
+          </div>
+          <div id="downloads"></div>
         </div>
-      </section>
+      </details>
 
-      <section class="card">
-        <h2 class="card-title">Playback &amp; Handshake Event Log</h2>
-        <pre id="logs">Waiting for events...</pre>
-      </section>
+      <details class="drawer">
+        <summary>🧪 Raw JSON Context Editor &amp; User A/B Compare</summary>
+        <div class="drawer-body">
+          <textarea id="event" aria-label="context_update JSON payload"></textarea>
+          <div class="dev-actions">
+            <button id="trigger" class="btn-dark">Send context_update</button>
+            <button id="compare-btn" class="btn-soft">Compare User A vs User B</button>
+          </div>
+          <pre id="compare-output">Click "Compare User A vs User B" to inspect contrasting Top-3 rankings.</pre>
+        </div>
+      </details>
 
+      <details class="drawer">
+        <summary>🔎 API Inspector, Local Audition &amp; Event Logs</summary>
+        <div class="drawer-body">
+          <div class="dev-actions" style="margin-top: 0;">
+            <button type="button" class="btn-soft" data-inspect="/health">GET /health</button>
+            <button type="button" class="btn-soft" data-inspect="/system-metrics">GET /system-metrics</button>
+            <button type="button" class="btn-soft" data-inspect="/state">GET /state</button>
+            <button type="button" class="btn-soft" data-inspect="/edge-ai-status">GET /edge-ai-status</button>
+            <button type="button" class="btn-soft" data-inspect="/music-ai-status">GET /music-ai-status</button>
+          </div>
+          <pre id="api-inspector">Tap any endpoint above to inspect live JSON from the Raspberry Pi edge node.</pre>
+
+          <h3 class="card-title" style="margin-top: 16px;">Audition Local Audio File</h3>
+          <div class="settings-grid">
+            <input id="local-audio" type="file" accept="audio/*">
+            <div style="display: flex; gap: 8px;">
+              <select id="local-style">
+                <option value="ambient">ambient</option>
+                <option value="electronic">electronic</option>
+              </select>
+              <input id="local-energy" type="number" min="0" max="1" step="0.05" value="0.55" style="width: 88px;" title="Energy 0..1">
+            </div>
+          </div>
+
+          <h3 class="card-title" style="margin-top: 16px;">Playback &amp; Handshake Event Log</h3>
+          <pre id="logs">Waiting for events...</pre>
+        </div>
+      </details>
+
+      <!-- 4. Safe Raspberry Pi Power Control -->
       <section class="card">
         <h2 class="card-title">Raspberry Pi Power Control</h2>
         <p class="muted">Safely halt Linux before unplugging USB-C power to protect the 64 GB microSD card.</p>
@@ -1004,8 +1249,10 @@
         <p id="pi-shutdown-status" class="muted" style="margin-top: 8px;"></p>
       </section>
     </section>
-    </div>
   </div>
+
+  <!-- Toast feedback banner -->
+  <div id="toast-banner" class="toast-banner" role="status" aria-live="polite"></div>
 
   <!-- Unmistakable iOS Liquid Glass Shutdown Confirmation Modal -->
   <div id="shutdown-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="shutdown-modal-title">
@@ -1027,36 +1274,61 @@
   <script>
     (function () {
       const tabPlayer = document.getElementById('tab-player');
-      const tabSplit = document.getElementById('tab-split');
       const tabDev = document.getElementById('tab-dev');
       const panelPlayer = document.getElementById('panel-player');
       const panelDev = document.getElementById('panel-dev');
-      const splitWrap = document.getElementById('split-wrap');
 
       function setTab(mode) {
         const isDev = mode === 'dev';
-        const isSplit = mode === 'split';
-        tabPlayer.classList.toggle('active', mode === 'player');
-        if (tabSplit) tabSplit.classList.toggle('active', isSplit);
+        tabPlayer.classList.toggle('active', !isDev);
         tabDev.classList.toggle('active', isDev);
-        if (splitWrap) splitWrap.classList.toggle('is-split', isSplit);
         panelPlayer.classList.toggle('hidden', isDev);
-        panelDev.classList.toggle('visible', isDev || isSplit);
+        panelDev.classList.toggle('visible', isDev);
+        if (isDev) updateDevVisuals();
       }
       if (tabPlayer && tabDev) {
         tabPlayer.onclick = () => setTab('player');
-        if (tabSplit) tabSplit.onclick = () => setTab('split');
         tabDev.onclick = () => setTab('dev');
       }
-      // Auto-adapt when folding iPhone Duo shut or rotating standard iPhone
-      window.addEventListener('resize', () => {
-        if (window.innerWidth < 660 && splitWrap && splitWrap.classList.contains('is-split')) {
-          setTab('player');
-        }
-      });
+
+      // Toast helper exposed globally so player.js can trigger crisp feedback
+      let toastTimer = null;
+      window.showCadenceToast = function (msg) {
+        const el = document.getElementById('toast-banner');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+      };
+
+      // Quick Profile Switch (User A <-> User B) from both Player pill and Dev Lab toggle
+      const profileSel = document.getElementById('profile');
+      const quickProfBtn = document.getElementById('quick-profile-btn');
+      const devProfA = document.getElementById('dev-prof-a');
+      const devProfB = document.getElementById('dev-prof-b');
+
+      function syncProfileButtons() {
+        const val = profileSel ? profileSel.value : 'atmospheric';
+        if (devProfA) devProfA.classList.toggle('active', val === 'atmospheric');
+        if (devProfB) devProfB.classList.toggle('active', val === 'energetic');
+      }
+      function switchProfile(target) {
+        if (!profileSel || profileSel.value === target) return;
+        profileSel.value = target;
+        syncProfileButtons();
+        if (typeof profileSel.onchange === 'function') profileSel.onchange();
+        window.showCadenceToast(target === 'atmospheric' ? 'Switched to User A · Warm acoustic' : 'Switched to User B · Rhythm-forward');
+        setTimeout(updateDevVisuals, 300);
+      }
+      if (quickProfBtn && profileSel) {
+        quickProfBtn.onclick = () => switchProfile(profileSel.value === 'atmospheric' ? 'energetic' : 'atmospheric');
+      }
+      if (devProfA) devProfA.onclick = () => switchProfile('atmospheric');
+      if (devProfB) devProfB.onclick = () => switchProfile('energetic');
 
       // Mirror profile & context into Player mini pills
-      const syncMiniPills = () => {
+      function syncMiniPills() {
         const pSrc = document.getElementById('ov-profile');
         const pDst = document.getElementById('ov-profile-mini');
         if (pSrc && pDst && pSrc.textContent && pSrc.textContent !== '—') {
@@ -1067,8 +1339,20 @@
         if (cSrc && cDst && cSrc.textContent && cSrc.textContent !== '—') {
           cDst.textContent = cSrc.textContent.split('|')[0].replace('Scene:', '').trim();
         }
-      };
+        syncProfileButtons();
+      }
       setInterval(syncMiniPills, 1000);
+
+      // Highlight active scene pill on click & refresh Dev Lab visuals immediately
+      document.querySelectorAll('.scene-pill[data-event]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.scene-pill').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          window.showCadenceToast('Scene → ' + btn.textContent.trim());
+          setTimeout(updateDevVisuals, 350);
+          setTimeout(updateDevVisuals, 1100);
+        });
+      });
 
       // Live API Inspector buttons in Dev Lab
       const inspector = document.getElementById('api-inspector');
@@ -1086,8 +1370,95 @@
         };
       });
 
-      // Zero-overhead Dev Lab real-time SVG visualizations (only draws when Dev Lab / Split is visible)
-      const tempHistory = [];
+      // Render Real 98-Track Catalog Energy Map (SVG)
+      function renderEnergyMap(st) {
+        const svg = document.getElementById('energy-map-svg');
+        if (!svg || !window.CadencePlayer || !window.CadencePlayer.recommender) return;
+        const catalog = window.CadencePlayer.recommender.catalog || [];
+        const targetE = typeof st.target_energy === 'number' ? st.target_energy : 0.5;
+        const curId = st.current_track_id;
+        const top5Ids = new Set((st.provisional_queue || []).slice(0, 5).map(t => t.id));
+        const W = 320, H = 96, padX = 14, plotW = W - padX * 2;
+        const xOf = e => padX + Math.min(1, Math.max(0, Number(e) || 0.5)) * plotW;
+
+        const lbl = document.getElementById('viz-energy-label');
+        if (lbl) lbl.textContent = `Target Energy ${targetE.toFixed(2)} · ${catalog.length} tracks`;
+
+        let out = '';
+        // Grid lines at 0.2, 0.5, 0.8
+        [0.2, 0.5, 0.8].forEach(g => {
+          const gx = xOf(g).toFixed(1);
+          out += `<line x1="${gx}" y1="10" x2="${gx}" y2="76" stroke="rgba(255,255,255,0.08)" stroke-dasharray="2 3"/>`;
+          out += `<text x="${gx}" y="90" text-anchor="middle" fill="#71717a" font-size="8.5" font-family="ui-monospace, monospace">${g.toFixed(1)}</text>`;
+        });
+        out += `<text x="${padX}" y="90" text-anchor="start" fill="#71717a" font-size="8.5" font-family="ui-monospace, monospace">Calm 0.0</text>`;
+        out += `<text x="${W - padX}" y="90" text-anchor="end" fill="#71717a" font-size="8.5" font-family="ui-monospace, monospace">Peak 1.0</text>`;
+
+        // Draw background catalog tracks first
+        catalog.forEach((t, idx) => {
+          if (t.id === curId || top5Ids.has(t.id)) return;
+          const cx = xOf(t.energy).toFixed(1);
+          // Deterministic vertical spread using golden-ratio hash so dots stay stable
+          const row = ((idx * 37) % 100) / 100;
+          const cy = (16 + row * 54).toFixed(1);
+          const fill = t.playable === false ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.34)';
+          out += `<circle cx="${cx}" cy="${cy}" r="2.6" fill="${fill}"><title>${t.title} (E=${t.energy})</title></circle>`;
+        });
+
+        // Target energy vertical beam
+        const tx = xOf(targetE).toFixed(1);
+        out += `<line x1="${tx}" y1="8" x2="${tx}" y2="78" stroke="#30d158" stroke-width="2" stroke-dasharray="4 2"/>`;
+        out += `<rect x="${(Number(tx) - 18).toFixed(1)}" y="1" width="36" height="13" rx="6" fill="#30d158"/>`;
+        out += `<text x="${tx}" y="10.5" text-anchor="middle" fill="#0c1a10" font-size="8.5" font-weight="700" font-family="ui-monospace, monospace">${targetE.toFixed(2)}</text>`;
+
+        // Top-5 recommended tracks (bright blue dots)
+        (st.provisional_queue || []).slice(0, 5).forEach((t, rank) => {
+          const cx = xOf(t.energy).toFixed(1);
+          const cy = (22 + rank * 12).toFixed(1);
+          out += `<circle cx="${cx}" cy="${cy}" r="4.6" fill="#0a84ff" stroke="#ffffff" stroke-width="1"><title>#${rank + 1} ${t.title} (E=${t.energy})</title></circle>`;
+        });
+
+        // Current playing track (glowing red halo)
+        const curTrack = catalog.find(t => t.id === curId);
+        if (curTrack) {
+          const cx = xOf(curTrack.energy).toFixed(1);
+          out += `<circle cx="${cx}" cy="44" r="9" fill="rgba(250,36,60,0.28)"/>`;
+          out += `<circle cx="${cx}" cy="44" r="5.2" fill="#fa243c" stroke="#ffffff" stroke-width="1.4"><title>Now Playing: ${curTrack.title} (E=${curTrack.energy})</title></circle>`;
+        }
+        svg.innerHTML = out;
+      }
+
+      // Render Visual Online Learning Badges
+      function renderVisualLearning(learned) {
+        if (!learned) return;
+        const likesEl = document.getElementById('learn-likes');
+        const skipsEl = document.getElementById('learn-skips');
+        const ebiasEl = document.getElementById('learn-ebias');
+        const chipsEl = document.getElementById('learn-chips');
+        const eb = Number(learned.energyBias || 0);
+        if (likesEl) likesEl.textContent = `♥ ${learned.likes || 0} Likes`;
+        if (skipsEl) skipsEl.textContent = `✕ ${learned.skips || 0} Skips`;
+        if (ebiasEl) ebiasEl.textContent = `Energy ${eb >= 0 ? '+' : ''}${eb.toFixed(3)}`;
+
+        if (!chipsEl) return;
+        const pills = [];
+        const pushEntries = (prefix, obj) => {
+          Object.entries(obj || {}).forEach(([k, v]) => {
+            if (Math.abs(v) > 0.001) {
+              const cls = v > 0 ? 'pos' : 'neg';
+              pills.push(`<span class="delta-chip ${cls}">${prefix}${k} ${v > 0 ? '+' : ''}${Number(v).toFixed(2)}</span>`);
+            }
+          });
+        };
+        pushEntries('', learned.styleDeltas);
+        pushEntries('Lang:', learned.languageDeltas);
+        pushEntries('', learned.genreDeltas);
+        chipsEl.innerHTML = pills.length
+          ? pills.join('')
+          : '<span class="delta-chip neutral">Tap Like or Skip in Player to train live taste weights</span>';
+      }
+
+      // Live Dev Lab Updater (runs only while Dev Lab is visible)
       async function updateDevVisuals() {
         if (!panelDev || !panelDev.classList.contains('visible')) return;
         try {
@@ -1103,79 +1474,61 @@
           const st = (stResp && stResp.ok) ? await stResp.json() : null;
 
           if (m) {
-            const usedGb = (m.memory_used_mb / 1024).toFixed(2);
+            const totalMb = Math.max(1, m.memory_total_mb);
             const freeGb = (m.memory_free_mb / 1024).toFixed(2);
             const totalGb = (m.memory_total_mb / 1024).toFixed(1);
-            const kRam = document.getElementById('kpi-ram');
-            const kTemp = document.getElementById('kpi-temp');
-            const kCache = document.getElementById('kpi-cache');
-            if (kRam) kRam.textContent = usedGb + 'G';
-            if (kTemp) kTemp.textContent = m.cpu_temp_c != null ? m.cpu_temp_c + '°C' : 'N/A';
-            if (kCache) kCache.textContent = m.ram_audio_cache_files + ' MP3';
-            const pctEl = document.getElementById('viz-ram-pct');
-            if (pctEl) pctEl.textContent = m.memory_used_pct + '% of ' + totalGb + 'G';
-            const donutTxt = document.getElementById('ram-donut-txt');
-            if (donutTxt) donutTxt.textContent = Math.round(m.memory_used_pct) + '%';
-
             const aMb = (ai && ai.daemon_rss_mb) || 0;
             const cMb = Math.max(0, m.memory_used_mb - aMb);
-            const circ = 238.76;
-            const aLen = (aMb / Math.max(1, m.memory_total_mb)) * circ;
-            const cLen = (cMb / Math.max(1, m.memory_total_mb)) * circ;
-            const arcA = document.getElementById('ram-arc-a');
-            const arcC = document.getElementById('ram-arc-c');
-            if (arcA) arcA.setAttribute('stroke-dasharray', `${aLen.toFixed(1)} ${circ}`);
-            if (arcC) {
-              arcC.setAttribute('stroke-dasharray', `${cLen.toFixed(1)} ${circ}`);
-              arcC.setAttribute('stroke-dashoffset', `${(-aLen).toFixed(1)}`);
-            }
+
+            const spPi = document.getElementById('sp-pi');
+            const ledPi = document.getElementById('led-pi');
+            if (spPi) spPi.textContent = `${m.cpu_temp_c != null ? m.cpu_temp_c + '°C' : 'N/A'} · Load ${m.load_avg_1m}`;
+            if (ledPi) ledPi.className = 'led ' + (m.cpu_temp_c != null && m.cpu_temp_c > 75 ? 'warn' : 'ok');
+
+            const cachePill = document.getElementById('dev-ram-cache-pill');
+            if (cachePill) cachePill.textContent = `${m.ram_audio_cache_files || 0} MP3 in RAM (${m.ram_audio_cache_mb || 0} MB)`;
+
+            const pctEl = document.getElementById('viz-ram-pct');
+            if (pctEl) pctEl.textContent = `${m.memory_used_pct}% of ${totalGb} GB`;
+            const segA = document.getElementById('ram-seg-a');
+            const segC = document.getElementById('ram-seg-c');
+            if (segA) segA.style.width = `${((aMb / totalMb) * 100).toFixed(1)}%`;
+            if (segC) segC.style.width = `${((cMb / totalMb) * 100).toFixed(1)}%`;
             const legA = document.getElementById('leg-a');
             const legC = document.getElementById('leg-c');
             const legF = document.getElementById('leg-free');
             if (legA) legA.textContent = (aMb / 1024).toFixed(2) + ' GB';
             if (legC) legC.textContent = (cMb / 1024).toFixed(2) + ' GB';
             if (legF) legF.textContent = freeGb + ' GB';
-
-            const loadEl = document.getElementById('viz-load-val');
-            if (loadEl) loadEl.textContent = 'Load ' + m.load_avg_1m;
-            if (typeof m.cpu_temp_c === 'number') {
-              tempHistory.push(m.cpu_temp_c);
-              if (tempHistory.length > 28) tempHistory.shift();
-              const pts = tempHistory.map((v, idx) => {
-                const x = tempHistory.length > 1 ? (idx / (tempHistory.length - 1)) * 240 : 120;
-                const y = 72 - Math.min(1, Math.max(0, (v - 35) / 50)) * 64;
-                return `${x.toFixed(1)},${y.toFixed(1)}`;
-              });
-              const lineEl = document.getElementById('spark-line');
-              const areaEl = document.getElementById('spark-area');
-              if (lineEl) lineEl.setAttribute('points', pts.join(' '));
-              if (areaEl && pts.length > 1) {
-                areaEl.setAttribute('d', `M 0,78 L ${pts.join(' L ')} L 240,78 Z`);
-              }
-            }
           }
 
-          if (st) {
-            const kE = document.getElementById('kpi-energy');
-            if (kE && typeof st.target_energy === 'number') kE.textContent = st.target_energy.toFixed(2);
-            const ls = document.getElementById('learned-summary');
-            if (ls && st.learned) {
-              const l = st.learned;
-              const fmt = obj => {
-                const e = Object.entries(obj || {}).filter(([, v]) => Math.abs(v) > 0.0001);
-                return e.length ? e.map(([k, v]) => `${k}: ${v > 0 ? '+' : ''}${Number(v).toFixed(2)}`).join(', ') : 'none yet';
-              };
-              ls.textContent = `Likes: ${l.likes || 0} | Skips: ${l.skips || 0} | Energy bias: ${(l.energyBias || 0) >= 0 ? '+' : ''}${(l.energyBias || 0).toFixed(3)} | Style: [${fmt(l.styleDeltas)}] | Language: [${fmt(l.languageDeltas)}] | Genre: [${fmt(l.genreDeltas)}]`;
-            }
-            const fadeLbl = document.getElementById('viz-fade-label');
-            const fadeSel = document.getElementById('fade');
-            const styleSel = document.getElementById('transition-style');
-            if (fadeLbl && fadeSel && styleSel) {
-              fadeLbl.textContent = `${fadeSel.value} · ${styleSel.value}`;
-            }
+          const spS = document.getElementById('sp-sensing');
+          const ledS = document.getElementById('led-sensing');
+          if (ai && ai.status === 'ready') {
+            if (ledS) ledS.className = 'led ok';
+            if (spS) spS.textContent = `${(ai.models_loaded || []).length} models · ${ai.last_latency_ms || 'warm'} ms`;
+          } else {
+            if (ledS) ledS.className = 'led warn';
+            if (spS) spS.textContent = 'Standby';
+          }
+
+          const spM = document.getElementById('sp-music');
+          const ledM = document.getElementById('led-music');
+          if (ma && ma.status === 'ready') {
+            if (ledM) ledM.className = 'led ok';
+            if (spM) spM.textContent = `CLAP ${ma.tracks_indexed || 0} + ${ma.ollama_model || 'Qwen'}`;
+          } else {
+            if (ledM) ledM.className = 'led warn';
+            if (spM) spM.textContent = 'Warming up…';
+          }
+
+          const effectiveState = st || (window.CadencePlayer && window.CadencePlayer.recommender && window.CadencePlayer.recommender.getState());
+          if (effectiveState) {
+            renderEnergyMap(effectiveState);
+            renderVisualLearning(effectiveState.learned);
             const barsEl = document.getElementById('score-bars');
-            if (barsEl && Array.isArray(st.provisional_queue)) {
-              barsEl.innerHTML = st.provisional_queue.slice(0, 5).map(t => {
+            if (barsEl && Array.isArray(effectiveState.provisional_queue)) {
+              barsEl.innerHTML = effectiveState.provisional_queue.slice(0, 5).map(t => {
                 const b = t.score_breakdown || {};
                 const pW = Math.max(0, (b.preference || 0) * 42);
                 const cW = Math.max(0, (b.context || 0) * 30);
@@ -1196,9 +1549,8 @@
           }
         } catch {}
       }
+      window.refreshCadenceDevVisuals = updateDevVisuals;
       setInterval(updateDevVisuals, 3000);
-      if (tabDev) tabDev.addEventListener('click', updateDevVisuals);
-      if (tabSplit) tabSplit.addEventListener('click', updateDevVisuals);
 
       // Safe Raspberry Pi shutdown with unmistakable Liquid Glass modal confirmation
       const shutdownBtn = document.getElementById('pi-shutdown-btn');
@@ -1207,15 +1559,9 @@
       const shutdownConfirm = document.getElementById('shutdown-confirm');
       const shutdownStatus = document.getElementById('pi-shutdown-status');
       if (shutdownBtn && shutdownModal && shutdownCancel && shutdownConfirm) {
-        shutdownBtn.onclick = () => {
-          shutdownModal.classList.add('open');
-        };
-        shutdownCancel.onclick = () => {
-          shutdownModal.classList.remove('open');
-        };
-        shutdownModal.onclick = (e) => {
-          if (e.target === shutdownModal) shutdownModal.classList.remove('open');
-        };
+        shutdownBtn.onclick = () => shutdownModal.classList.add('open');
+        shutdownCancel.onclick = () => shutdownModal.classList.remove('open');
+        shutdownModal.onclick = (e) => { if (e.target === shutdownModal) shutdownModal.classList.remove('open'); };
         shutdownConfirm.onclick = async () => {
           shutdownModal.classList.remove('open');
           shutdownBtn.disabled = true;
