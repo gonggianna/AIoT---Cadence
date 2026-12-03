@@ -777,7 +777,7 @@
       "folk_pop",
       "acoustic_pop"
     ],
-    "energy": 0.25,
+    "energy": 0.28,
     "energy_band": "low",
     "bpm": 110,
     "vocal_density": "sparse",
@@ -803,7 +803,7 @@
       "folk_pop",
       "acoustic_pop"
     ],
-    "energy": 0.25,
+    "energy": 0.26,
     "energy_band": "low",
     "bpm": 90,
     "vocal_density": "sparse",
@@ -829,7 +829,7 @@
       "folk_pop",
       "acoustic_pop"
     ],
-    "energy": 0.25,
+    "energy": 0.327,
     "energy_band": "low",
     "bpm": 128,
     "vocal_density": "sparse",
@@ -855,7 +855,7 @@
       "folk_pop",
       "acoustic_pop"
     ],
-    "energy": 0.25,
+    "energy": 0.272,
     "energy_band": "low",
     "bpm": 90,
     "vocal_density": "sparse",
@@ -881,7 +881,7 @@
       "folk_pop",
       "acoustic_pop"
     ],
-    "energy": 0.25,
+    "energy": 0.268,
     "energy_band": "low",
     "bpm": 90,
     "vocal_density": "sparse",
@@ -907,7 +907,7 @@
       "rnb_pop",
       "synth_pop"
     ],
-    "energy": 0.3,
+    "energy": 0.31,
     "energy_band": "low",
     "bpm": 128,
     "vocal_density": "sparse",
@@ -933,7 +933,7 @@
       "rnb_pop",
       "synth_pop"
     ],
-    "energy": 0.3,
+    "energy": 0.372,
     "energy_band": "low",
     "bpm": 87,
     "vocal_density": "sparse",
@@ -959,7 +959,7 @@
       "rnb_pop",
       "synth_pop"
     ],
-    "energy": 0.3,
+    "energy": 0.316,
     "energy_band": "low",
     "bpm": 134,
     "vocal_density": "sparse",
@@ -985,7 +985,7 @@
       "rnb_pop",
       "synth_pop"
     ],
-    "energy": 0.3,
+    "energy": 0.281,
     "energy_band": "low",
     "bpm": 123,
     "vocal_density": "sparse",
@@ -1011,7 +1011,7 @@
       "rnb_pop",
       "synth_pop"
     ],
-    "energy": 0.3,
+    "energy": 0.289,
     "energy_band": "low",
     "bpm": 114,
     "vocal_density": "sparse",
@@ -1037,7 +1037,7 @@
       "folk_pop",
       "acoustic_pop"
     ],
-    "energy": 0.25,
+    "energy": 0.271,
     "energy_band": "low",
     "bpm": 76,
     "vocal_density": "sparse",
@@ -1063,7 +1063,7 @@
       "folk_pop",
       "acoustic_pop"
     ],
-    "energy": 0.25,
+    "energy": 0.318,
     "energy_band": "low",
     "bpm": 114,
     "vocal_density": "sparse",
@@ -1089,7 +1089,7 @@
       "folk_pop",
       "acoustic_pop"
     ],
-    "energy": 0.25,
+    "energy": 0.285,
     "energy_band": "low",
     "bpm": 85,
     "vocal_density": "sparse",
@@ -1115,7 +1115,7 @@
       "folk_pop",
       "acoustic_pop"
     ],
-    "energy": 0.25,
+    "energy": 0.276,
     "energy_band": "low",
     "bpm": 76,
     "vocal_density": "sparse",
@@ -1141,7 +1141,7 @@
       "folk_pop",
       "acoustic_pop"
     ],
-    "energy": 0.25,
+    "energy": 0.312,
     "energy_band": "low",
     "bpm": 106,
     "vocal_density": "sparse",
@@ -1167,7 +1167,7 @@
       "rnb_pop",
       "synth_pop"
     ],
-    "energy": 0.3,
+    "energy": 0.437,
     "energy_band": "low",
     "bpm": 93,
     "vocal_density": "sparse",
@@ -1193,7 +1193,7 @@
       "rnb_pop",
       "synth_pop"
     ],
-    "energy": 0.3,
+    "energy": 0.434,
     "energy_band": "low",
     "bpm": 93,
     "vocal_density": "sparse",
@@ -1219,7 +1219,7 @@
       "rnb_pop",
       "synth_pop"
     ],
-    "energy": 0.3,
+    "energy": 0.371,
     "energy_band": "low",
     "bpm": 128,
     "vocal_density": "sparse",
@@ -1245,7 +1245,7 @@
       "rnb_pop",
       "synth_pop"
     ],
-    "energy": 0.3,
+    "energy": 0.383,
     "energy_band": "low",
     "bpm": 154,
     "vocal_density": "sparse",
@@ -1271,7 +1271,7 @@
       "rnb_pop",
       "synth_pop"
     ],
-    "energy": 0.3,
+    "energy": 0.398,
     "energy_band": "low",
     "bpm": 81,
     "vocal_density": "sparse",
@@ -1297,7 +1297,7 @@
       "acoustic_pop",
       "indie_pop"
     ],
-    "energy": 0.54,
+    "energy": 0.464,
     "energy_band": "medium",
     "bpm": 90,
     "vocal_density": "moderate",
@@ -1323,7 +1323,7 @@
       "acoustic_pop",
       "indie_pop"
     ],
-    "energy": 0.54,
+    "energy": 0.444,
     "energy_band": "medium",
     "bpm": 128,
     "vocal_density": "moderate",
@@ -1349,7 +1349,7 @@
       "acoustic_pop",
       "indie_pop"
     ],
-    "energy": 0.54,
+    "energy": 0.442,
     "energy_band": "medium",
     "bpm": 163,
     "vocal_density": "moderate",
@@ -1375,7 +1375,7 @@
       "acoustic_pop",
       "indie_pop"
     ],
-    "energy": 0.54,
+    "energy": 0.502,
     "energy_band": "medium",
     "bpm": 140,
     "vocal_density": "moderate",
@@ -1401,7 +1401,7 @@
       "acoustic_pop",
       "indie_pop"
     ],
-    "energy": 0.54,
+    "energy": 0.534,
     "energy_band": "medium",
     "bpm": 163,
     "vocal_density": "moderate",
@@ -1427,7 +1427,7 @@
       "acoustic_pop",
       "indie_pop"
     ],
-    "energy": 0.54,
+    "energy": 0.528,
     "energy_band": "medium",
     "bpm": 102,
     "vocal_density": "moderate",
@@ -1453,7 +1453,7 @@
       "acoustic_pop",
       "indie_pop"
     ],
-    "energy": 0.54,
+    "energy": 0.56,
     "energy_band": "medium",
     "bpm": 87,
     "vocal_density": "moderate",
@@ -1479,7 +1479,7 @@
       "groove_pop",
       "synth_pop"
     ],
-    "energy": 0.6,
+    "energy": 0.566,
     "energy_band": "medium",
     "bpm": 128,
     "vocal_density": "moderate",
@@ -1505,7 +1505,7 @@
       "groove_pop",
       "synth_pop"
     ],
-    "energy": 0.6,
+    "energy": 0.625,
     "energy_band": "medium",
     "bpm": 87,
     "vocal_density": "moderate",
@@ -1531,7 +1531,7 @@
       "groove_pop",
       "synth_pop"
     ],
-    "energy": 0.6,
+    "energy": 0.58,
     "energy_band": "medium",
     "bpm": 90,
     "vocal_density": "moderate",
@@ -1557,7 +1557,7 @@
       "groove_pop",
       "synth_pop"
     ],
-    "energy": 0.6,
+    "energy": 0.563,
     "energy_band": "medium",
     "bpm": 87,
     "vocal_density": "moderate",
@@ -1583,7 +1583,7 @@
       "groove_pop",
       "synth_pop"
     ],
-    "energy": 0.6,
+    "energy": 0.559,
     "energy_band": "medium",
     "bpm": 102,
     "vocal_density": "moderate",
@@ -1609,7 +1609,7 @@
       "groove_pop",
       "synth_pop"
     ],
-    "energy": 0.6,
+    "energy": 0.491,
     "energy_band": "medium",
     "bpm": 78,
     "vocal_density": "moderate",
@@ -1635,7 +1635,7 @@
       "acoustic_pop",
       "indie_pop"
     ],
-    "energy": 0.54,
+    "energy": 0.499,
     "energy_band": "medium",
     "bpm": 128,
     "vocal_density": "moderate",
@@ -1661,7 +1661,7 @@
       "acoustic_pop",
       "indie_pop"
     ],
-    "energy": 0.54,
+    "energy": 0.488,
     "energy_band": "medium",
     "bpm": 102,
     "vocal_density": "moderate",
@@ -1687,7 +1687,7 @@
       "acoustic_pop",
       "indie_pop"
     ],
-    "energy": 0.54,
+    "energy": 0.548,
     "energy_band": "medium",
     "bpm": 114,
     "vocal_density": "moderate",
@@ -1713,7 +1713,7 @@
       "acoustic_pop",
       "indie_pop"
     ],
-    "energy": 0.54,
+    "energy": 0.549,
     "energy_band": "medium",
     "bpm": 110,
     "vocal_density": "moderate",
@@ -1739,7 +1739,7 @@
       "acoustic_pop",
       "indie_pop"
     ],
-    "energy": 0.54,
+    "energy": 0.477,
     "energy_band": "medium",
     "bpm": 72,
     "vocal_density": "moderate",
@@ -1765,7 +1765,7 @@
       "acoustic_pop",
       "indie_pop"
     ],
-    "energy": 0.54,
+    "energy": 0.56,
     "energy_band": "medium",
     "bpm": 90,
     "vocal_density": "moderate",
@@ -1791,7 +1791,7 @@
       "groove_pop",
       "synth_pop"
     ],
-    "energy": 0.6,
+    "energy": 0.551,
     "energy_band": "medium",
     "bpm": 114,
     "vocal_density": "moderate",
@@ -1817,7 +1817,7 @@
       "groove_pop",
       "synth_pop"
     ],
-    "energy": 0.6,
+    "energy": 0.648,
     "energy_band": "medium",
     "bpm": 73,
     "vocal_density": "moderate",
@@ -1843,7 +1843,7 @@
       "groove_pop",
       "synth_pop"
     ],
-    "energy": 0.6,
+    "energy": 0.601,
     "energy_band": "medium",
     "bpm": 93,
     "vocal_density": "moderate",
@@ -1869,7 +1869,7 @@
       "groove_pop",
       "synth_pop"
     ],
-    "energy": 0.6,
+    "energy": 0.465,
     "energy_band": "medium",
     "bpm": 163,
     "vocal_density": "moderate",
@@ -1895,7 +1895,7 @@
       "groove_pop",
       "synth_pop"
     ],
-    "energy": 0.6,
+    "energy": 0.614,
     "energy_band": "medium",
     "bpm": 99,
     "vocal_density": "moderate",
@@ -1944,7 +1944,7 @@
       "groove_pop",
       "synth_pop"
     ],
-    "energy": 0.6,
+    "energy": 0.491,
     "energy_band": "medium",
     "bpm": 114,
     "vocal_density": "moderate",
@@ -1970,8 +1970,8 @@
       "pop_rock",
       "indie_rock"
     ],
-    "energy": 0.84,
-    "energy_band": "high",
+    "energy": 0.66,
+    "energy_band": "medium",
     "bpm": 106,
     "vocal_density": "dense",
     "rhythm_stability": "driving",
@@ -1996,7 +1996,7 @@
       "pop_rock",
       "indie_rock"
     ],
-    "energy": 0.84,
+    "energy": 0.86,
     "energy_band": "high",
     "bpm": 81,
     "vocal_density": "dense",
@@ -2045,7 +2045,7 @@
       "pop_rock",
       "indie_rock"
     ],
-    "energy": 0.84,
+    "energy": 0.9,
     "energy_band": "high",
     "bpm": 85,
     "vocal_density": "dense",
@@ -2071,8 +2071,8 @@
       "pop_rock",
       "indie_rock"
     ],
-    "energy": 0.84,
-    "energy_band": "high",
+    "energy": 0.68,
+    "energy_band": "medium",
     "bpm": 154,
     "vocal_density": "dense",
     "rhythm_stability": "driving",
@@ -2097,8 +2097,8 @@
       "pop_rock",
       "indie_rock"
     ],
-    "energy": 0.84,
-    "energy_band": "high",
+    "energy": 0.68,
+    "energy_band": "medium",
     "bpm": 72,
     "vocal_density": "dense",
     "rhythm_stability": "driving",
@@ -2123,7 +2123,7 @@
       "dance_pop",
       "electronic_pop"
     ],
-    "energy": 0.89,
+    "energy": 0.704,
     "energy_band": "high",
     "bpm": 123,
     "vocal_density": "dense",
@@ -2149,7 +2149,7 @@
       "dance_pop",
       "electronic_pop"
     ],
-    "energy": 0.89,
+    "energy": 0.759,
     "energy_band": "high",
     "bpm": 87,
     "vocal_density": "dense",
@@ -2175,7 +2175,7 @@
       "dance_pop",
       "electronic_pop"
     ],
-    "energy": 0.89,
+    "energy": 0.731,
     "energy_band": "high",
     "bpm": 110,
     "vocal_density": "dense",
@@ -2201,7 +2201,7 @@
       "dance_pop",
       "electronic_pop"
     ],
-    "energy": 0.89,
+    "energy": 0.745,
     "energy_band": "high",
     "bpm": 110,
     "vocal_density": "dense",
@@ -2227,7 +2227,7 @@
       "dance_pop",
       "electronic_pop"
     ],
-    "energy": 0.89,
+    "energy": 0.711,
     "energy_band": "high",
     "bpm": 140,
     "vocal_density": "dense",
@@ -2253,7 +2253,7 @@
       "dance_pop",
       "electronic_pop"
     ],
-    "energy": 0.89,
+    "energy": 0.721,
     "energy_band": "high",
     "bpm": 99,
     "vocal_density": "dense",
@@ -2279,7 +2279,7 @@
       "pop_rock",
       "indie_rock"
     ],
-    "energy": 0.84,
+    "energy": 0.85,
     "energy_band": "high",
     "bpm": 90,
     "vocal_density": "dense",
@@ -2305,7 +2305,7 @@
       "pop_rock",
       "indie_rock"
     ],
-    "energy": 0.84,
+    "energy": 0.9,
     "energy_band": "high",
     "bpm": 123,
     "vocal_density": "dense",
@@ -2331,7 +2331,7 @@
       "pop_rock",
       "indie_rock"
     ],
-    "energy": 0.84,
+    "energy": 0.86,
     "energy_band": "high",
     "bpm": 118,
     "vocal_density": "dense",
@@ -2357,7 +2357,7 @@
       "pop_rock",
       "indie_rock"
     ],
-    "energy": 0.84,
+    "energy": 0.83,
     "energy_band": "high",
     "bpm": 134,
     "vocal_density": "dense",
@@ -2383,7 +2383,7 @@
       "pop_rock",
       "indie_rock"
     ],
-    "energy": 0.84,
+    "energy": 0.93,
     "energy_band": "high",
     "bpm": 147,
     "vocal_density": "dense",
@@ -2409,7 +2409,7 @@
       "pop_rock",
       "indie_rock"
     ],
-    "energy": 0.84,
+    "energy": 0.92,
     "energy_band": "high",
     "bpm": 154,
     "vocal_density": "dense",
@@ -2435,7 +2435,7 @@
       "dance_pop",
       "electronic_pop"
     ],
-    "energy": 0.89,
+    "energy": 0.803,
     "energy_band": "high",
     "bpm": 128,
     "vocal_density": "dense",
@@ -2461,7 +2461,7 @@
       "dance_pop",
       "electronic_pop"
     ],
-    "energy": 0.89,
+    "energy": 0.702,
     "energy_band": "high",
     "bpm": 123,
     "vocal_density": "dense",
@@ -2487,7 +2487,7 @@
       "dance_pop",
       "electronic_pop"
     ],
-    "energy": 0.89,
+    "energy": 0.821,
     "energy_band": "high",
     "bpm": 118,
     "vocal_density": "dense",
@@ -2513,7 +2513,7 @@
       "dance_pop",
       "electronic_pop"
     ],
-    "energy": 0.89,
+    "energy": 0.778,
     "energy_band": "high",
     "bpm": 83,
     "vocal_density": "dense",
@@ -2539,7 +2539,7 @@
       "dance_pop",
       "electronic_pop"
     ],
-    "energy": 0.89,
+    "energy": 0.682,
     "energy_band": "high",
     "bpm": 123,
     "vocal_density": "dense",
@@ -2565,7 +2565,7 @@
       "dance_pop",
       "electronic_pop"
     ],
-    "energy": 0.89,
+    "energy": 0.822,
     "energy_band": "high",
     "bpm": 73,
     "vocal_density": "dense",
