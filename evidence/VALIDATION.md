@@ -1,4 +1,4 @@
-# Cadence Member C Validation Summary (Weeks 1–5 · Raspberry Pi 4B Edge)
+# Cadence Thomas Validation Summary (Weeks 1–5 · Raspberry Pi 4B Edge)
 
 This document separates **automated and Raspberry Pi 4B hardware verification executed in this build** from **final field-demo filming checks**.
 
@@ -24,11 +24,11 @@ This document separates **automated and Raspberry Pi 4B hardware verification ex
 - **4-Core Acoustic DSP Extraction (`evidence/measured_audio_features.json`):** Measured real BPM, RMS energy, and spectral centroid across all 30 local MP3s on Pi 4B in **13.11 s**.
 - **LAION-CLAP 30-Song Embedding & Compatibility Matrix (`evidence/music_compatibility_matrix.json`):** Encoded all 30 local MP3 waveforms into 512-D CLAP vectors on Pi 4B (~1.3 s/track), built the 30×30 transition compatibility matrix, and verified live offline `/vibe-request` semantic retrieval (e.g. `"warm relaxing Chinese acoustic folk for an evening walk"` → Top-5: *小幸运*, *旅行的意义*, *稻香*, *Let Her Go*, *Count on Me*).
 - **Continuous Adaptive Crossfade Verified Live:** Verified `POST /next-track` under `FADE_MODE=adaptive` dynamically computing intermediate crossfade durations (e.g. `9300 ms`) from energy contrast + CLAP compatibility.
-- **5-Model Co-Residency & Memory Headroom Verified:** With Member A's warm sensing daemon (`yamnet_v1` + `places365_resnet18` + `siglip2_base_patch16_224`, 1.74 GB RSS) and Member C's music stack (`cadence-music` + `LAION-CLAP` + `Ollama qwen2.5:1.5b`) running simultaneously, total Pi RAM usage was **3.04 GB / 7.8 GB (38.9%)** at **63.3°C**, preserving **4.78 GB free headroom** for Member A.
+- **5-Model Co-Residency & Memory Headroom Verified:** With Charles's warm sensing daemon (`yamnet_v1` + `places365_resnet18` + `siglip2_base_patch16_224`, 1.74 GB RSS) and Thomas's music stack (`cadence-music` + `LAION-CLAP` + `Ollama qwen2.5:1.5b`) running simultaneously, total Pi RAM usage was **3.04 GB / 7.8 GB (38.9%)** at **63.3°C**, preserving **4.78 GB free headroom** for Charles.
 
 ---
 
 ## 3. Remaining Field-Demo & Delivery Items
 
-- Live end-to-end outdoor/indoor walkthrough with Member B's physical ESP32-S3 Sense (`Cadence-Media` AP) + Pi 4B + phone browser.
+- Live end-to-end outdoor/indoor walkthrough with Gianna's physical ESP32-S3 Sense (`Cadence-Media` AP) + Pi 4B + phone browser.
 - Recording and exporting final two-user sequential demo sessions (`cadence-live-recording.webm` + `cadence-playback-log.json`) and assembling the final presentation video.

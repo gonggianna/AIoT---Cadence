@@ -1,6 +1,6 @@
-"""Member C — Edge Music Intelligence Service for Raspberry Pi 4B (8 GB).
+"""Thomas — Edge Music Intelligence Service for Raspberry Pi 4B (8 GB).
 
-Pure Member C ownership (Music Planning, Recommendation & Playback):
+Pure Thomas ownership (Music Planning, Recommendation & Playback):
 1. Audio-Text Semantic Embeddings (LAION-CLAP) over the 30-song local MP3 catalog:
    - Encodes real audio waveforms into 512-D embeddings stored in RAM.
    - Precomputes a 30x30 Musical Transition Compatibility Matrix combining
@@ -288,7 +288,7 @@ class MemberCMusicAI:
     def get_status(self):
         return {
             "status": "ready",
-            "owner": "Member C (Music Intelligence)",
+            "owner": "Thomas (Music Intelligence)",
             "clap_model": CLAP_MODEL_ID,
             "ollama_model": self.ollama_model,
             "tracks_indexed": len(self.track_ids),

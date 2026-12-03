@@ -1,6 +1,6 @@
 'use strict';
 
-// Cadence Browser Playback & Recommendation Lab Controller (Member C).
+// Cadence Browser Playback & Recommendation Lab Controller (Thomas).
 // Executes crossfade_command.schema.json payloads with (session_id, event_id) deduplication,
 // exposes the multi-feature Recommendation System + Like/Skip real-time learning UI,
 // supports dual-catalog switching (playable_10 <-> shortlist_30), and runs in both
@@ -1016,7 +1016,7 @@ async function refreshEdgeMetrics() {
       const ma = await musicAiResp.json();
       if (ma.status === 'ready') {
         const rss = ma.music_ai_rss_mb ? ` (${(ma.music_ai_rss_mb / 1024).toFixed(2)} GB RAM)` : '';
-        $('ov-music-ai').textContent = `Member C Warm: CLAP (${ma.tracks_indexed} MP3 vectors) + Ollama ${ma.ollama_model}${rss}`;
+        $('ov-music-ai').textContent = `Thomas Warm: CLAP (${ma.tracks_indexed} MP3 vectors) + Ollama ${ma.ollama_model}${rss}`;
         if (ma.last_dj_note && $('ov-dj')) $('ov-dj').textContent = ma.last_dj_note;
       } else {
         $('ov-music-ai').textContent = 'Standby (warming up CLAP + Ollama...)';

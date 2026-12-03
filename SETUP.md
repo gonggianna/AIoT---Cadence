@@ -64,9 +64,9 @@ This measures real BPM, RMS energy, and spectral centroid across all 30 tracks i
 ### 5. Enable Auto-Start Edge Services (`systemd`)
 Three lightweight `systemd` services keep the entire AIoT stack warm in the 8 GB RAM on boot:
 
-1. **`cadence-music.service` (`:8765`, Member C):** Runs `node backend/music/server.js` with `HOST=0.0.0.0`, `CATALOG_MODE=shortlist_30`, `CACHE_AUDIO_RAM=1`, and `FADE_MODE=adaptive`.
-2. **`cadence-music-ai.service` (`:8767`, Member C):** Runs `backend/music/music_ai.py --threads 4` with `HF_HUB_DISABLE_XET=1`. On first boot it caches LAION-CLAP embeddings for all 30 MP3s into `.cadence-cache/clap_30_embeddings.npz`, builds `evidence/music_compatibility_matrix.json`, and warms Ollama `qwen2.5:1.5b`.
-3. **`cadence-edge-ai.service` (`:8766`, Member A):** Runs `backend/inference/edge_daemon.py --enable-siglip --threads 4` to keep YAMNet v1, Places365 ResNet-18, and SigLIP-2 warm in RAM for zero-cold-start inference and real ESP32 session replay.
+1. **`cadence-music.service` (`:8765`, Thomas):** Runs `node backend/music/server.js` with `HOST=0.0.0.0`, `CATALOG_MODE=shortlist_30`, `CACHE_AUDIO_RAM=1`, and `FADE_MODE=adaptive`.
+2. **`cadence-music-ai.service` (`:8767`, Thomas):** Runs `backend/music/music_ai.py --threads 4` with `HF_HUB_DISABLE_XET=1`. On first boot it caches LAION-CLAP embeddings for all 30 MP3s into `.cadence-cache/clap_30_embeddings.npz`, builds `evidence/music_compatibility_matrix.json`, and warms Ollama `qwen2.5:1.5b`.
+3. **`cadence-edge-ai.service` (`:8766`, Charles):** Runs `backend/inference/edge_daemon.py --enable-siglip --threads 4` to keep YAMNet v1, Places365 ResNet-18, and SigLIP-2 warm in RAM for zero-cold-start inference and real ESP32 session replay.
 
 ### 6. Configure ESP32 `Cadence-Media` Wi-Fi Profile (Static IP `192.168.4.10`)
 ```bash
