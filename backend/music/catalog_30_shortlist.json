@@ -806,6 +806,9 @@
     "energy": 0.26,
     "energy_band": "low",
     "bpm": 90,
+    "cue_points": {
+      "intro": 39
+    },
     "vocal_density": "sparse",
     "rhythm_stability": "gentle",
     "timbre": "acoustic",

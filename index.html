@@ -607,6 +607,52 @@
       font-size: 11px;
       color: #a1a1aa;
     }
+    .llm-progress-wrap {
+      display: none;
+      margin-bottom: 10px;
+      background: rgba(10, 132, 255, 0.10);
+      border: 1px solid rgba(10, 132, 255, 0.34);
+      border-radius: 14px;
+      padding: 9px 12px;
+    }
+    .llm-progress-wrap.active { display: block; }
+    .llm-progress-wrap.done {
+      background: rgba(48, 209, 88, 0.12);
+      border-color: rgba(48, 209, 88, 0.42);
+    }
+    .llm-progress-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      color: #e4e4e7;
+      margin-bottom: 6px;
+    }
+    .llm-progress-track {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+    .llm-progress-fill {
+      height: 100%;
+      width: 15%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0a84ff, #bf5af2, #0a84ff);
+      background-size: 200% 100%;
+      animation: llmSweep 1.3s linear infinite;
+      transition: width 0.45s ease;
+    }
+    .llm-progress-wrap.done .llm-progress-fill {
+      width: 100% !important;
+      background: #30d158;
+      animation: none;
+    }
+    @keyframes llmSweep {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
     .dot-swatch {
       display: inline-block;
       width: 8px;
@@ -1017,6 +1063,16 @@
               <button type="button" id="llm-15b" data-llm="qwen2.5:1.5b">Qwen 1.5B</button>
               <button type="button" id="llm-3b" data-llm="qwen2.5:3b" class="active">Qwen 3B</button>
             </div>
+          </div>
+        </div>
+
+        <div id="llm-progress-wrap" class="llm-progress-wrap" role="status" aria-live="polite">
+          <div class="llm-progress-head">
+            <span id="llm-progress-text">Loading model into RAM…</span>
+            <span style="color:#a1a1aa;font-size:10.5px;">Audio stays uninterrupted</span>
+          </div>
+          <div class="llm-progress-track">
+            <div id="llm-progress-fill" class="llm-progress-fill"></div>
           </div>
         </div>
 
@@ -1575,12 +1631,26 @@
       window.refreshCadenceDevVisuals = updateDevVisuals;
       setInterval(updateDevVisuals, 3000);
 
-      // Live LLM Model Switcher (Qwen 1.5B <-> Qwen 3B) on Raspberry Pi
+      // Live LLM Model Switcher (Qwen 1.5B <-> Qwen 3B) with live loading bar
+      let llmPollTimer = null;
       document.querySelectorAll('[data-llm]').forEach(btn => {
         btn.onclick = async () => {
           const model = btn.dataset.llm;
-          document.querySelectorAll('[data-llm]').forEach(b => b.classList.toggle('active', b === btn));
-          window.showCadenceToast(`Switching AI DJ to ${model}…`);
+          const btns = Array.from(document.querySelectorAll('[data-llm]'));
+          const wrap = document.getElementById('llm-progress-wrap');
+          const txt = document.getElementById('llm-progress-text');
+          const fill = document.getElementById('llm-progress-fill');
+          btns.forEach(b => {
+            b.classList.toggle('active', b === btn);
+            b.disabled = true;
+          });
+          if (wrap) {
+            wrap.classList.remove('done');
+            wrap.classList.add('active');
+          }
+          if (txt) txt.textContent = `Switching AI DJ → ${model} (loading weights into RAM…)`;
+          if (fill) fill.style.width = '18%';
+          clearInterval(llmPollTimer);
           try {
             const resp = await fetch('/music-ai-model', {
               method: 'POST',
@@ -1589,9 +1659,37 @@
             });
             const data = await resp.json();
             if (!resp.ok) throw new Error(data.error || 'Switch failed');
-            window.showCadenceToast(`AI DJ → ${data.ollama_model} (warming in RAM)`);
-            setTimeout(updateDevVisuals, 800);
+
+            let pct = 24;
+            const startedAt = Date.now();
+            llmPollTimer = setInterval(async () => {
+              pct = Math.min(92, pct + (pct < 70 ? 11 : 4));
+              if (fill) fill.style.width = pct + '%';
+              const elapsed = ((Date.now() - startedAt) / 1000).toFixed(0);
+              if (txt) txt.textContent = `Loading ${model} into Pi RAM… (${elapsed}s)`;
+              try {
+                const stResp = await fetch('/music-ai-status');
+                const st = stResp.ok ? await stResp.json() : null;
+                if (st && st.status === 'ready' && !st.model_switching) {
+                  clearInterval(llmPollTimer);
+                  if (wrap) wrap.classList.add('done');
+                  if (fill) fill.style.width = '100%';
+                  if (txt) txt.textContent = `✓ ${st.ollama_model} loaded & warm in RAM (${elapsed}s)`;
+                  btns.forEach(b => { b.disabled = false; });
+                  window.showCadenceToast(`AI DJ ready: ${st.ollama_model}`);
+                  updateDevVisuals();
+                  setTimeout(() => { if (wrap) wrap.classList.remove('active', 'done'); }, 2600);
+                }
+              } catch {}
+              if (Date.now() - startedAt > 90000) {
+                clearInterval(llmPollTimer);
+                btns.forEach(b => { b.disabled = false; });
+                if (wrap) wrap.classList.remove('active', 'done');
+              }
+            }, 1000);
           } catch (err) {
+            btns.forEach(b => { b.disabled = false; });
+            if (wrap) wrap.classList.remove('active', 'done');
             window.showCadenceToast('Switch error: ' + err.message);
           }
         };

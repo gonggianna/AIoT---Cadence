@@ -361,14 +361,20 @@ function analyzeTrackAudio(track, decoded) {
     return best;
   }
 
-  // 1. intro: first audible second (skip leading silence)
+  // 1. intro: skip leading silence / quiet MV spoken intros (up to 75s) and honor explicit track.cue_points.intro
   let intro = 0;
-  const silenceFloor = maxRms * 0.12;
-  for (let s = 0; s < Math.min(15, safeEnd); s += 1) {
-    if (rms[s] >= silenceFloor) {
+  const silenceFloor = maxRms * 0.16;
+  const introScanMax = Math.min(75, safeEnd - 2);
+  for (let s = 0; s < introScanMax; s += 1) {
+    const sustained = (rms[s] + rms[s + 1]) / 2;
+    if (sustained >= silenceFloor) {
       intro = Math.max(0, s - 1);
       break;
     }
+  }
+  const explicitIntro = Number(track && track.cue_points && track.cue_points.intro);
+  if (Number.isFinite(explicitIntro) && explicitIntro > 0 && explicitIntro < safeEnd) {
+    intro = explicitIntro;
   }
 
   // 2. groove: phrase edge right before the song settles into its main rhythm (60th percentile)

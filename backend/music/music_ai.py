@@ -101,6 +101,8 @@ class MemberCMusicAI:
         self.catalog = json.loads(args.catalog.read_text(encoding="utf-8"))
         self.ollama_model = args.ollama_model
         self.ollama_url = args.ollama_url
+        self.model_switching = False
+        self.switching_to = None
         self.last_dj_note = None
 
         t0 = time.perf_counter()
@@ -358,26 +360,37 @@ class MemberCMusicAI:
             raise ValueError(f"Unsupported model: {model_name}. Allowed: {sorted(allowed)}")
         prev = self.ollama_model
         self.ollama_model = model_name
+        self.model_switching = True
+        self.switching_to = model_name
 
         def _swap():
-            if prev and prev != model_name:
-                try:
-                    unload_payload = json.dumps({
-                        "model": prev,
-                        "prompt": "",
-                        "stream": False,
-                        "keep_alive": 0,
-                    }).encode("utf-8")
-                    req = Request(f"{self.ollama_url}/api/generate", data=unload_payload,
-                                  headers={"Content-Type": "application/json"}, method="POST")
-                    with NO_PROXY_OPENER.open(req, timeout=15.0) as resp:
-                        resp.read()
-                except Exception:
-                    pass
-            self._warm_ollama()
+            try:
+                if prev and prev != model_name:
+                    try:
+                        unload_payload = json.dumps({
+                            "model": prev,
+                            "prompt": "",
+                            "stream": False,
+                            "keep_alive": 0,
+                        }).encode("utf-8")
+                        req = Request(f"{self.ollama_url}/api/generate", data=unload_payload,
+                                      headers={"Content-Type": "application/json"}, method="POST")
+                        with NO_PROXY_OPENER.open(req, timeout=15.0) as resp:
+                            resp.read()
+                    except Exception:
+                        pass
+                self._warm_ollama()
+            finally:
+                self.model_switching = False
+                self.switching_to = None
 
         threading.Thread(target=_swap, daemon=True).start()
-        return {"ok": True, "previous_model": prev, "ollama_model": self.ollama_model}
+        return {
+            "ok": True,
+            "previous_model": prev,
+            "ollama_model": self.ollama_model,
+            "model_switching": True,
+        }
 
     def get_status(self):
         segs = int(self.seg_embeddings.shape[1]) if self.seg_embeddings is not None else 1
@@ -386,6 +399,8 @@ class MemberCMusicAI:
             "owner": "Thomas (Music Intelligence)",
             "clap_model": CLAP_MODEL_ID,
             "ollama_model": self.ollama_model,
+            "model_switching": self.model_switching,
+            "switching_to": self.switching_to,
             "tracks_indexed": len(self.track_ids),
             "segments_per_track": segs,
             "vectors_indexed": len(self.track_ids) * segs,
