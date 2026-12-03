@@ -1,8 +1,8 @@
 # Cadence
 
-Context-aware adaptive music playback system built for **4764 Wearable Computing**.
+Context-aware adaptive music playback system built for **4764 AIoT (Artificial Intelligence of Things)**.
 
-Cadence uses a wearable **Seeed XIAO ESP32-S3 Sense** to capture surroundings (camera snapshots and short microphone clips), runs **Places365** and **YAMNet** on a nearby laptop to detect sustained environmental changes, re-ranks a personalized upcoming song queue, and transitions between songs in real time with smooth Web Audio crossfades.
+Cadence uses a wearable **Seeed XIAO ESP32-S3 Sense** to capture surroundings (camera snapshots and short microphone clips), runs **SigLIP-2 / Places365** and **YAMNet** on a **Raspberry Pi 4B (8 GB)** edge node to detect sustained environmental changes, re-ranks a personalized upcoming song queue, and streams smooth Web Audio crossfades directly to a mobile browser controller.
 
 For step-by-step installation and run instructions from scratch, see **[SETUP.md](SETUP.md)**.
 
