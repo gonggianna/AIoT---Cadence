@@ -805,6 +805,12 @@
         if (tabSplit) tabSplit.onclick = () => setTab('split');
         tabDev.onclick = () => setTab('dev');
       }
+      // Auto-adapt when folding iPhone Duo shut or rotating standard iPhone
+      window.addEventListener('resize', () => {
+        if (window.innerWidth < 660 && splitWrap && splitWrap.classList.contains('is-split')) {
+          setTab('player');
+        }
+      });
 
       // Mirror profile & context into Player mini pills
       const syncMiniPills = () => {
