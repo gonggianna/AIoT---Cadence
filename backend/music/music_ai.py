@@ -103,6 +103,8 @@ class MemberCMusicAI:
         self.ollama_url = args.ollama_url
         self.model_switching = False
         self.switching_to = None
+        self._swap_lock = threading.Lock()
+        self._swap_gen = 0
         self.last_dj_note = None
 
         t0 = time.perf_counter()
@@ -243,60 +245,91 @@ class MemberCMusicAI:
         }, indent=2), encoding="utf-8")
         print(f"[MusicAI] Built {len(self.track_ids)}x{len(self.track_ids)} Segment-Aware Transition Matrix -> {self.args.compat_out}", flush=True)
 
-    def _warm_ollama(self):
+    def _warm_ollama(self, target_model=None):
+        model_to_warm = target_model or self.ollama_model
         try:
             payload = json.dumps({
-                "model": self.ollama_model,
-                "prompt": "Reply with OK.",
+                "model": model_to_warm,
+                "prompt": "OK",
                 "stream": False,
                 "keep_alive": "120m",
-                "options": {"num_predict": 4},
+                "options": {"num_predict": 2, "num_ctx": 256, "num_thread": self.args.threads},
             }).encode("utf-8")
             req = Request(f"{self.ollama_url}/api/generate", data=payload,
                           headers={"Content-Type": "application/json"}, method="POST")
             with NO_PROXY_OPENER.open(req, timeout=90.0) as resp:
                 resp.read()
-            print(f"[MusicAI] Ollama {self.ollama_model} warmed and pinned in RAM (keep_alive=120m)", flush=True)
+            print(f"[MusicAI] Ollama {model_to_warm} warmed and pinned in RAM (keep_alive=120m)", flush=True)
         except Exception as exc:
             print(f"[MusicAI] Ollama warmup skipped ({exc})", flush=True)
 
-    def call_ollama(self, prompt, max_tokens=80):
+    def call_ollama(self, prompt, max_tokens=48):
         payload = json.dumps({
             "model": self.ollama_model,
             "prompt": prompt,
             "stream": False,
             "keep_alive": "120m",
-            "options": {"temperature": 0.4, "num_predict": max_tokens},
+            "options": {
+                "temperature": 0.35,
+                "num_predict": max_tokens,
+                "num_ctx": 256,
+                "num_thread": self.args.threads,
+            },
         }).encode("utf-8")
         req = Request(f"{self.ollama_url}/api/generate", data=payload,
                       headers={"Content-Type": "application/json"}, method="POST")
-        with NO_PROXY_OPENER.open(req, timeout=60.0) as resp:
+        with NO_PROXY_OPENER.open(req, timeout=45.0) as resp:
             data = json.loads(resp.read().decode("utf-8"))
         return (data.get("response") or "").strip()
+
+    @staticmethod
+    def _has_cjk(text):
+        return any("\u4e00" <= ch <= "\u9fff" for ch in (text or ""))
+
+    @staticmethod
+    def _detect_lang_hint(text):
+        low = (text or "").lower()
+        if any(k in low for k in ("中文", "国语", "华语", "粤语", "chinese", "mandarin", "cn ")):
+            return "zh"
+        if any(k in low for k in ("英文", "英语", "欧美", "english", "en ")):
+            return "en"
+        return None
+
+    def _generate_dj_note_async(self, user_prompt, top_track):
+        def _worker():
+            if self.model_switching:
+                return
+            try:
+                p = (
+                    "Write ONE short, warm DJ sentence (max 16 words, English) introducing this song for the user's request.\n"
+                    f"Request: {user_prompt}\nSong: {top_track['title']} by {top_track.get('artist', '')}\nDJ:"
+                )
+                note = self.call_ollama(p, max_tokens=30)
+                if note:
+                    self.last_dj_note = note.splitlines()[0].strip().strip('"')
+            except Exception:
+                pass
+        threading.Thread(target=_worker, daemon=True).start()
 
     def search_by_vibe(self, user_prompt, language_filter=None, top_k=5):
         t0 = time.perf_counter()
         clap_query = user_prompt
-        dj_note = None
-        inferred_lang = language_filter
-        try:
-            llm_prompt = (
-                "Return compact JSON only with keys clap_query (5-8 English musical words), "
-                "language (zh, en, or any), dj_note (1 short sentence under 14 words). "
-                f"Request: {user_prompt}\nJSON:"
-            )
-            raw = self.call_ollama(llm_prompt, max_tokens=60)
-            start, end = raw.find("{"), raw.rfind("}")
-            if start != -1 and end != -1:
-                parsed = json.loads(raw[start : end + 1])
-                if parsed.get("clap_query"):
-                    clap_query = str(parsed["clap_query"])
-                if not inferred_lang and parsed.get("language") in ("zh", "en"):
-                    inferred_lang = parsed["language"]
-                if parsed.get("dj_note"):
-                    dj_note = str(parsed["dj_note"])
-        except Exception:
-            pass
+        inferred_lang = language_filter or self._detect_lang_hint(user_prompt)
+
+        # Fast path: CLAP natively understands English (0.3s instant match!).
+        # For Chinese requests, ask Ollama ONLY for 5-8 English acoustic keywords (tiny 18-token burst).
+        if self._has_cjk(user_prompt) and not self.model_switching:
+            try:
+                kw_prompt = (
+                    "Translate this music mood into 5 to 8 English musical keywords only (no punctuation, no explanation).\n"
+                    f"Mood: {user_prompt}\nKeywords:"
+                )
+                raw = self.call_ollama(kw_prompt, max_tokens=18)
+                cleaned = raw.splitlines()[0].strip().strip('"\' .')
+                if cleaned and not self._has_cjk(cleaned):
+                    clap_query = cleaned
+            except Exception:
+                pass
 
         q_vec = self._embed_text(clap_query)
         global_sims = self.embeddings @ q_vec
@@ -327,9 +360,13 @@ class MemberCMusicAI:
             })
         ranked.sort(key=lambda x: x["clap_score"], reverse=True)
         top = ranked[:top_k]
-        if not dj_note and top:
-            dj_note = f"Matched \"{user_prompt}\" via 3-segment CLAP ({top[0]['matched_segment']}) -> {top[0]['title']} ({top[0]['artist']})."
+        dj_note = (
+            f"Matched \"{user_prompt}\" via 3-seg CLAP ({top[0]['matched_segment']}) → {top[0]['title']} ({top[0]['artist']})."
+            if top else "No matching track found."
+        )
         self.last_dj_note = dj_note
+        if top:
+            self._generate_dj_note_async(user_prompt, top[0])
         return {
             "user_prompt": user_prompt,
             "clap_query": clap_query,
@@ -358,31 +395,48 @@ class MemberCMusicAI:
         allowed = {"qwen2.5:1.5b", "qwen2.5:3b"}
         if model_name not in allowed:
             raise ValueError(f"Unsupported model: {model_name}. Allowed: {sorted(allowed)}")
+        if model_name == self.ollama_model and not self.model_switching:
+            return {
+                "ok": True,
+                "previous_model": self.ollama_model,
+                "ollama_model": self.ollama_model,
+                "model_switching": False,
+            }
         prev = self.ollama_model
         self.ollama_model = model_name
+        self._swap_gen += 1
+        my_gen = self._swap_gen
         self.model_switching = True
         self.switching_to = model_name
 
         def _swap():
-            try:
-                if prev and prev != model_name:
-                    try:
-                        unload_payload = json.dumps({
-                            "model": prev,
-                            "prompt": "",
-                            "stream": False,
-                            "keep_alive": 0,
-                        }).encode("utf-8")
-                        req = Request(f"{self.ollama_url}/api/generate", data=unload_payload,
-                                      headers={"Content-Type": "application/json"}, method="POST")
-                        with NO_PROXY_OPENER.open(req, timeout=15.0) as resp:
-                            resp.read()
-                    except Exception:
-                        pass
-                self._warm_ollama()
-            finally:
-                self.model_switching = False
-                self.switching_to = None
+            with self._swap_lock:
+                # If a newer switch arrived while waiting for the lock, skip obsolete work
+                if my_gen != self._swap_gen:
+                    return
+                try:
+                    for other in allowed:
+                        if other != model_name:
+                            try:
+                                unload_payload = json.dumps({
+                                    "model": other,
+                                    "prompt": "",
+                                    "stream": False,
+                                    "keep_alive": 0,
+                                }).encode("utf-8")
+                                req = Request(f"{self.ollama_url}/api/generate", data=unload_payload,
+                                              headers={"Content-Type": "application/json"}, method="POST")
+                                with NO_PROXY_OPENER.open(req, timeout=15.0) as resp:
+                                    resp.read()
+                            except Exception:
+                                pass
+                    if my_gen != self._swap_gen:
+                        return
+                    self._warm_ollama(model_name)
+                finally:
+                    if my_gen == self._swap_gen:
+                        self.model_switching = False
+                        self.switching_to = None
 
         threading.Thread(target=_swap, daemon=True).start()
         return {

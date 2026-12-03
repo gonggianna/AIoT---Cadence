@@ -1531,6 +1531,7 @@
       }
 
       // Live Dev Lab Updater (runs only while Dev Lab is visible)
+      let llmPollTimer = null;
       async function updateDevVisuals() {
         if (!panelDev || !panelDev.classList.contains('visible')) return;
         try {
@@ -1587,15 +1588,39 @@
 
           const spM = document.getElementById('sp-music');
           const ledM = document.getElementById('led-music');
+          const llmWrap = document.getElementById('llm-progress-wrap');
+          const llmTxt = document.getElementById('llm-progress-text');
+          const llmFill = document.getElementById('llm-progress-fill');
+          const llmBtns = Array.from(document.querySelectorAll('[data-llm]'));
           if (ma && ma.status === 'ready') {
-            if (ledM) ledM.className = 'led ok';
             const vecLabel = ma.vectors_indexed ? `${ma.vectors_indexed} vec` : `${ma.tracks_indexed || 0} trk`;
-            if (spM) spM.textContent = `CLAP (${vecLabel}) · ${ma.ollama_model || 'Qwen'}`;
-            const b15 = document.getElementById('llm-15b');
-            const b3 = document.getElementById('llm-3b');
-            if (b15 && b3 && ma.ollama_model) {
-              b15.classList.toggle('active', ma.ollama_model.includes('1.5b'));
-              b3.classList.toggle('active', ma.ollama_model.includes('3b'));
+            if (ma.model_switching) {
+              if (ledM) ledM.className = 'led warn';
+              if (spM) spM.textContent = `Loading ${ma.switching_to || ma.ollama_model}…`;
+              llmBtns.forEach(b => {
+                b.disabled = true;
+                b.classList.toggle('active', b.dataset.llm === (ma.switching_to || ma.ollama_model));
+              });
+              if (llmWrap && !llmWrap.classList.contains('active')) {
+                llmWrap.classList.remove('done');
+                llmWrap.classList.add('active');
+                if (llmFill) llmFill.style.width = '55%';
+              }
+              if (llmTxt && !llmPollTimer) {
+                llmTxt.textContent = `Loading ${ma.switching_to || ma.ollama_model} into Pi RAM…`;
+              }
+            } else {
+              if (ledM) ledM.className = 'led ok';
+              if (spM) spM.textContent = `CLAP (${vecLabel}) · ${ma.ollama_model || 'Qwen'}`;
+              if (!llmPollTimer) {
+                llmBtns.forEach(b => {
+                  b.disabled = false;
+                  b.classList.toggle('active', b.dataset.llm === ma.ollama_model);
+                });
+                if (llmWrap && llmWrap.classList.contains('active') && !llmWrap.classList.contains('done')) {
+                  llmWrap.classList.remove('active');
+                }
+              }
             }
           } else {
             if (ledM) ledM.className = 'led warn';
@@ -1633,7 +1658,6 @@
       setInterval(updateDevVisuals, 3000);
 
       // Live LLM Model Switcher (Qwen 1.5B <-> Qwen 3B) with live loading bar
-      let llmPollTimer = null;
       document.querySelectorAll('[data-llm]').forEach(btn => {
         btn.onclick = async () => {
           const model = btn.dataset.llm;
@@ -1660,6 +1684,12 @@
             });
             const data = await resp.json();
             if (!resp.ok) throw new Error(data.error || 'Switch failed');
+            if (!data.model_switching) {
+              btns.forEach(b => { b.disabled = false; });
+              if (wrap) wrap.classList.remove('active', 'done');
+              window.showCadenceToast(`Already running ${data.ollama_model}`);
+              return;
+            }
 
             let pct = 24;
             const startedAt = Date.now();
@@ -1673,6 +1703,7 @@
                 const st = stResp.ok ? await stResp.json() : null;
                 if (st && st.status === 'ready' && !st.model_switching) {
                   clearInterval(llmPollTimer);
+                  llmPollTimer = null;
                   if (wrap) wrap.classList.add('done');
                   if (fill) fill.style.width = '100%';
                   if (txt) txt.textContent = `✓ ${st.ollama_model} loaded & warm in RAM (${elapsed}s)`;
@@ -1684,6 +1715,7 @@
               } catch {}
               if (Date.now() - startedAt > 90000) {
                 clearInterval(llmPollTimer);
+                llmPollTimer = null;
                 btns.forEach(b => { b.disabled = false; });
                 if (wrap) wrap.classList.remove('active', 'done');
               }
