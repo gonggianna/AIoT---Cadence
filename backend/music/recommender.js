@@ -37,7 +37,8 @@
       contextMap,
       initialProfile = 'atmospheric',
       fadeMode = 'auto',
-      catalogMode = 'playable_10'
+      catalogMode = 'playable_10',
+      compatibilityMatrix = null
     }) {
       if (!Array.isArray(catalog) || catalog.length < 2) {
         throw new Error('Playable catalog must contain at least 2 tracks');
@@ -58,6 +59,7 @@
 
       this.profileId = initialProfile;
       this.fadeMode = fadeMode;
+      this.compatibilityMatrix = compatibilityMatrix || null;
       this.learningByProfile = {};
       for (const pid of Object.keys(profiles)) {
         this.learningByProfile[pid] = createEmptyLearningState();
@@ -121,17 +123,37 @@
       this.recentTrackIds = [trackId, ...this.recentTrackIds.filter(id => id !== trackId)].slice(0, 5);
     }
 
+    setCompatibilityMatrix(matrix) {
+      this.compatibilityMatrix = matrix || null;
+      this._refreshQueue(this.lastTargetEnergy, true);
+      return this.getState();
+    }
+
     _rankForEnergy(energy, excluded, profileId = this.profileId) {
       const profile = this.profiles[profileId];
       const currentTrack = this._findTrack(this.currentTrackId);
       const learned = this.getLearnedState(profileId);
+      const compatRow = (this.compatibilityMatrix && currentTrack && this.compatibilityMatrix[currentTrack.id]) || null;
       return this.catalog
         .filter(t => !excluded.includes(t.id))
-        .map(t => Core.scoreTrack(t, profile, energy, {
-          learned,
-          currentTrack,
-          recentTrackIds: this.recentTrackIds
-        }))
+        .map(t => {
+          const scored = Core.scoreTrack(t, profile, energy, {
+            learned,
+            currentTrack,
+            recentTrackIds: this.recentTrackIds
+          });
+          if (compatRow && typeof compatRow[t.id] === 'number') {
+            const clapCompat = compatRow[t.id];
+            // Replace heuristic transition term with measured CLAP + BPM + spectral compatibility
+            const oldSmooth = (scored.score_breakdown && scored.score_breakdown.transition) || 0.75;
+            scored.total_score = Number((scored.total_score - 0.14 * oldSmooth + 0.14 * clapCompat).toFixed(4));
+            scored.compatibility_score = clapCompat;
+            if (scored.score_breakdown) {
+              scored.score_breakdown.transition = Number(clapCompat.toFixed(4));
+            }
+          }
+          return scored;
+        })
         .sort((a, b) =>
           b.total_score - a.total_score ||
           b.preference_fit - a.preference_fit ||

@@ -141,6 +141,14 @@ function createCadenceServer(options = {}) {
 
   const profiles = options.profiles || loadJson('backend/music/profiles.json');
   const contextMap = options.contextMap || loadJson('backend/music/context_map.json');
+  let compatibilityMatrix = null;
+  try {
+    const compatPath = path.join(ROOT_DIR, 'evidence', 'music_compatibility_matrix.json');
+    if (fs.existsSync(compatPath)) {
+      const parsed = JSON.parse(fs.readFileSync(compatPath, 'utf8'));
+      compatibilityMatrix = parsed.matrix || null;
+    }
+  } catch {}
 
   const recommender = new CadenceRecommender({
     catalog,
@@ -149,7 +157,8 @@ function createCadenceServer(options = {}) {
     contextMap,
     initialProfile: options.initialProfile || process.env.INITIAL_PROFILE || 'atmospheric',
     fadeMode: options.fadeMode || 'auto',
-    catalogMode: options.catalogMode || process.env.CATALOG_MODE || 'playable_10'
+    catalogMode: options.catalogMode || process.env.CATALOG_MODE || 'playable_10',
+    compatibilityMatrix
   });
   recommender.selectInitialTrack();
 
@@ -224,6 +233,70 @@ function createCadenceServer(options = {}) {
         });
         proxyReq.on('error', () => { sendJson(res, 200, { status: 'offline' }); resolve(); });
         proxyReq.on('timeout', () => { proxyReq.destroy(); sendJson(res, 200, { status: 'offline' }); resolve(); });
+      });
+    }
+
+    if (req.method === 'GET' && pathname === '/music-ai-status') {
+      const musicAiUrl = process.env.MUSIC_AI_URL || 'http://127.0.0.1:8767';
+      return new Promise(resolve => {
+        const proxyReq = http.get(`${musicAiUrl}/status`, { timeout: 1500 }, proxyRes => {
+          let raw = '';
+          proxyRes.on('data', c => { raw += c; });
+          proxyRes.on('end', () => {
+            try { sendJson(res, 200, JSON.parse(raw)); } catch { sendJson(res, 200, { status: 'offline' }); }
+            resolve();
+          });
+        });
+        proxyReq.on('error', () => { sendJson(res, 200, { status: 'offline' }); resolve(); });
+        proxyReq.on('timeout', () => { proxyReq.destroy(); sendJson(res, 200, { status: 'offline' }); resolve(); });
+      });
+    }
+
+    if (req.method === 'POST' && pathname === '/vibe-request') {
+      const musicAiUrl = process.env.MUSIC_AI_URL || 'http://127.0.0.1:8767';
+      const body = await readJsonBody(req).catch(() => ({}));
+      const payload = JSON.stringify(body);
+      return new Promise(resolve => {
+        const parsed = new URL(`${musicAiUrl}/vibe-query`);
+        const proxyReq = http.request({
+          hostname: parsed.hostname,
+          port: parsed.port,
+          path: parsed.pathname,
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) },
+          timeout: 50000
+        }, proxyRes => {
+          let raw = '';
+          proxyRes.on('data', c => { raw += c; });
+          proxyRes.on('end', () => {
+            try {
+              const data = JSON.parse(raw);
+              if (proxyRes.statusCode === 200 && body.auto_play !== false && Array.isArray(data.top_matches) && data.top_matches.length) {
+                const topId = data.top_matches[0].id;
+                const cmd = Core.validateCrossfadeCommand({
+                  session_id: 'vibe-dj',
+                  event_id: `vibe-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                  to_track_id: topId,
+                  fade_ms: 3000
+                }, recommender.catalog);
+                recommender.currentTrackId = topId;
+                recommender.reviseQueue();
+                const stateAfter = recommender.getState();
+                broadcast('crossfade_command', { command: cmd, state: stateAfter, dj_note: data.dj_note });
+                data.crossfade_command = cmd;
+                data.state = stateAfter;
+              }
+              sendJson(res, proxyRes.statusCode || 200, data);
+            } catch (err) {
+              sendJson(res, 502, { error: 'Music AI parse error: ' + err.message });
+            }
+            resolve();
+          });
+        });
+        proxyReq.on('error', () => { sendJson(res, 503, { error: 'Member C Music AI service is not running on port 8767' }); resolve(); });
+        proxyReq.on('timeout', () => { proxyReq.destroy(); sendJson(res, 504, { error: 'Music AI request timed out' }); resolve(); });
+        proxyReq.write(payload);
+        proxyReq.end();
       });
     }
 

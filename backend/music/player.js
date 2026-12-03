@@ -682,7 +682,17 @@ async function executeCrossfadeCommand(command, receivedWallMs = Date.now()) {
 
     const durationSec = command.fade_ms / 1000;
     const oldSource = current;
-    const startAt = ctx.currentTime + 0.1;
+    const fromBpm = trackBpms.get(oldSource.track.id) || oldSource.track.measured_bpm || oldSource.track.bpm || null;
+    const toBpm = trackBpms.get(nextTrack.id) || nextTrack.measured_bpm || nextTrack.bpm || null;
+    const exitMode = ($('exit-mode') && $('exit-mode').value) || 'immediate';
+    let exitWaitSec = 0.1;
+    if (exitMode === 'phrase' && fromBpm && oldSource.startedAt !== undefined) {
+      const barSec = (60 / fromBpm) * 4;
+      const elapsed = Math.max(0, ctx.currentTime - oldSource.startedAt);
+      const rem = barSec - (elapsed % barSec);
+      exitWaitSec = Math.min(2.4, Math.max(0.1, rem));
+    }
+    const startAt = ctx.currentTime + exitWaitSec;
     const endAt = startAt + durationSec;
     const currentState = recommender.getState();
     const cue = selectEntryCue(nextTrack, {
@@ -690,8 +700,6 @@ async function executeCrossfadeCommand(command, receivedWallMs = Date.now()) {
       targetEnergy: currentState.target_energy,
       isInitial: false
     });
-    const fromBpm = trackBpms.get(oldSource.track.id) || null;
-    const toBpm = trackBpms.get(nextTrack.id) || null;
     const transitionStyle = selectTransitionStyle(oldSource.track, nextTrack, command.fade_ms, fromBpm, toBpm);
     const tempoRatio = transitionStyle === 'beat_match' ? computeTempoMatchRatio(fromBpm, toBpm) : 1.0;
 
@@ -912,9 +920,10 @@ let edgeMetricsTimer = null;
 async function refreshEdgeMetrics() {
   if (!liveMode || typeof fetch !== 'function' || !$('ov-edge')) return;
   try {
-    const [mResp, aiResp] = await Promise.all([
+    const [mResp, aiResp, musicAiResp] = await Promise.all([
       fetch('/system-metrics'),
-      fetch('/edge-ai-status').catch(() => null)
+      fetch('/edge-ai-status').catch(() => null),
+      fetch('/music-ai-status').catch(() => null)
     ]);
     if (mResp && mResp.ok) {
       const m = await mResp.json();
@@ -934,6 +943,16 @@ async function refreshEdgeMetrics() {
         $('ov-ai').textContent = `Warm: ${models}${rss}${lat}${stateTag}`;
       } else {
         $('ov-ai').textContent = 'Standby (daemon not started)';
+      }
+    }
+    if ($('ov-music-ai') && musicAiResp && musicAiResp.ok) {
+      const ma = await musicAiResp.json();
+      if (ma.status === 'ready') {
+        const rss = ma.music_ai_rss_mb ? ` (${(ma.music_ai_rss_mb / 1024).toFixed(2)} GB RAM)` : '';
+        $('ov-music-ai').textContent = `Member C Warm: CLAP (${ma.tracks_indexed} MP3 vectors) + Ollama ${ma.ollama_model}${rss}`;
+        if (ma.last_dj_note && $('ov-dj')) $('ov-dj').textContent = ma.last_dj_note;
+      } else {
+        $('ov-music-ai').textContent = 'Standby (warming up CLAP + Ollama...)';
       }
     }
   } catch {}
@@ -1030,6 +1049,7 @@ function connectLiveServerIfAvailable() {
     });
     eventSource.addEventListener('crossfade_command', evt => {
       const msg = JSON.parse(evt.data);
+      if (msg.dj_note && $('ov-dj')) $('ov-dj').textContent = msg.dj_note;
       executeCrossfadeCommand(msg.command, Date.now()).catch(err => {
         setStatus(err.message);
         recordLog({ action: 'error', event_id: msg.command.event_id, message: err.message, outcome: 'error' });
@@ -1074,6 +1094,29 @@ if ($('edge-replay')) {
     if (!resp.ok) throw new Error(data.error || 'Edge AI replay failed');
     setStatus(`Pi AI replay started (${data.scene_model} + YAMNet, ${data.max_frames} real ESP32 frames)...`);
     refreshEdgeMetrics();
+  });
+}
+if ($('vibe-send')) {
+  const submitVibe = safe(async (overrideText) => {
+    const text = (typeof overrideText === 'string' ? overrideText : ($('vibe-input') && $('vibe-input').value) || '').trim();
+    if (!text) return;
+    if ($('vibe-input')) $('vibe-input').value = text;
+    if (!current) await startPlayback();
+    setStatus(`Offline AI DJ (CLAP + Qwen2.5) matching "${text}"...`);
+    const resp = await fetch('/vibe-request', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt: text, auto_play: true })
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error || 'AI DJ request failed');
+    if ($('ov-dj') && data.dj_note) $('ov-dj').textContent = data.dj_note;
+    if (data.state) renderQueue(data.state);
+    setStatus(`AI DJ matched "${data.top_matches[0].title}" in ${data.latency_ms} ms`);
+  });
+  $('vibe-send').onclick = () => submitVibe();
+  document.querySelectorAll('[data-vibe]').forEach(btn => {
+    btn.onclick = () => submitVibe(btn.dataset.vibe);
   });
 }
 

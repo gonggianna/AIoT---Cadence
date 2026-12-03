@@ -86,6 +86,12 @@
           <option value="beat_match">Beat-Matched Mix (BPM ±6%)</option>
         </select>
       </label>
+      <label>Exit Timing (Stretch)
+        <select id="exit-mode">
+          <option value="phrase">Beat / Bar-Aligned Exit (respects musical phrasing)</option>
+          <option value="immediate">Immediate (0.1s)</option>
+        </select>
+      </label>
       <label>Volume
         <input id="volume" type="range" min="0" max="0.7" value="0.35" step="0.01">
       </label>
@@ -100,6 +106,18 @@
       <button id="record" class="secondary">Start recording</button>
       <button id="save" class="secondary">Export log (JSON)</button>
     </div>
+    <div class="learn-box" style="margin-top: 12px;">
+      <strong>Offline Edge AI DJ (Member C · CLAP + Qwen2.5-1.5B):</strong>
+      <div style="display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap;">
+        <input id="vibe-input" type="text" placeholder="Describe a mood in CN/EN (e.g. 轻松的中文散步歌 / energetic gym pop)..." style="flex: 1 1 240px;">
+        <button id="vibe-send">Ask AI DJ &amp; Crossfade</button>
+      </div>
+      <div style="margin-top: 4px;">
+        <button class="mini secondary" data-vibe="轻松温暖的中文民谣，适合散步">轻松中文散步</button>
+        <button class="mini secondary" data-vibe="高燃动感英文流行，适合跑步健身">高燃英文跑步</button>
+        <button class="mini secondary" data-vibe="安静舒缓的木吉他独唱，适合在房间发呆">安静治愈木吉他</button>
+      </div>
+    </div>
     <p id="status" role="status">Ready. Click Start playback (or switch to the 30-Song Shortlist).</p>
     <p id="now">Now playing: —</p>
     <p id="progress"></p>
@@ -107,7 +125,9 @@
 
     <div class="overlay" aria-label="Demo rehearsal telemetry overlay">
       <div class="overlay-row"><strong>Edge Node:</strong> <span id="ov-edge">Connecting to server...</span></div>
-      <div class="overlay-row"><strong>Edge AI Models:</strong> <span id="ov-ai">Checking warm daemon...</span></div>
+      <div class="overlay-row"><strong>Member A Sensing AI:</strong> <span id="ov-ai">Checking warm daemon...</span></div>
+      <div class="overlay-row"><strong>Member C Music AI:</strong> <span id="ov-music-ai">Checking CLAP + Ollama...</span></div>
+      <div class="overlay-row"><strong>AI DJ Note:</strong> <span id="ov-dj">—</span></div>
       <div class="overlay-row"><strong>Profile:</strong> <span id="ov-profile">—</span></div>
       <div class="overlay-row"><strong>Session:</strong> <span id="ov-session">Waiting for context_update...</span></div>
       <div class="overlay-row"><strong>Context:</strong> <span id="ov-context">—</span></div>
