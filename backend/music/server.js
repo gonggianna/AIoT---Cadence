@@ -585,12 +585,221 @@ function createCadenceServer(options = {}) {
           message: 'Raspberry Pi is shutting down safely. Wait until the green LED turns off for 5 seconds before unplugging USB-C power.'
         });
         setTimeout(() => {
-          exec('sudo shutdown -h now', () => {});
+          exec('sudo -n shutdown -h now', () => {});
         }, 400);
         return;
       } catch (err) {
         return sendJson(res, 400, { accepted: false, error: err.message });
       }
+    }
+
+    if (req.method === 'POST' && pathname === '/system-reboot') {
+      try {
+        const body = await readJsonBody(req);
+        if (!body || body.confirm !== true) {
+          return sendJson(res, 400, { accepted: false, error: 'Missing confirm: true' });
+        }
+        if (os.platform() !== 'linux') {
+          return sendJson(res, 400, { accepted: false, error: 'Safe reboot is only enabled on Raspberry Pi (Linux).' });
+        }
+        recordServerLog({ action: 'system_reboot_requested', outcome: 'scheduled' });
+        sendJson(res, 200, {
+          accepted: true,
+          message: 'Raspberry Pi is rebooting safely. Services will auto-start in ~35 seconds.'
+        });
+        setTimeout(() => {
+          exec('sudo -n reboot', () => {});
+        }, 400);
+        return;
+      } catch (err) {
+        return sendJson(res, 400, { accepted: false, error: err.message });
+      }
+    }
+
+    // ==================== ESP32-S3 Live Hardware Debug Proxy ====================
+    if (req.method === 'GET' && (pathname === '/esp32/health' || pathname === '/esp32/snapshot.jpg' || pathname === '/esp32/mic.wav')) {
+      const rawBase = (urlObj.searchParams.get('base') || process.env.ESP32_URL || 'http://192.168.4.1').trim().replace(/\/+$/, '');
+      if (!/^http:\/\/(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.|127\.0\.0\.1)/.test(rawBase)) {
+        return sendJson(res, 400, { ok: false, error: 'Only local LAN/AP http:// addresses are allowed for ESP32 debug proxy.' });
+      }
+      const targetPath = pathname.replace('/esp32', '');
+      const t0 = Date.now();
+      return new Promise(resolve => {
+        const proxyReq = http.get(`${rawBase}${targetPath}`, { timeout: targetPath === '/mic.wav' ? 9000 : 3500 }, proxyRes => {
+          const chunks = [];
+          proxyRes.on('data', c => chunks.push(c));
+          proxyRes.on('end', () => {
+            const buf = Buffer.concat(chunks);
+            const latencyMs = Date.now() - t0;
+            if (targetPath === '/health') {
+              let parsed = null;
+              try { parsed = JSON.parse(buf.toString('utf8')); } catch { parsed = { raw: buf.toString('utf8') }; }
+              sendJson(res, proxyRes.statusCode || 200, { ok: proxyRes.statusCode === 200, esp_url: rawBase, latency_ms: latencyMs, health: parsed });
+            } else {
+              res.writeHead(proxyRes.statusCode || 200, {
+                'Content-Type': proxyRes.headers['content-type'] || (targetPath.endsWith('.jpg') ? 'image/jpeg' : 'audio/wav'),
+                'Content-Length': buf.length,
+                'Cache-Control': 'no-store',
+                'X-ESP32-Latency-Ms': String(latencyMs)
+              });
+              res.end(buf);
+            }
+            resolve();
+          });
+        });
+        proxyReq.on('error', err => {
+          sendJson(res, 502, { ok: false, esp_url: rawBase, error: `ESP32 unreachable (${err.code || err.message})` });
+          resolve();
+        });
+        proxyReq.on('timeout', () => {
+          proxyReq.destroy();
+          sendJson(res, 504, { ok: false, esp_url: rawBase, error: 'ESP32 request timed out' });
+          resolve();
+        });
+      });
+    }
+
+    // ==================== Raspberry Pi Deep Monitor & Service Control ====================
+    if (req.method === 'GET' && pathname === '/pi-details') {
+      const execText = (cmd, timeout = 2500) => new Promise(resolve => {
+        exec(cmd, { timeout }, (err, stdout) => resolve(err ? '' : String(stdout || '').trim()));
+      });
+      const nets = os.networkInterfaces();
+      const ips = [];
+      for (const [iface, addrs] of Object.entries(nets)) {
+        for (const a of addrs || []) {
+          if (a.family === 'IPv4' && !a.internal) ips.push(`${iface}: ${a.address}`);
+        }
+      }
+      if (os.platform() !== 'linux') {
+        return sendJson(res, 200, {
+          platform: os.platform(),
+          hostname: os.hostname(),
+          ips,
+          wifi_ssid: 'Non-Linux Host',
+          disk_summary: 'N/A',
+          cpu_mhz: null,
+          throttled: 'N/A (not Raspberry Pi)',
+          throttled_ok: true,
+          load_avg: os.loadavg().map(v => Number(v.toFixed(2))),
+          uptime_s: Math.round(os.uptime()),
+          git_commit: 'local-dev',
+          services: {}
+        });
+      }
+      const [ssid, wifiSig, disk, armClock, throttledRaw, gitSha, sMusic, sMusicAi, sEdgeAi, sOllama, savedWifi] = await Promise.all([
+        execText("iwgetid -r || nmcli -t -f active,ssid dev wifi | awk -F: '$1==\"yes\"{print $2; exit}'"),
+        execText("nmcli -t -f active,signal dev wifi | awk -F: '$1==\"yes\"{print $2; exit}'"),
+        execText("df -h / | awk 'NR==2{print $3\" / \"$2\" (\"$5\" used, \"$4\" free)\"}'"),
+        execText("vcgencmd measure_clock arm"),
+        execText("vcgencmd get_throttled"),
+        execText(`git -C "${ROOT_DIR}" rev-parse --short HEAD`),
+        execText('systemctl is-active cadence-music.service'),
+        execText('systemctl is-active cadence-music-ai.service'),
+        execText('systemctl is-active cadence-edge-ai.service'),
+        execText('systemctl is-active ollama.service'),
+        execText("nmcli -t -f NAME,TYPE con show | awk -F: '$2==\"802-11-wireless\"{print $1}'")
+      ]);
+      let cpuMhz = null;
+      const clockMatch = armClock.match(/=(\d+)/);
+      if (clockMatch) cpuMhz = Math.round(Number(clockMatch[1]) / 1e6);
+      const thHex = (throttledRaw.split('=')[1] || '').trim();
+      const thVal = thHex ? parseInt(thHex, 16) : 0;
+      const thFlags = [];
+      if (thVal & 0x1) thFlags.push('UNDER-VOLTAGE NOW');
+      if (thVal & 0x4) thFlags.push('THROTTLED NOW');
+      if (thVal & 0x10000) thFlags.push('Under-voltage occurred');
+      if (thVal & 0x40000) thFlags.push('Throttling occurred');
+      return sendJson(res, 200, {
+        platform: 'linux',
+        hostname: os.hostname(),
+        ips,
+        wifi_ssid: ssid || 'Unknown / Ethernet',
+        wifi_signal_pct: wifiSig ? Number(wifiSig) : null,
+        saved_wifi: savedWifi ? savedWifi.split('\n').filter(Boolean) : [],
+        disk_summary: disk || 'N/A',
+        cpu_mhz: cpuMhz,
+        cpu_temp_c: readCpuTempC(),
+        throttled_hex: thHex || '0x0',
+        throttled_ok: thVal === 0,
+        throttled: thVal === 0 ? '0x0 · Healthy (No Under-Voltage / No Throttling)' : `${thHex} · ${thFlags.join(', ')}`,
+        load_avg: os.loadavg().map(v => Number(v.toFixed(2))),
+        uptime_s: Math.round(os.uptime()),
+        git_commit: gitSha || 'unknown',
+        services: {
+          'cadence-music': sMusic || 'unknown',
+          'cadence-music-ai': sMusicAi || 'unknown',
+          'cadence-edge-ai': sEdgeAi || 'unknown',
+          'ollama': sOllama || 'unknown'
+        }
+      });
+    }
+
+    if (req.method === 'POST' && pathname === '/pi-service-restart') {
+      try {
+        const body = await readJsonBody(req);
+        const allowed = new Set(['cadence-music-ai', 'cadence-edge-ai', 'ollama', 'cadence-music']);
+        const svc = String(body.service || '').trim();
+        if (!allowed.has(svc)) {
+          return sendJson(res, 400, { ok: false, error: 'Unsupported service name' });
+        }
+        if (os.platform() !== 'linux') {
+          return sendJson(res, 400, { ok: false, error: 'Service restart is only enabled on Raspberry Pi (Linux).' });
+        }
+        if (svc === 'cadence-music') {
+          sendJson(res, 200, { ok: true, message: 'Restarting cadence-music.service… page will reconnect in 3s.' });
+          setTimeout(() => exec('sudo -n systemctl restart cadence-music.service', () => {}), 300);
+          return;
+        }
+        return new Promise(resolve => {
+          exec(`sudo -n systemctl restart ${svc}.service`, { timeout: 15000 }, err => {
+            if (err) {
+              sendJson(res, 500, { ok: false, error: `Failed to restart ${svc}: ${err.message}` });
+            } else {
+              sendJson(res, 200, { ok: true, service: svc, message: `Restarted ${svc}.service` });
+            }
+            resolve();
+          });
+        });
+      } catch (err) {
+        return sendJson(res, 400, { ok: false, error: err.message });
+      }
+    }
+
+    if (req.method === 'GET' && pathname === '/pi-logs') {
+      const allowed = new Set(['cadence-music', 'cadence-music-ai', 'cadence-edge-ai', 'ollama']);
+      const svc = String(urlObj.searchParams.get('service') || 'cadence-music-ai').trim();
+      const lines = Math.min(80, Math.max(10, Number(urlObj.searchParams.get('lines') || 30)));
+      if (!allowed.has(svc)) return sendJson(res, 400, { ok: false, error: 'Invalid service' });
+      if (os.platform() !== 'linux') return sendJson(res, 200, { ok: true, service: svc, logs: 'journalctl is only available on Raspberry Pi (Linux).' });
+      return new Promise(resolve => {
+        exec(`journalctl -u ${svc}.service -n ${lines} --no-pager`, { timeout: 4000 }, (err, stdout, stderr) => {
+          sendJson(res, 200, { ok: !err, service: svc, logs: (stdout || stderr || '(no log output)').trim() });
+          resolve();
+        });
+      });
+    }
+
+    if (req.method === 'POST' && pathname === '/pi-unload-llm') {
+      const ollamaUrl = process.env.OLLAMA_URL || 'http://127.0.0.1:11434';
+      const models = ['qwen2.5:1.5b', 'qwen2.5:3b'];
+      await Promise.all(models.map(model => new Promise(resolve => {
+        const payload = JSON.stringify({ model, prompt: '', stream: false, keep_alive: 0 });
+        const parsed = new URL(`${ollamaUrl}/api/generate`);
+        const req2 = http.request({
+          hostname: parsed.hostname,
+          port: parsed.port,
+          path: parsed.pathname,
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) },
+          timeout: 5000
+        }, r2 => { r2.resume(); r2.on('end', resolve); });
+        req2.on('error', resolve);
+        req2.on('timeout', () => { req2.destroy(); resolve(); });
+        req2.write(payload);
+        req2.end();
+      })));
+      return sendJson(res, 200, { ok: true, message: 'Unloaded Ollama Qwen models from RAM (freed ~1–2 GB).' });
     }
 
     if (req.method === 'POST' && pathname === '/reset') {

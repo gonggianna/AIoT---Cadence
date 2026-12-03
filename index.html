@@ -958,6 +958,69 @@
     .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .muted { color: var(--muted); font-size: 13px; margin: 4px 0 8px; }
     #downloads a { display: inline-block; margin: 6px 8px 0 0; color: var(--accent); font-weight: 600; font-size: 13px; }
+
+    /* ESP32 & Pi Deep Debug Drawers */
+    .hw-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin: 10px 0;
+    }
+    @media (max-width: 520px) { .hw-grid { grid-template-columns: 1fr; } }
+    .hw-tile {
+      background: rgba(255, 255, 255, 0.54);
+      border: 1px solid rgba(255, 255, 255, 0.82);
+      border-radius: 14px;
+      padding: 9px 11px;
+      min-width: 0;
+    }
+    .hw-tile .k { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .hw-tile .v { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--ink); margin-top: 2px; word-break: break-word; }
+    .hw-tile .v.ok { color: #198754; }
+    .hw-tile .v.warn { color: #d6334c; }
+    .esp-cam-box {
+      margin-top: 10px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: rgba(18, 18, 22, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      min-height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #a1a1aa;
+      font-size: 12.5px;
+      position: relative;
+    }
+    .esp-cam-box img { width: 100%; height: auto; display: block; object-fit: contain; max-height: 300px; }
+    .esp-mic-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(22, 22, 26, 0.12);
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .esp-mic-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #30d158, #ff9f0a, #fa243c);
+      transition: width 0.25s ease;
+    }
+    .svc-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.50);
+      border: 1px solid rgba(255, 255, 255, 0.78);
+      margin-bottom: 6px;
+      font-size: 12.5px;
+    }
+    .svc-row .svc-left { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-weight: 600; min-width: 0; }
+    .svc-row button { padding: 5px 11px; font-size: 11.5px; }
   </style>
 </head>
 <body>
@@ -1303,7 +1366,83 @@
         </div>
       </details>
 
-      <!-- 4. Safe Raspberry Pi Power Control -->
+      <!-- 4. ESP32-S3 Live Hardware & Sensor Debug Drawer -->
+      <details class="drawer" id="drawer-esp32">
+        <summary>📡 ESP32-S3 Sensor &amp; Live Feed Debug</summary>
+        <div class="drawer-body">
+          <div class="dj-input-row" style="margin-bottom:8px;">
+            <input id="esp-url-input" type="text" value="http://192.168.4.1" placeholder="ESP32 base URL (e.g. http://192.168.4.1)">
+            <button type="button" id="esp-ping-btn" class="btn-dark" style="padding:10px 14px;">Check</button>
+          </div>
+
+          <div class="hw-grid">
+            <div class="hw-tile"><div class="k">ESP32 Link</div><div class="v" id="esp-st-link">Not checked</div></div>
+            <div class="hw-tile"><div class="k">Camera &amp; Mic Status</div><div class="v" id="esp-st-sensors">—</div></div>
+          </div>
+
+          <div class="dev-actions" style="margin-top:6px;">
+            <button type="button" id="esp-snap-btn" class="btn-primary">📷 Grab Snapshot</button>
+            <button type="button" id="esp-live-btn" class="btn-soft">▶ Auto-Refresh (2s)</button>
+            <button type="button" id="esp-mic-btn" class="btn-soft">🎙️ Record &amp; Play Mic</button>
+          </div>
+
+          <div class="esp-cam-box" id="esp-cam-box">
+            <span id="esp-cam-placeholder">Tap "Grab Snapshot" when connected to Cadence-Media AP</span>
+            <img id="esp-cam-img" alt="ESP32 Camera Snapshot" style="display:none;">
+          </div>
+
+          <div style="margin-top:10px;">
+            <div class="muted" id="esp-mic-status" style="margin-bottom:4px;">Mic clip: ready</div>
+            <div class="esp-mic-bar"><div id="esp-mic-fill" class="esp-mic-fill"></div></div>
+            <audio id="esp-mic-audio" controls style="width:100%;display:none;"></audio>
+          </div>
+
+          <pre id="esp-health-json">Tap "Check" to inspect live GET /health from ESP32-S3 (port 80).</pre>
+        </div>
+      </details>
+
+      <!-- 5. Raspberry Pi Deep System Monitor & Control Drawer -->
+      <details class="drawer" id="drawer-pi-sys">
+        <summary>🖥️ Raspberry Pi System Monitor &amp; Control</summary>
+        <div class="drawer-body">
+          <div class="dev-actions" style="margin-top:0;">
+            <button type="button" id="pi-refresh-btn" class="btn-dark">↻ Refresh Pi Telemetry</button>
+            <button type="button" id="pi-unload-llm-btn" class="btn-soft">🧹 Free Ollama RAM</button>
+            <button type="button" id="pi-reboot-btn" class="btn-soft" style="color:#d6334c;border-color:rgba(250,36,60,0.35);">🔄 Safe Reboot Pi…</button>
+          </div>
+
+          <div class="hw-grid">
+            <div class="hw-tile"><div class="k">Wi-Fi &amp; IP</div><div class="v" id="pi-d-wifi">—</div></div>
+            <div class="hw-tile"><div class="k">Power &amp; Throttling</div><div class="v" id="pi-d-power">—</div></div>
+            <div class="hw-tile"><div class="k">ARM CPU Clock &amp; Temp</div><div class="v" id="pi-d-cpu">—</div></div>
+            <div class="hw-tile"><div class="k">64 GB microSD Disk</div><div class="v" id="pi-d-disk">—</div></div>
+            <div class="hw-tile"><div class="k">Load (1·5·15m) &amp; Uptime</div><div class="v" id="pi-d-load">—</div></div>
+            <div class="hw-tile"><div class="k">Git Commit &amp; Saved Wi-Fi</div><div class="v" id="pi-d-git">—</div></div>
+          </div>
+
+          <h3 class="card-title" style="margin-top:12px;">Systemd Services (Tap to Restart)</h3>
+          <div id="pi-services-list">
+            <div class="svc-row"><span class="svc-left"><span class="led" id="svc-led-cadence-music"></span>cadence-music (:8765)</span><button type="button" class="btn-soft" data-restart-svc="cadence-music">Restart</button></div>
+            <div class="svc-row"><span class="svc-left"><span class="led" id="svc-led-cadence-music-ai"></span>cadence-music-ai (:8767)</span><button type="button" class="btn-soft" data-restart-svc="cadence-music-ai">Restart</button></div>
+            <div class="svc-row"><span class="svc-left"><span class="led" id="svc-led-cadence-edge-ai"></span>cadence-edge-ai (:8766)</span><button type="button" class="btn-soft" data-restart-svc="cadence-edge-ai">Restart</button></div>
+            <div class="svc-row"><span class="svc-left"><span class="led" id="svc-led-ollama"></span>ollama (:11434)</span><button type="button" class="btn-soft" data-restart-svc="ollama">Restart</button></div>
+          </div>
+
+          <h3 class="card-title" style="margin-top:14px;">Live Systemd Logs (journalctl)</h3>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <select id="pi-log-svc" style="flex:1;">
+              <option value="cadence-music-ai">cadence-music-ai (:8767)</option>
+              <option value="cadence-music">cadence-music (:8765)</option>
+              <option value="cadence-edge-ai">cadence-edge-ai (:8766)</option>
+              <option value="ollama">ollama (:11434)</option>
+            </select>
+            <button type="button" id="pi-log-fetch-btn" class="btn-soft" style="padding:10px 14px;">Fetch 30 Lines</button>
+          </div>
+          <pre id="pi-logs-out">Select a service and tap "Fetch 30 Lines" to inspect live Raspberry Pi logs.</pre>
+        </div>
+      </details>
+
+      <!-- 6. Safe Raspberry Pi Power Control -->
       <section class="card">
         <h2 class="card-title">Raspberry Pi Power Control</h2>
         <p class="muted">Safely halt Linux before unplugging USB-C power to protect the 64 GB microSD card.</p>
@@ -1728,31 +1867,266 @@
         };
       });
 
-      // Safe Raspberry Pi shutdown with unmistakable Liquid Glass modal confirmation
+      // ==================== ESP32-S3 Live Hardware Debug Controls ====================
+      const espUrlInput = document.getElementById('esp-url-input');
+      const espPingBtn = document.getElementById('esp-ping-btn');
+      const espSnapBtn = document.getElementById('esp-snap-btn');
+      const espLiveBtn = document.getElementById('esp-live-btn');
+      const espMicBtn = document.getElementById('esp-mic-btn');
+      const espCamImg = document.getElementById('esp-cam-img');
+      const espCamPh = document.getElementById('esp-cam-placeholder');
+      const espHealthPre = document.getElementById('esp-health-json');
+      let espLiveTimer = null;
+
+      function getEspBase() {
+        return encodeURIComponent((espUrlInput && espUrlInput.value.trim()) || 'http://192.168.4.1');
+      }
+      async function checkEspHealth() {
+        const linkEl = document.getElementById('esp-st-link');
+        const sensEl = document.getElementById('esp-st-sensors');
+        if (linkEl) { linkEl.textContent = 'Pinging…'; linkEl.className = 'v'; }
+        try {
+          const resp = await fetch(`/esp32/health?base=${getEspBase()}`);
+          const data = await resp.json();
+          if (espHealthPre) espHealthPre.textContent = JSON.stringify(data, null, 2);
+          if (data.ok) {
+            if (linkEl) { linkEl.textContent = `Online · ${data.latency_ms} ms`; linkEl.className = 'v ok'; }
+            const h = data.health || {};
+            const cam = h.camera !== undefined ? (h.camera ? 'Cam OK' : 'Cam OFF') : 'Cam ready';
+            const mic = h.mic !== undefined ? (h.mic ? 'Mic OK' : 'Mic OFF') : 'Mic ready';
+            if (sensEl) { sensEl.textContent = `${cam} · ${mic}`; sensEl.className = 'v ok'; }
+          } else {
+            if (linkEl) { linkEl.textContent = data.error || 'Offline'; linkEl.className = 'v warn'; }
+            if (sensEl) { sensEl.textContent = 'Unavailable'; sensEl.className = 'v warn'; }
+          }
+        } catch (err) {
+          if (linkEl) { linkEl.textContent = 'Error: ' + err.message; linkEl.className = 'v warn'; }
+        }
+      }
+      async function grabEspSnapshot() {
+        try {
+          const t0 = Date.now();
+          const resp = await fetch(`/esp32/snapshot.jpg?base=${getEspBase()}&t=${t0}`);
+          if (!resp.ok) {
+            const errData = await resp.json().catch(() => ({}));
+            throw new Error(errData.error || `HTTP ${resp.status}`);
+          }
+          const blob = await resp.blob();
+          const url = URL.createObjectURL(blob);
+          if (espCamImg) {
+            if (espCamImg.dataset.blobUrl) URL.revokeObjectURL(espCamImg.dataset.blobUrl);
+            espCamImg.dataset.blobUrl = url;
+            espCamImg.src = url;
+            espCamImg.style.display = 'block';
+          }
+          if (espCamPh) espCamPh.style.display = 'none';
+        } catch (err) {
+          if (espCamPh) { espCamPh.style.display = 'block'; espCamPh.textContent = 'Camera grab failed: ' + err.message; }
+          if (espCamImg) espCamImg.style.display = 'none';
+        }
+      }
+      if (espPingBtn) espPingBtn.onclick = checkEspHealth;
+      if (espSnapBtn) espSnapBtn.onclick = grabEspSnapshot;
+      if (espLiveBtn) {
+        espLiveBtn.onclick = () => {
+          if (espLiveTimer) {
+            clearInterval(espLiveTimer);
+            espLiveTimer = null;
+            espLiveBtn.textContent = '▶ Auto-Refresh (2s)';
+            espLiveBtn.className = 'btn-soft';
+          } else {
+            grabEspSnapshot();
+            espLiveTimer = setInterval(grabEspSnapshot, 2000);
+            espLiveBtn.textContent = '■ Stop Live Feed';
+            espLiveBtn.className = 'btn-primary';
+          }
+        };
+      }
+      if (espMicBtn) {
+        espMicBtn.onclick = async () => {
+          const stEl = document.getElementById('esp-mic-status');
+          const fillEl = document.getElementById('esp-mic-fill');
+          const audEl = document.getElementById('esp-mic-audio');
+          espMicBtn.disabled = true;
+          if (stEl) stEl.textContent = 'Recording live WAV clip from ESP32 mic…';
+          try {
+            const resp = await fetch(`/esp32/mic.wav?base=${getEspBase()}&t=${Date.now()}`);
+            if (!resp.ok) {
+              const errData = await resp.json().catch(() => ({}));
+              throw new Error(errData.error || `HTTP ${resp.status}`);
+            }
+            const buf = await resp.arrayBuffer();
+            const blob = new Blob([buf], { type: 'audio/wav' });
+            const url = URL.createObjectURL(blob);
+            if (audEl) {
+              if (audEl.dataset.blobUrl) URL.revokeObjectURL(audEl.dataset.blobUrl);
+              audEl.dataset.blobUrl = url;
+              audEl.src = url;
+              audEl.style.display = 'block';
+              audEl.play().catch(() => {});
+            }
+            // Quick peak/RMS estimate from 16-bit PCM payload (skip 44-byte WAV header)
+            let peak = 0;
+            if (buf.byteLength > 48) {
+              const samples = new Int16Array(buf, 44, Math.floor((buf.byteLength - 44) / 2));
+              for (let i = 0; i < samples.length; i += 4) {
+                const a = Math.abs(samples[i]) / 32768;
+                if (a > peak) peak = a;
+              }
+            }
+            const pct = Math.min(100, Math.round(peak * 100));
+            if (fillEl) fillEl.style.width = `${pct}%`;
+            if (stEl) stEl.textContent = `Captured ${(buf.byteLength / 1024).toFixed(1)} KB WAV · Peak level ${pct}%`;
+          } catch (err) {
+            if (stEl) stEl.textContent = 'Mic capture failed: ' + err.message;
+            if (fillEl) fillEl.style.width = '0%';
+          } finally {
+            espMicBtn.disabled = false;
+          }
+        };
+      }
+
+      // ==================== Raspberry Pi Deep Monitor & Service Control ====================
+      async function refreshPiDetails() {
+        try {
+          const resp = await fetch('/pi-details');
+          if (!resp.ok) return;
+          const d = await resp.json();
+          const fmtUp = s => {
+            const h = Math.floor((s || 0) / 3600);
+            const m = Math.floor(((s || 0) % 3600) / 60);
+            return h > 0 ? `${h}h ${m}m` : `${m}m`;
+          };
+          const wifiEl = document.getElementById('pi-d-wifi');
+          const pwrEl = document.getElementById('pi-d-power');
+          const cpuEl = document.getElementById('pi-d-cpu');
+          const diskEl = document.getElementById('pi-d-disk');
+          const loadEl = document.getElementById('pi-d-load');
+          const gitEl = document.getElementById('pi-d-git');
+          if (wifiEl) {
+            const sig = d.wifi_signal_pct != null ? ` (${d.wifi_signal_pct}%)` : '';
+            wifiEl.textContent = `${d.wifi_ssid || '—'}${sig} · ${(d.ips || []).join(', ') || 'no IP'}`;
+          }
+          if (pwrEl) {
+            pwrEl.textContent = d.throttled || '—';
+            pwrEl.className = 'v ' + (d.throttled_ok ? 'ok' : 'warn');
+          }
+          if (cpuEl) cpuEl.textContent = `${d.cpu_mhz != null ? d.cpu_mhz + ' MHz' : '—'} · ${d.cpu_temp_c != null ? d.cpu_temp_c + '°C' : '—'}`;
+          if (diskEl) diskEl.textContent = d.disk_summary || '—';
+          if (loadEl) loadEl.textContent = `${(d.load_avg || []).join(' / ')} · Up ${fmtUp(d.uptime_s)}`;
+          if (gitEl) gitEl.textContent = `${d.git_commit || '—'} · Wi-Fi: ${(d.saved_wifi || []).join(', ') || '—'}`;
+          Object.entries(d.services || {}).forEach(([svc, st]) => {
+            const led = document.getElementById('svc-led-' + svc);
+            if (led) led.className = 'led ' + (st === 'active' ? 'ok' : 'err');
+          });
+        } catch {}
+      }
+      const piDrawer = document.getElementById('drawer-pi-sys');
+      if (piDrawer) piDrawer.addEventListener('toggle', () => { if (piDrawer.open) refreshPiDetails(); });
+      const piRefreshBtn = document.getElementById('pi-refresh-btn');
+      if (piRefreshBtn) piRefreshBtn.onclick = () => { refreshPiDetails(); window.showCadenceToast('Pi telemetry refreshed'); };
+
+      document.querySelectorAll('[data-restart-svc]').forEach(btn => {
+        btn.onclick = async () => {
+          const svc = btn.dataset.restartSvc;
+          btn.disabled = true;
+          btn.textContent = 'Restarting…';
+          try {
+            const resp = await fetch('/pi-service-restart', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ service: svc })
+            });
+            const data = await resp.json();
+            window.showCadenceToast(data.message || data.error || `Restarted ${svc}`);
+            setTimeout(() => { refreshPiDetails(); updateDevVisuals(); }, 1800);
+          } catch (err) {
+            window.showCadenceToast('Restart error: ' + err.message);
+          } finally {
+            setTimeout(() => { btn.disabled = false; btn.textContent = 'Restart'; }, 1500);
+          }
+        };
+      });
+
+      const piUnloadBtn = document.getElementById('pi-unload-llm-btn');
+      if (piUnloadBtn) {
+        piUnloadBtn.onclick = async () => {
+          piUnloadBtn.disabled = true;
+          try {
+            const resp = await fetch('/pi-unload-llm', { method: 'POST' });
+            const data = await resp.json();
+            window.showCadenceToast(data.message || 'Unloaded Ollama models');
+            setTimeout(updateDevVisuals, 1200);
+          } catch (err) {
+            window.showCadenceToast('Unload error: ' + err.message);
+          } finally {
+            piUnloadBtn.disabled = false;
+          }
+        };
+      }
+
+      const piLogBtn = document.getElementById('pi-log-fetch-btn');
+      const piLogSvc = document.getElementById('pi-log-svc');
+      const piLogsOut = document.getElementById('pi-logs-out');
+      if (piLogBtn && piLogSvc && piLogsOut) {
+        piLogBtn.onclick = async () => {
+          piLogsOut.textContent = `Fetching journalctl for ${piLogSvc.value}…`;
+          try {
+            const resp = await fetch(`/pi-logs?service=${encodeURIComponent(piLogSvc.value)}&lines=30`);
+            const data = await resp.json();
+            piLogsOut.textContent = data.logs || data.error || '(empty)';
+          } catch (err) {
+            piLogsOut.textContent = 'Error: ' + err.message;
+          }
+        };
+      }
+
+      // Safe Raspberry Pi Shutdown & Reboot with unmistakable Liquid Glass modal confirmation
       const shutdownBtn = document.getElementById('pi-shutdown-btn');
+      const rebootBtn = document.getElementById('pi-reboot-btn');
       const shutdownModal = document.getElementById('shutdown-modal');
       const shutdownCancel = document.getElementById('shutdown-cancel');
       const shutdownConfirm = document.getElementById('shutdown-confirm');
       const shutdownStatus = document.getElementById('pi-shutdown-status');
+      const modalTitle = document.getElementById('shutdown-modal-title');
+      const modalIcon = shutdownModal && shutdownModal.querySelector('.modal-icon');
+      const modalDesc = shutdownModal && shutdownModal.querySelector('p');
+      let pendingPowerAction = 'shutdown';
+
+      function openPowerModal(mode) {
+        pendingPowerAction = mode;
+        if (modalIcon) modalIcon.textContent = mode === 'reboot' ? '🔄' : '⏻';
+        if (modalTitle) modalTitle.textContent = mode === 'reboot' ? 'Reboot Raspberry Pi?' : 'Shut Down Raspberry Pi?';
+        if (modalDesc) {
+          modalDesc.innerHTML = mode === 'reboot'
+            ? 'This will safely restart <strong>thomas-pi</strong>.<br>All Cadence services will auto-start again in ~35 seconds.'
+            : 'This will stop all Cadence music &amp; AI services on <strong>thomas-pi</strong>.<br>Wait until the green LED stays off for 5 seconds before unplugging USB-C power.';
+        }
+        if (shutdownConfirm) shutdownConfirm.textContent = mode === 'reboot' ? 'Reboot Now' : 'Shut Down Now';
+        if (shutdownModal) shutdownModal.classList.add('open');
+      }
+
       if (shutdownBtn && shutdownModal && shutdownCancel && shutdownConfirm) {
-        shutdownBtn.onclick = () => shutdownModal.classList.add('open');
+        shutdownBtn.onclick = () => openPowerModal('shutdown');
+        if (rebootBtn) rebootBtn.onclick = () => openPowerModal('reboot');
         shutdownCancel.onclick = () => shutdownModal.classList.remove('open');
         shutdownModal.onclick = (e) => { if (e.target === shutdownModal) shutdownModal.classList.remove('open'); };
         shutdownConfirm.onclick = async () => {
           shutdownModal.classList.remove('open');
-          shutdownBtn.disabled = true;
-          if (shutdownStatus) shutdownStatus.textContent = 'Sending safe shutdown command to Raspberry Pi...';
+          const ep = pendingPowerAction === 'reboot' ? '/system-reboot' : '/system-shutdown';
+          if (shutdownStatus) shutdownStatus.textContent = `Sending safe ${pendingPowerAction} command to Raspberry Pi…`;
           try {
-            const resp = await fetch('/system-shutdown', {
+            const resp = await fetch(ep, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ confirm: true })
             });
             const data = await resp.json();
-            if (shutdownStatus) shutdownStatus.textContent = data.message || data.error || 'Shutdown command sent.';
+            const msg = data.message || data.error || 'Command sent.';
+            if (shutdownStatus) shutdownStatus.textContent = msg;
+            window.showCadenceToast(msg);
           } catch (err) {
             if (shutdownStatus) shutdownStatus.textContent = 'Error: ' + err.message;
-            shutdownBtn.disabled = false;
           }
         };
       }
