@@ -543,17 +543,19 @@
     /* Compact Live Status Bar with Health Dots */
     .status-bar {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
       margin-bottom: 12px;
     }
-    @media (max-width: 560px) {
+    @media (max-width: 720px) {
       .status-bar { grid-template-columns: 1fr; }
     }
     .status-pill {
       display: flex;
       align-items: center;
       gap: 9px;
+      min-width: 0;
+      overflow: hidden;
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 14px;
@@ -569,9 +571,9 @@
     .led.ok { background: var(--green); box-shadow: 0 0 10px rgba(48, 209, 88, 0.8); }
     .led.warn { background: var(--amber); box-shadow: 0 0 10px rgba(255, 159, 10, 0.75); }
     .led.err { background: var(--accent); box-shadow: 0 0 10px rgba(250, 36, 60, 0.8); }
-    .sp-body { min-width: 0; }
-    .sp-name { font-size: 11px; font-weight: 700; color: #a1a1aa; text-transform: uppercase; letter-spacing: 0.04em; }
-    .sp-val { font-family: var(--mono); font-size: 12px; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sp-body { min-width: 0; flex: 1; overflow: hidden; }
+    .sp-name { font-size: 10.5px; font-weight: 700; color: #a1a1aa; text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sp-val { font-family: var(--mono); font-size: 11.5px; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     /* Compact Horizontal 8GB RAM Bar */
     .ram-bar-wrap {
@@ -1009,7 +1011,13 @@
       <div class="terminal-card">
         <div class="brain-head">
           <h2 class="card-title">Raspberry Pi 4B Edge Node</h2>
-          <span class="viz-val" id="dev-ram-cache-pill">— MP3 in RAM</span>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="viz-val" id="dev-ram-cache-pill">— MP3 in RAM</span>
+            <div class="mini-seg" role="group" aria-label="AI DJ LLM Model">
+              <button type="button" id="llm-15b" data-llm="qwen2.5:1.5b">Qwen 1.5B</button>
+              <button type="button" id="llm-3b" data-llm="qwen2.5:3b" class="active">Qwen 3B</button>
+            </div>
+          </div>
         </div>
 
         <div class="status-bar">
@@ -1513,7 +1521,8 @@
           const ledS = document.getElementById('led-sensing');
           if (ai && ai.status === 'ready') {
             if (ledS) ledS.className = 'led ok';
-            if (spS) spS.textContent = `${(ai.models_loaded || []).length} models · ${ai.last_latency_ms || 'warm'} ms`;
+            const latStr = ai.last_latency_ms ? `${ai.last_latency_ms} ms` : 'warm';
+            if (spS) spS.textContent = `${(ai.models_loaded || []).length} models · ${latStr}`;
           } else {
             if (ledS) ledS.className = 'led warn';
             if (spS) spS.textContent = 'Standby';
@@ -1524,7 +1533,13 @@
           if (ma && ma.status === 'ready') {
             if (ledM) ledM.className = 'led ok';
             const vecLabel = ma.vectors_indexed ? `${ma.vectors_indexed} vec` : `${ma.tracks_indexed || 0} trk`;
-            if (spM) spM.textContent = `CLAP 3-seg (${vecLabel}) + ${ma.ollama_model || 'Qwen'}`;
+            if (spM) spM.textContent = `CLAP (${vecLabel}) · ${ma.ollama_model || 'Qwen'}`;
+            const b15 = document.getElementById('llm-15b');
+            const b3 = document.getElementById('llm-3b');
+            if (b15 && b3 && ma.ollama_model) {
+              b15.classList.toggle('active', ma.ollama_model.includes('1.5b'));
+              b3.classList.toggle('active', ma.ollama_model.includes('3b'));
+            }
           } else {
             if (ledM) ledM.className = 'led warn';
             if (spM) spM.textContent = 'Warming up…';
@@ -1559,6 +1574,28 @@
       }
       window.refreshCadenceDevVisuals = updateDevVisuals;
       setInterval(updateDevVisuals, 3000);
+
+      // Live LLM Model Switcher (Qwen 1.5B <-> Qwen 3B) on Raspberry Pi
+      document.querySelectorAll('[data-llm]').forEach(btn => {
+        btn.onclick = async () => {
+          const model = btn.dataset.llm;
+          document.querySelectorAll('[data-llm]').forEach(b => b.classList.toggle('active', b === btn));
+          window.showCadenceToast(`Switching AI DJ to ${model}…`);
+          try {
+            const resp = await fetch('/music-ai-model', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ model })
+            });
+            const data = await resp.json();
+            if (!resp.ok) throw new Error(data.error || 'Switch failed');
+            window.showCadenceToast(`AI DJ → ${data.ollama_model} (warming in RAM)`);
+            setTimeout(updateDevVisuals, 800);
+          } catch (err) {
+            window.showCadenceToast('Switch error: ' + err.message);
+          }
+        };
+      });
 
       // Safe Raspberry Pi shutdown with unmistakable Liquid Glass modal confirmation
       const shutdownBtn = document.getElementById('pi-shutdown-btn');

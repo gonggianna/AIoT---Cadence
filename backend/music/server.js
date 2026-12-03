@@ -337,6 +337,35 @@ function createCadenceServer(options = {}) {
       });
     }
 
+    if (req.method === 'POST' && pathname === '/music-ai-model') {
+      const musicAiUrl = process.env.MUSIC_AI_URL || 'http://127.0.0.1:8767';
+      const body = await readJsonBody(req).catch(() => ({}));
+      const payload = JSON.stringify({ model: body.model || '' });
+      return new Promise(resolve => {
+        const parsed = new URL(`${musicAiUrl}/ollama-model`);
+        const proxyReq = http.request({
+          hostname: parsed.hostname,
+          port: parsed.port,
+          path: parsed.pathname,
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) },
+          timeout: 5000
+        }, proxyRes => {
+          let raw = '';
+          proxyRes.on('data', c => { raw += c; });
+          proxyRes.on('end', () => {
+            try { sendJson(res, proxyRes.statusCode || 200, JSON.parse(raw)); }
+            catch { sendJson(res, 502, { error: 'Music AI parse error' }); }
+            resolve();
+          });
+        });
+        proxyReq.on('error', () => { sendJson(res, 503, { error: 'Music AI service is not running on port 8767' }); resolve(); });
+        proxyReq.on('timeout', () => { proxyReq.destroy(); sendJson(res, 504, { error: 'Music AI request timed out' }); resolve(); });
+        proxyReq.write(payload);
+        proxyReq.end();
+      });
+    }
+
     if (req.method === 'POST' && pathname === '/trigger-edge-replay') {
       const daemonUrl = process.env.EDGE_AI_URL || 'http://127.0.0.1:8766';
       const body = await readJsonBody(req).catch(() => ({}));

@@ -20,6 +20,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
 import subprocess
+import threading
 import time
 from urllib.request import ProxyHandler, Request, build_opener
 
@@ -351,6 +352,33 @@ class MemberCMusicAI:
         self.last_dj_note = text
         return {"dj_note": text, "latency_ms": round((time.perf_counter() - t0) * 1000.0, 1)}
 
+    def set_ollama_model(self, model_name):
+        allowed = {"qwen2.5:1.5b", "qwen2.5:3b"}
+        if model_name not in allowed:
+            raise ValueError(f"Unsupported model: {model_name}. Allowed: {sorted(allowed)}")
+        prev = self.ollama_model
+        self.ollama_model = model_name
+
+        def _swap():
+            if prev and prev != model_name:
+                try:
+                    unload_payload = json.dumps({
+                        "model": prev,
+                        "prompt": "",
+                        "stream": False,
+                        "keep_alive": 0,
+                    }).encode("utf-8")
+                    req = Request(f"{self.ollama_url}/api/generate", data=unload_payload,
+                                  headers={"Content-Type": "application/json"}, method="POST")
+                    with NO_PROXY_OPENER.open(req, timeout=15.0) as resp:
+                        resp.read()
+                except Exception:
+                    pass
+            self._warm_ollama()
+
+        threading.Thread(target=_swap, daemon=True).start()
+        return {"ok": True, "previous_model": prev, "ollama_model": self.ollama_model}
+
     def get_status(self):
         segs = int(self.seg_embeddings.shape[1]) if self.seg_embeddings is not None else 1
         return {
@@ -405,6 +433,12 @@ def make_handler(engine):
                     body.get("compat_score", "0.80"),
                 )
                 return self._send(200, res)
+            if self.path == "/ollama-model":
+                model = str(body.get("model") or "").strip()
+                try:
+                    return self._send(200, engine.set_ollama_model(model))
+                except ValueError as exc:
+                    return self._send(400, {"error": str(exc)})
             return self._send(404, {"error": "Not found"})
 
     return Handler
