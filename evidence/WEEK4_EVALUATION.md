@@ -1,6 +1,6 @@
 # Cadence Week 4 Automated Reliability & Evaluation Report (Member C)
 
-Generated: 2026-12-02T03:19:45.001Z
+Generated: 2026-12-03T04:39:15.645Z
 
 > **Verification boundary:** These metrics come from automated in-process simulation of `CadenceRecommender` against ordered `context_update.schema.json` fixtures. Physical speaker/headphone listening, browser MediaRecorder export, and live wearable filming must still be verified on the demo laptop.
 
@@ -23,7 +23,7 @@ Generated: 2026-12-02T03:19:45.001Z
 | Duplicate (session_id, event_id) retries suppressed | 10 |
 | Auto-selected sudden fades (3000 ms) | 10 |
 | Auto-selected gradual fades (10000 ms) | 10 |
-| Recommender decision latency (mean / p95) | 0.038 ms / 0.254 ms |
+| Recommender decision latency (mean / p95) | 0.041 ms / 0.252 ms |
 
 ## 3. Two-User Contrasting Profile Check (Comparable Context)
 

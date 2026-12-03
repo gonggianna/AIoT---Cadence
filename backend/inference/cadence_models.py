@@ -167,13 +167,15 @@ def load_predictor(name, classes, options):
                 prompts, padding="max_length", max_length=64, truncation=True, return_tensors="pt"
             ).to(device)
             with torch.inference_mode():
-                text_features = normalize(model.get_text_features(**tokens), dim=-1)
-            metadata.update(checkpoint=SIGLIP, revision=model.config._commit_hash, prompts=prompts)
+                raw_text = model.get_text_features(**tokens)
+                text_features = normalize(raw_text.pooler_output if hasattr(raw_text, "pooler_output") else raw_text, dim=-1)
+            metadata.update(checkpoint=SIGLIP, revision=getattr(model.config, "_commit_hash", None), prompts=prompts)
 
             @torch.inference_mode()
             def infer(path):
                 pixels = processor(images=image_input(path), return_tensors="pt").to(device)
-                image_features = normalize(model.get_image_features(**pixels), dim=-1)
+                raw_img = model.get_image_features(**pixels)
+                image_features = normalize(raw_img.pooler_output if hasattr(raw_img, "pooler_output") else raw_img, dim=-1)
                 logits = (image_features @ text_features.T) * model.logit_scale.exp() + model.logit_bias
                 return logits[0].sigmoid().cpu().numpy()
 

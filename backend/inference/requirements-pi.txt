@@ -1,0 +1,13 @@
+torch>=2.3,<3
+torchvision>=0.18,<1
+pillow>=10.0
+numpy>=1.26,<2.2
+librosa>=0.10.2
+soundfile>=0.12.1
+tensorflow>=2.16,<2.20
+tensorflow-hub>=0.16.1
+tf-keras>=2.16,<2.20
+transformers>=4.45
+sentencepiece>=0.2.0
+setuptools==80.9.0
+jsonschema>=4.23,<5

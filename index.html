@@ -2,25 +2,37 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Cadence · Recommendation &amp; Playback Lab (4764)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Cadence · Mobile Player &amp; Edge Control (4764)</title>
   <style>
-    body { font: 15px/1.5 system-ui, -apple-system, sans-serif; background: #f4f5f2; color: #16302a; max-width: 1160px; margin: 24px auto; padding: 18px; }
-    h1 { font-size: 30px; margin: 0 0 6px; }
-    h2 { font-size: 19px; margin: 0 0 10px; }
-    .subtitle { color: #546660; margin: 0 0 12px; }
+    body { font: 15px/1.5 system-ui, -apple-system, sans-serif; background: #f4f5f2; color: #16302a; max-width: 1160px; margin: 16px auto; padding: 14px; }
+    h1 { font-size: 26px; margin: 0 0 6px; }
+    h2 { font-size: 18px; margin: 0 0 10px; }
+    .subtitle { color: #546660; margin: 0 0 12px; font-size: 13.5px; }
     .badge { display: inline-block; background: #e1ece7; color: #164438; font-weight: 600; padding: 4px 10px; border-radius: 999px; font-size: 13px; margin-bottom: 12px; }
-    section { background: #ffffff; border: 1px solid #d4dfd9; border-radius: 12px; padding: 20px; margin: 16px 0; }
+    section { background: #ffffff; border: 1px solid #d4dfd9; border-radius: 12px; padding: 18px; margin: 14px 0; }
     .grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 16px; }
-    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
-    button, select, input { font: inherit; padding: 8px 12px; margin: 4px; border-radius: 7px; border: 1px solid #9eb5aa; }
+    .transport { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .controls-wrap { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .controls-wrap label { font-size: 13.5px; display: flex; flex-direction: column; gap: 2px; }
+    @media (max-width: 860px) {
+      body { margin: 0; padding: 10px; }
+      section { padding: 14px; }
+      .grid { grid-template-columns: 1fr; }
+      .transport button { flex: 1 1 calc(50% - 8px); padding: 12px 10px; font-size: 15px; font-weight: 600; }
+      .controls-wrap label { width: 100%; }
+      .controls-wrap select, .controls-wrap input[type="range"] { width: 100%; box-sizing: border-box; }
+    }
+    button, select, input { font: inherit; padding: 8px 12px; margin: 2px; border-radius: 8px; border: 1px solid #9eb5aa; }
     button { background: #194d40; color: #ffffff; cursor: pointer; border-color: #194d40; }
     button.secondary { background: #eef4f1; color: #16302a; border-color: #9eb5aa; }
-    button.mini { padding: 3px 9px; font-size: 12.5px; margin: 4px 6px 2px 0; }
+    button.mini { padding: 5px 10px; font-size: 12.5px; margin: 5px 6px 2px 0; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
+    details summary { cursor: pointer; font-weight: 600; font-size: 16px; color: #16302a; padding: 4px 0; }
     textarea { width: 100%; box-sizing: border-box; height: 210px; font: 12.5px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; padding: 10px; border: 1px solid #b8c9c1; border-radius: 8px; }
     pre { white-space: pre-wrap; max-height: 230px; overflow: auto; font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; background: #f8faf9; padding: 10px; border-radius: 8px; border: 1px solid #dde6e1; }
     .muted { color: #5d6e67; font-size: 13.5px; }
-    .overlay { background: #132a24; color: #ebf3ef; border-radius: 10px; padding: 14px 16px; margin-top: 10px; font-size: 14px; }
+    .overlay { background: #132a24; color: #ebf3ef; border-radius: 10px; padding: 14px 16px; margin-top: 10px; font-size: 13.5px; }
     .overlay-row { margin: 4px 0; }
     .overlay strong { color: #8ad6be; }
     .learn-box { background: #f1f7f4; border: 1px solid #c5dcd2; border-radius: 8px; padding: 10px 12px; margin: 10px 0; font-size: 13.5px; }
@@ -37,11 +49,11 @@
 
   <section>
     <h2>1. Playback, Catalog Switcher &amp; Listener Profile</h2>
-    <div>
+    <div class="controls-wrap">
       <label>Catalog
         <select id="catalog-mode">
           <option value="playable_10">Playable Local Audio (10 WAV tracks)</option>
-          <option value="shortlist_30">30-Song CN/EN Shortlist (Metadata Lab)</option>
+          <option value="shortlist_30">30-Song CN/EN Shortlist (Local MP3s)</option>
         </select>
       </label>
       <label>Listener profile
@@ -78,20 +90,24 @@
         <input id="volume" type="range" min="0" max="0.7" value="0.35" step="0.01">
       </label>
     </div>
-    <div style="margin-top: 8px;">
+    <div class="transport">
       <button id="start">Start playback</button>
+      <button id="next-track">Next track (Crossfade)</button>
+      <button id="edge-replay">Run Pi AI Replay (Real Capture)</button>
       <button id="stop" class="secondary">Stop</button>
       <button id="like-current" class="secondary">Like active track</button>
       <button id="skip-current" class="secondary">Skip active track</button>
       <button id="record" class="secondary">Start recording</button>
       <button id="save" class="secondary">Export log (JSON)</button>
     </div>
-    <p id="status" role="status">Ready. Click Start playback (or switch to the 30-Song Shortlist Lab).</p>
+    <p id="status" role="status">Ready. Click Start playback (or switch to the 30-Song Shortlist).</p>
     <p id="now">Now playing: —</p>
     <p id="progress"></p>
     <div id="downloads"></div>
 
     <div class="overlay" aria-label="Demo rehearsal telemetry overlay">
+      <div class="overlay-row"><strong>Edge Node:</strong> <span id="ov-edge">Connecting to server...</span></div>
+      <div class="overlay-row"><strong>Edge AI Models:</strong> <span id="ov-ai">Checking warm daemon...</span></div>
       <div class="overlay-row"><strong>Profile:</strong> <span id="ov-profile">—</span></div>
       <div class="overlay-row"><strong>Session:</strong> <span id="ov-session">Waiting for context_update...</span></div>
       <div class="overlay-row"><strong>Context:</strong> <span id="ov-context">—</span></div>
@@ -101,48 +117,52 @@
 
   <div class="grid">
     <section>
-      <h2>2. Context Update Input (<code>context_update.schema.json</code>)</h2>
-      <p class="muted">In Live HTTP mode, Member A/B posts directly to <code>POST /context-update</code>. Pick a preset below to test recommendations and transitions immediately.</p>
-      <div>
-        <button class="secondary" data-event="quiet_indoor">Quiet indoor</button>
-        <button class="secondary" data-event="outdoor_walking">Outdoor street</button>
-        <button class="secondary" data-event="active_running">Gym / running</button>
-      </div>
-      <textarea id="event" aria-label="context_update JSON payload"></textarea>
-      <div style="margin-top: 8px;">
-        <button id="trigger">Send context_update</button>
-        <button id="compare-btn" class="secondary">Compare User A vs User B</button>
-      </div>
-      <pre id="compare-output" style="margin-top: 10px; min-height: 44px;">Click "Compare User A vs User B" to inspect contrasting Top-3 recommendations on the current context.</pre>
-    </section>
-
-    <section>
-      <h2>3. Recommendation System &amp; Real-Time Feedback Lab</h2>
+      <h2>2. Upcoming Queue &amp; Real-Time Feedback</h2>
       <p id="queue-rev" class="muted">Revision #0</p>
       <div class="learn-box">
         <strong>Online Learned Weights:</strong> <span id="learned-summary">No feedback yet</span><br>
         <button id="reset-learning" class="mini secondary" style="margin-top: 6px;">Reset learned weights</button>
       </div>
-      <p class="muted">Multi-feature score = 0.42 Preference + 0.30 Context Energy + 0.14 Transition Smoothness + 0.14 Novelty + Feedback. Click <strong>Like</strong> or <strong>Skip</strong> on any track to watch rankings adapt immediately.</p>
+      <p class="muted">Tap <strong>Play now</strong> to crossfade immediately, or <strong>Like / Skip</strong> to adapt rankings in real time.</p>
       <ol id="queue"></ol>
+    </section>
 
-      <h2 style="margin-top: 16px;">Optional: Audition Local Audio File</h2>
-      <p class="muted">Load a local DRM-free WAV/MP3/M4A file into the playable catalog for browser auditioning.</p>
-      <div>
-        <input id="local-audio" type="file" accept="audio/*">
-        <select id="local-style">
-          <option value="ambient">ambient (Warm acoustic)</option>
-          <option value="electronic">electronic (Rhythm-forward)</option>
-        </select>
-        <input id="local-energy" type="number" min="0" max="1" step="0.05" value="0.55" style="width: 72px;" title="Estimated energy 0..1">
-      </div>
+    <section>
+      <details>
+        <summary>3. Developer Context Input &amp; Profile Comparison</summary>
+        <p class="muted" style="margin-top: 8px;">In Live HTTP mode, the Raspberry Pi inference pipeline posts directly to <code>POST /context-update</code>. Pick a preset below to test transitions manually.</p>
+        <div>
+          <button class="secondary" data-event="quiet_indoor">Quiet indoor</button>
+          <button class="secondary" data-event="outdoor_walking">Outdoor street</button>
+          <button class="secondary" data-event="active_running">Gym / running</button>
+        </div>
+        <textarea id="event" aria-label="context_update JSON payload"></textarea>
+        <div style="margin-top: 8px;">
+          <button id="trigger">Send context_update</button>
+          <button id="compare-btn" class="secondary">Compare User A vs User B</button>
+        </div>
+        <pre id="compare-output" style="margin-top: 10px; min-height: 44px;">Click "Compare User A vs User B" to inspect contrasting Top-3 recommendations on the current context.</pre>
+
+        <h2 style="margin-top: 16px;">Optional: Audition Local Audio File</h2>
+        <p class="muted">Load a local DRM-free WAV/MP3/M4A file into the playable catalog for browser auditioning.</p>
+        <div>
+          <input id="local-audio" type="file" accept="audio/*">
+          <select id="local-style">
+            <option value="ambient">ambient (Warm acoustic)</option>
+            <option value="electronic">electronic (Rhythm-forward)</option>
+          </select>
+          <input id="local-energy" type="number" min="0" max="1" step="0.05" value="0.55" style="width: 72px;" title="Estimated energy 0..1">
+        </div>
+      </details>
     </section>
   </div>
 
   <section>
-    <h2>4. Playback &amp; Handshake Log</h2>
-    <p class="muted">Logs record audio-engine scheduling, feedback events, and outcomes per <code>(session_id, event_id)</code>.</p>
-    <pre id="logs"></pre>
+    <details>
+      <summary>4. Playback &amp; Handshake Log</summary>
+      <p class="muted" style="margin-top: 8px;">Logs record audio-engine scheduling, feedback events, and outcomes per <code>(session_id, event_id)</code>.</p>
+      <pre id="logs"></pre>
+    </details>
   </section>
 
   <script src="backend/music/core.js"></script>

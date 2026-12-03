@@ -5,6 +5,7 @@
 
 const http = require('http');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const Core = require('./core.js');
 const { CadenceRecommender } = require('./recommender.js');
@@ -87,6 +88,57 @@ function createCadenceServer(options = {}) {
   const catalog = options.catalog || loadJson('backend/music/catalog.json');
   const shortlistCatalog = options.shortlistCatalog || loadJson('backend/music/catalog_30_shortlist.json');
   const localAudioManifest = attachLocalAudioFiles(shortlistCatalog);
+  const ramAudioCache = new Map();
+  let ramAudioCacheBytes = 0;
+
+  if (options.cacheAudioInRam || process.env.CACHE_AUDIO_RAM === '1') {
+    for (const relUrl of Object.values(localAudioManifest)) {
+      const fullPath = path.join(ROOT_DIR, relUrl);
+      try {
+        const buf = fs.readFileSync(fullPath);
+        ramAudioCache.set('/' + relUrl.replace(/\\/g, '/'), {
+          buffer: buf,
+          mime: MIME_TYPES[path.extname(fullPath).toLowerCase()] || 'application/octet-stream'
+        });
+        ramAudioCacheBytes += buf.length;
+      } catch {}
+    }
+  }
+
+  function readCpuTempC() {
+    try {
+      const raw = fs.readFileSync('/sys/class/thermal/thermal_zone0/temp', 'utf8').trim();
+      const val = Number(raw);
+      if (Number.isFinite(val)) return Number((val / 1000).toFixed(1));
+    } catch {}
+    return null;
+  }
+
+  function getSystemMetrics() {
+    const totalMb = Math.round(os.totalmem() / (1024 * 1024));
+    const freeMb = Math.round(os.freemem() / (1024 * 1024));
+    const usedMb = totalMb - freeMb;
+    const load1m = os.loadavg ? Number((os.loadavg()[0] || 0).toFixed(2)) : 0;
+    return {
+      hostname: os.hostname(),
+      platform: os.platform(),
+      arch: os.arch(),
+      cpu_cores: os.cpus().length,
+      load_avg_1m: load1m,
+      uptime_s: Math.round(os.uptime()),
+      memory_total_mb: totalMb,
+      memory_used_mb: usedMb,
+      memory_free_mb: freeMb,
+      memory_used_pct: totalMb > 0 ? Number(((usedMb / totalMb) * 100).toFixed(1)) : 0,
+      cpu_temp_c: readCpuTempC(),
+      ram_audio_cache_files: ramAudioCache.size,
+      ram_audio_cache_mb: Number((ramAudioCacheBytes / (1024 * 1024)).toFixed(1)),
+      connected_players: sseClients.size,
+      catalog_mode: recommender.catalogMode,
+      local_audio_bound: Object.keys(localAudioManifest).length
+    };
+  }
+
   const profiles = options.profiles || loadJson('backend/music/profiles.json');
   const contextMap = options.contextMap || loadJson('backend/music/context_map.json');
 
@@ -95,9 +147,9 @@ function createCadenceServer(options = {}) {
     shortlistCatalog,
     profiles,
     contextMap,
-    initialProfile: options.initialProfile || 'atmospheric',
+    initialProfile: options.initialProfile || process.env.INITIAL_PROFILE || 'atmospheric',
     fadeMode: options.fadeMode || 'auto',
-    catalogMode: options.catalogMode || 'playable_10'
+    catalogMode: options.catalogMode || process.env.CATALOG_MODE || 'playable_10'
   });
   recommender.selectInitialTrack();
 
@@ -153,6 +205,55 @@ function createCadenceServer(options = {}) {
 
     if (req.method === 'GET' && pathname === '/local-audio-manifest') {
       return sendJson(res, 200, { files: localAudioManifest });
+    }
+
+    if (req.method === 'GET' && pathname === '/system-metrics') {
+      return sendJson(res, 200, getSystemMetrics());
+    }
+
+    if (req.method === 'GET' && pathname === '/edge-ai-status') {
+      const daemonUrl = process.env.EDGE_AI_URL || 'http://127.0.0.1:8766';
+      return new Promise(resolve => {
+        const proxyReq = http.get(`${daemonUrl}/status`, { timeout: 1500 }, proxyRes => {
+          let raw = '';
+          proxyRes.on('data', c => { raw += c; });
+          proxyRes.on('end', () => {
+            try { sendJson(res, 200, JSON.parse(raw)); } catch { sendJson(res, 200, { status: 'offline' }); }
+            resolve();
+          });
+        });
+        proxyReq.on('error', () => { sendJson(res, 200, { status: 'offline' }); resolve(); });
+        proxyReq.on('timeout', () => { proxyReq.destroy(); sendJson(res, 200, { status: 'offline' }); resolve(); });
+      });
+    }
+
+    if (req.method === 'POST' && pathname === '/trigger-edge-replay') {
+      const daemonUrl = process.env.EDGE_AI_URL || 'http://127.0.0.1:8766';
+      const body = await readJsonBody(req).catch(() => ({}));
+      const payload = JSON.stringify(body);
+      return new Promise(resolve => {
+        const parsed = new URL(`${daemonUrl}/replay-session`);
+        const proxyReq = http.request({
+          hostname: parsed.hostname,
+          port: parsed.port,
+          path: parsed.pathname,
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) },
+          timeout: 3000
+        }, proxyRes => {
+          let raw = '';
+          proxyRes.on('data', c => { raw += c; });
+          proxyRes.on('end', () => {
+            try { sendJson(res, proxyRes.statusCode || 200, JSON.parse(raw)); }
+            catch { sendJson(res, 502, { accepted: false, error: 'Bad response from Edge AI daemon' }); }
+            resolve();
+          });
+        });
+        proxyReq.on('error', () => { sendJson(res, 503, { accepted: false, error: 'Edge AI daemon is not running on port 8766' }); resolve(); });
+        proxyReq.on('timeout', () => { proxyReq.destroy(); sendJson(res, 504, { accepted: false, error: 'Edge AI daemon timeout' }); resolve(); });
+        proxyReq.write(payload);
+        proxyReq.end();
+      });
     }
 
     if (req.method === 'GET' && pathname === '/state') {
@@ -294,6 +395,40 @@ function createCadenceServer(options = {}) {
       }
     }
 
+    if (req.method === 'POST' && pathname === '/next-track') {
+      try {
+        const body = await readJsonBody(req);
+        const stateBefore = recommender.getState();
+        const queue = stateBefore.provisional_queue || [];
+        const targetId = body.track_id || (queue[0] && queue[0].id);
+        if (!targetId) {
+          return sendJson(res, 400, { accepted: false, error: 'No candidate track available in queue' });
+        }
+        const fadeMs = Number.isInteger(body.fade_ms) && body.fade_ms >= 1 && body.fade_ms <= 30000
+          ? body.fade_ms
+          : 3000;
+        const cmd = Core.validateCrossfadeCommand({
+          session_id: 'manual-control',
+          event_id: `manual-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          to_track_id: targetId,
+          fade_ms: fadeMs
+        }, recommender.catalog);
+        recommender.currentTrackId = targetId;
+        recommender.reviseQueue();
+        const stateAfter = recommender.getState();
+        broadcast('crossfade_command', { command: cmd, state: stateAfter });
+        recordServerLog({
+          action: 'manual_next_track',
+          to_track_id: targetId,
+          planned_fade_ms: fadeMs,
+          outcome: 'scheduled'
+        });
+        return sendJson(res, 200, { accepted: true, crossfade_command: cmd, state: stateAfter });
+      } catch (err) {
+        return sendJson(res, 400, { accepted: false, error: err.message });
+      }
+    }
+
     if (req.method === 'POST' && pathname === '/reset') {
       try {
         const body = await readJsonBody(req);
@@ -311,6 +446,16 @@ function createCadenceServer(options = {}) {
     }
 
     if (req.method === 'GET') {
+      const cached = ramAudioCache.get(pathname);
+      if (cached) {
+        res.writeHead(200, {
+          'Content-Type': cached.mime,
+          'Content-Length': cached.buffer.length,
+          'X-Cadence-Cache': 'RAM'
+        });
+        res.end(cached.buffer);
+        return;
+      }
       const safePath = pathname === '/' ? '/index.html' : pathname;
       const fullPath = path.resolve(ROOT_DIR, '.' + safePath);
       if (!fullPath.startsWith(ROOT_DIR)) {
@@ -329,18 +474,35 @@ function createCadenceServer(options = {}) {
     sendJson(res, 404, { error: 'Not found' });
   });
 
-  return { server, recommender, playbackLogs, serverLogs, sseClients };
+  return { server, recommender, playbackLogs, serverLogs, sseClients, getSystemMetrics };
 }
 
 if (require.main === module) {
   const port = Number(process.env.PORT || process.argv[2] || 8765);
   const host = process.env.HOST || '127.0.0.1';
-  const { server } = createCadenceServer();
+  const { server, getSystemMetrics } = createCadenceServer();
   server.listen(port, host, () => {
+    const metrics = getSystemMetrics();
     console.log(`Cadence Music Server listening on http://${host}:${port}`);
-    console.log(`  UI:              http://${host}:${port}/`);
+    if (host === '0.0.0.0') {
+      const nets = os.networkInterfaces();
+      const urls = [`http://${os.hostname()}.local:${port}/`];
+      for (const iface of Object.values(nets)) {
+        for (const addr of iface || []) {
+          if (addr.family === 'IPv4' && !addr.internal) {
+            urls.push(`http://${addr.address}:${port}/`);
+          }
+        }
+      }
+      console.log(`  Phone / LAN UI:  ${urls.join('  |  ')}`);
+    } else {
+      console.log(`  UI:              http://${host}:${port}/`);
+    }
+    console.log(`  Catalog mode:    ${metrics.catalog_mode} (${metrics.local_audio_bound} local MP3s bound, ${metrics.ram_audio_cache_files} cached in RAM: ${metrics.ram_audio_cache_mb} MB)`);
     console.log(`  Health check:    GET  http://${host}:${port}/health`);
+    console.log(`  Edge metrics:    GET  http://${host}:${port}/system-metrics`);
     console.log(`  Context intake:  POST http://${host}:${port}/context-update`);
+    console.log(`  Manual next:     POST http://${host}:${port}/next-track`);
     console.log(`  Feedback intake: POST http://${host}:${port}/feedback`);
     console.log(`  Catalog switch:  POST http://${host}:${port}/catalog-mode`);
     console.log(`  Profile compare: GET  http://${host}:${port}/compare`);

@@ -116,6 +116,11 @@ function renderQueue(state) {
         `Nov ${(b.novelty ?? 1).toFixed(2)} | FB ${(b.feedback ?? 0) >= 0 ? '+' : ''}${(b.feedback ?? 0).toFixed(2)}]`;
       li.append(titleLine);
 
+      const playNowBtn = document.createElement('button');
+      playNowBtn.textContent = 'Play now';
+      playNowBtn.className = 'mini';
+      playNowBtn.onclick = safe(() => triggerNextTrack(t.id));
+
       const likeBtn = document.createElement('button');
       likeBtn.textContent = 'Like';
       likeBtn.className = 'mini secondary';
@@ -126,6 +131,7 @@ function renderQueue(state) {
       skipBtn.className = 'mini secondary';
       skipBtn.onclick = safe(() => sendFeedback(t.id, 'skip'));
 
+      li.append(playNowBtn);
       li.append(likeBtn);
       li.append(skipBtn);
       $('queue').append(li);
@@ -901,6 +907,72 @@ function loadSampleEvent(kind) {
   $('event').value = JSON.stringify(template, null, 2);
 }
 
+let edgeMetricsTimer = null;
+
+async function refreshEdgeMetrics() {
+  if (!liveMode || typeof fetch !== 'function' || !$('ov-edge')) return;
+  try {
+    const [mResp, aiResp] = await Promise.all([
+      fetch('/system-metrics'),
+      fetch('/edge-ai-status').catch(() => null)
+    ]);
+    if (mResp && mResp.ok) {
+      const m = await mResp.json();
+      const ramUsedGb = (m.memory_used_mb / 1024).toFixed(2);
+      const ramTotalGb = (m.memory_total_mb / 1024).toFixed(1);
+      const tempPart = m.cpu_temp_c !== null && m.cpu_temp_c !== undefined ? ` | Temp ${m.cpu_temp_c}°C` : '';
+      const cachePart = m.ram_audio_cache_files > 0 ? ` | Audio RAM Cache ${m.ram_audio_cache_mb} MB (${m.ram_audio_cache_files} tracks)` : '';
+      $('ov-edge').textContent = `${m.hostname} (${m.arch}) · RAM ${ramUsedGb}/${ramTotalGb} GB (${m.memory_used_pct}%) · Load ${m.load_avg_1m}${tempPart}${cachePart}`;
+    }
+    if ($('ov-ai') && aiResp && aiResp.ok) {
+      const ai = await aiResp.json();
+      if (ai.status === 'ready') {
+        const models = (ai.models_loaded || []).join(' + ');
+        const rss = ai.daemon_rss_mb ? ` (${(ai.daemon_rss_mb / 1024).toFixed(2)} GB RAM)` : '';
+        const lat = ai.last_latency_ms ? ` | Last infer: ${ai.last_latency_ms} ms` : '';
+        const stateTag = ai.replay_running ? ' [REPLAYING LIVE]' : '';
+        $('ov-ai').textContent = `Warm: ${models}${rss}${lat}${stateTag}`;
+      } else {
+        $('ov-ai').textContent = 'Standby (daemon not started)';
+      }
+    }
+  } catch {}
+}
+
+async function triggerNextTrack(targetTrackId) {
+  if (!current) {
+    await startPlayback();
+  }
+  const fadeChoice = $('fade') ? $('fade').value : 'auto';
+  const fadeMs = fadeChoice === 'auto' ? 3000 : Number(fadeChoice);
+  if (liveMode && typeof fetch === 'function') {
+    const resp = await fetch('/next-track', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ track_id: targetTrackId || null, fade_ms: fadeMs })
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error || 'Failed to switch track');
+    renderQueue(data.state);
+    updateOverlay(data.state, data.state.last_context);
+    return;
+  }
+  const queue = recommender.getState().provisional_queue || [];
+  const nextId = targetTrackId || (queue[0] && queue[0].id);
+  if (!nextId) throw new Error('No next track available in queue');
+  const cmd = {
+    session_id: 'manual-control',
+    event_id: `manual-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    to_track_id: nextId,
+    fade_ms: fadeMs
+  };
+  await executeCrossfadeCommand(cmd, Date.now());
+  recommender.currentTrackId = nextId;
+  recommender.reviseQueue();
+  renderQueue(recommender.getState());
+  updateOverlay(recommender.getState(), recommender.getState().last_context);
+}
+
 function connectLiveServerIfAvailable() {
   if (typeof window === 'undefined' || !window.location || !window.location.protocol.startsWith('http')) {
     if ($('mode-badge')) $('mode-badge').textContent = 'Mode: Standalone Offline (file://)';
@@ -930,6 +1002,10 @@ function connectLiveServerIfAvailable() {
             }
           })
           .catch(() => {});
+        refreshEdgeMetrics();
+        if (!edgeMetricsTimer) {
+          edgeMetricsTimer = setInterval(refreshEdgeMetrics, 5000);
+        }
       }
     };
     eventSource.addEventListener('state_sync', evt => {
@@ -982,6 +1058,24 @@ function safe(fn) {
 $('start').onclick = safe(startPlayback);
 $('stop').onclick = stopPlayback;
 $('trigger').onclick = safe(submitContextFromEditor);
+
+if ($('next-track')) {
+  $('next-track').onclick = safe(() => triggerNextTrack(null));
+}
+if ($('edge-replay')) {
+  $('edge-replay').onclick = safe(async () => {
+    if (!current) await startPlayback();
+    const resp = await fetch('/trigger-edge-replay', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ max_frames: 8, delay_s: 2.0 })
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error || 'Edge AI replay failed');
+    setStatus(`Pi AI replay started (${data.scene_model} + YAMNet, ${data.max_frames} real ESP32 frames)...`);
+    refreshEdgeMetrics();
+  });
+}
 
 if ($('like-current')) {
   $('like-current').onclick = safe(() => sendFeedback(current ? current.track.id : recommender.currentTrackId, 'like'));

@@ -139,6 +139,19 @@ Default address: `http://127.0.0.1:8765`
 
 ---
 
+## Raspberry Pi 4B (8 GB) Edge Deployment & Mobile Control
+
+Cadence now runs its full processing stack directly on a **Raspberry Pi 4B (8 GB, 64-bit ARM)** edge node instead of a laptop, with a **mobile phone browser** acting as the playback & control interface:
+
+- **Warm Multimodal Edge AI Daemon (`backend/inference/edge_daemon.py`):** Keeps **YAMNet v1**, **Places365 ResNet-18**, and **SigLIP-2 (`google/siglip2-base-patch16-224`)** resident in RAM (~2.03 GB RSS) for zero-cold-start scene & audio inference, plus live replay of captured ESP32 sessions (`POST /trigger-edge-replay`).
+- **RAM-Cached Local Audio (`backend/music/server.js`):** Preloads all 30 local MP3 tracks (~173 MB) into RAM when `CACHE_AUDIO_RAM=1` is set, eliminating SD-card I/O jitter over Wi-Fi.
+- **Live Edge Telemetry (`GET /system-metrics`, `GET /edge-ai-status`):** Reports Raspberry Pi RAM usage, CPU load, SoC temperature, RAM audio cache status, and loaded AI models directly to the mobile UI.
+- **Mobile Player & Control UI (`index.html`, `backend/music/player.js`):** Responsive portrait layout with touch-friendly **Start**, **Next track (Crossfade)**, **Run Pi AI Replay**, **Play now** per queued song, and **Like / Skip** controls.
+- **4-Core Audio DSP Feature Extraction (`scripts/analyze_audio_features.py`):** Measures real BPM, RMS energy, and spectral centroid across the 30-song shortlist on the Raspberry Pi (`evidence/measured_audio_features.json`).
+- **One-Command Edge Launcher (`scripts/start_pi.sh`) & Dependencies (`backend/inference/requirements-pi.txt`):** Supports both standalone mobile playback and live ESP32 (`Cadence-Media` AP) → Pi 4B inference → mobile SSE playback.
+
+---
+
 ## Automated Tests
 
 All 8 test suites run with zero `npm install` required:

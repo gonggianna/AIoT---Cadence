@@ -27,12 +27,24 @@ class SessionState:
     last_image_ms: int | None = None
 
 
+SIGLIP_SCENES = {
+    "quiet_indoor": {"siglip_text": "a quiet indoor room, bedroom, library, or study desk"},
+    "cafe_indoor": {"siglip_text": "a cozy indoor cafe, restaurant, or lounge"},
+    "outdoor_park": {"siglip_text": "an outdoor park, forest path, trees, or green garden"},
+    "outdoor_street": {"siglip_text": "an outdoor city street, sidewalk, crosswalk, or plaza"},
+    "gym": {"siglip_text": "a fitness gym, running track, or workout space"},
+}
+
+
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", type=Path, help="JSONL input file. Defaults to stdin.")
     parser.add_argument("--media-root", type=Path, default=Path.cwd())
-    parser.add_argument("--places-weights", required=True, type=Path)
+    parser.add_argument("--scene-model", choices=("places365", "siglip2"), default="places365",
+                        help="Scene recognition backbone (places365 default; siglip2 for zero-shot multi-scene on 8GB Pi).")
+    parser.add_argument("--places-weights", type=Path, default=None)
     parser.add_argument("--places-labels", type=Path)
+    parser.add_argument("--siglip-revision", type=str, default=None)
     parser.add_argument("--cache", type=Path, default=Path(".cadence-cache"))
     parser.add_argument("--threads", type=int, default=1)
     parser.add_argument("--audio-seconds", type=float, default=5.0)
@@ -44,6 +56,8 @@ def parse_args(argv=None):
     parser.add_argument("--post-timeout", type=float, default=3.0,
                         help="Timeout in seconds for optional --post-url requests.")
     args = parser.parse_args(argv)
+    if args.scene_model == "places365" and args.places_weights is None:
+        parser.error("--places-weights is required when --scene-model=places365")
     if not 0 <= args.scene_threshold <= 1:
         parser.error("--scene-threshold must be between 0 and 1")
     if args.threads < 1 or args.scene_persistence < 1 or args.top_k < 1:
@@ -61,17 +75,20 @@ def load_contract(name):
 
 
 def load_models(args):
-    # Keep all native scene classes in the comparison before applying the demo mapping.
-    from cadence_models import PLACES_LABELS, download
-
-    labels_path = args.places_labels or download(PLACES_LABELS, args.cache.resolve() / "categories_places365.txt")
-    native_scenes = {
-        line.split()[0]: {"places365": [line.split()[0]]}
-        for line in labels_path.read_text(encoding="utf-8").splitlines() if line.strip()
-    }
-    args.places_labels = labels_path
     audio_classes = {label: {"audioset": [mid]} for label, mid in AUDIO_MAP.items()}
-    scene_predictor, _ = load_predictor("places365", native_scenes, args)
+    if getattr(args, "scene_model", "places365") == "siglip2":
+        scene_predictor, _ = load_predictor("siglip2", SIGLIP_SCENES, args)
+    else:
+        # Keep all native scene classes in the comparison before applying the demo mapping.
+        from cadence_models import PLACES_LABELS, download
+
+        labels_path = args.places_labels or download(PLACES_LABELS, args.cache.resolve() / "categories_places365.txt")
+        native_scenes = {
+            line.split()[0]: {"places365": [line.split()[0]]}
+            for line in labels_path.read_text(encoding="utf-8").splitlines() if line.strip()
+        }
+        args.places_labels = labels_path
+        scene_predictor, _ = load_predictor("places365", native_scenes, args)
     sound_predictor, _ = load_predictor("yamnet", audio_classes, args)
     return scene_predictor, sound_predictor
 
@@ -80,11 +97,11 @@ def resolve_media(media_root, ref):
     return media_root / ref
 
 
-def predict_scene(path, predict, threshold):
+def predict_scene(path, predict, threshold, scene_model="places365"):
     scores = predict(path)
     native = max(scores, key=scores.get)
     score = scores[native]
-    label = SCENE_MAP.get(native)
+    label = native if scene_model == "siglip2" else SCENE_MAP.get(native)
     if label is None or not math.isfinite(score) or score < threshold:
         return None
     return {"label": label, "score": score}
@@ -131,7 +148,8 @@ def infer_media(stream, predict, media_root, diagnostics, stream_name):
 def make_context(packet, state, predictors, args, diagnostics):
     scene_model, audio_model = predictors
     image, audio = packet["image"], packet["audio"]
-    scene = infer_media(image, lambda path: predict_scene(path, scene_model, args.scene_threshold),
+    scene_model_name = getattr(args, "scene_model", "places365")
+    scene = infer_media(image, lambda path: predict_scene(path, scene_model, args.scene_threshold, scene_model_name),
                         args.media_root, diagnostics, "image")
     sounds = infer_media(audio, lambda path: predict_sounds(path, audio_model, args.top_k),
                          args.media_root, diagnostics, "audio")

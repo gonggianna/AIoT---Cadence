@@ -8,6 +8,8 @@ __pycache__/
 *.py[cod]
 .venv/
 .cadence-cache/
+*.pth
+*.pth.tar
 
 # Local browser recordings / temporary exports
 *.webm
