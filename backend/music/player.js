@@ -905,8 +905,75 @@ async function submitContextFromEditor() {
   await executeCrossfadeCommand(result.crossfade_command, receivedMs);
 }
 
+const EXTRA_PRESET_EVENTS = {
+  rainy_indoor: {
+    session_id: 'dev-sim',
+    sample_id: 'rainy-01',
+    observed_at_ms: 10000,
+    scene: { label: 'quiet_indoor', score: 0.86 },
+    sound_events: [{ label: 'rain', score: 0.88 }, { label: 'silence', score: 0.14 }],
+    activity: 'stationary',
+    change: { state: 'confirmed', event_id: 'change-rainy' }
+  },
+  cafe_indoor: {
+    session_id: 'dev-sim',
+    sample_id: 'cafe-01',
+    observed_at_ms: 12000,
+    scene: { label: 'cafe_indoor', score: 0.82 },
+    sound_events: [{ label: 'speech', score: 0.62 }, { label: 'music', score: 0.41 }],
+    activity: 'stationary',
+    change: { state: 'confirmed', event_id: 'change-cafe' }
+  },
+  outdoor_park: {
+    session_id: 'dev-sim',
+    sample_id: 'park-01',
+    observed_at_ms: 14000,
+    scene: { label: 'outdoor_park', score: 0.91 },
+    sound_events: [{ label: 'footsteps', score: 0.72 }, { label: 'speech', score: 0.22 }],
+    activity: 'walking',
+    change: { state: 'confirmed', event_id: 'change-park' }
+  },
+  commute_transit: {
+    session_id: 'dev-sim',
+    sample_id: 'commute-01',
+    observed_at_ms: 16000,
+    scene: { label: 'outdoor_street', score: 0.84 },
+    sound_events: [{ label: 'speech', score: 0.78 }, { label: 'footsteps', score: 0.65 }, { label: 'siren', score: 0.35 }],
+    activity: 'walking',
+    change: { state: 'confirmed', event_id: 'change-commute' }
+  },
+  brisk_jog: {
+    session_id: 'dev-sim',
+    sample_id: 'jog-01',
+    observed_at_ms: 18000,
+    scene: { label: 'outdoor_park', score: 0.88 },
+    sound_events: [{ label: 'footsteps', score: 0.86 }],
+    activity: 'running',
+    change: { state: 'confirmed', event_id: 'change-jog' }
+  },
+  candidate_noise: {
+    session_id: 'dev-sim',
+    sample_id: 'cand-01',
+    observed_at_ms: 20000,
+    scene: { label: 'outdoor_street', score: 0.61 },
+    sound_events: [{ label: 'siren', score: 0.55 }],
+    activity: 'walking',
+    change: { state: 'candidate' }
+  },
+  sensor_dropout: {
+    session_id: 'dev-sim',
+    sample_id: 'drop-01',
+    observed_at_ms: 22000,
+    scene: null,
+    sound_events: [{ label: 'rain', score: 0.82 }],
+    activity: 'unknown',
+    change: { state: 'stable' }
+  }
+};
+
 function loadSampleEvent(kind) {
-  const template = JSON.parse(JSON.stringify(DEMO.events[kind]));
+  const source = (DEMO.events && DEMO.events[kind]) || EXTRA_PRESET_EVENTS[kind] || DEMO.events.outdoor_walking;
+  const template = JSON.parse(JSON.stringify(source));
   template.sample_id = 'sample-' + Date.now();
   template.observed_at_ms = Math.floor(performance.now());
   if (template.change.state === 'confirmed') {
