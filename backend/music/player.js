@@ -277,14 +277,11 @@ function selectTransitionStyle(oldTrack, newTrack, fadeMs, fromBpm, toBpm) {
   if (chosen !== 'auto') return chosen;
   const energyDelta = Math.abs((newTrack.energy || 0.5) - (oldTrack.energy || 0.5));
   const styleChanged = oldTrack.style && newTrack.style && oldTrack.style !== newTrack.style;
-  if (fadeMs <= 4000 || energyDelta >= 0.25 || styleChanged) {
-    return 'reverb_wash';
-  }
   const tempoRatio = computeTempoMatchRatio(fromBpm, toBpm);
-  if (Math.abs(tempoRatio - 1.0) > 0.002 && Math.abs(tempoRatio - 1.0) <= 0.06) {
+  if (!styleChanged && energyDelta < 0.20 && Math.abs(tempoRatio - 1.0) <= 0.05 && fromBpm && toBpm) {
     return 'beat_match';
   }
-  return 'vocal_duck';
+  return 'warm_dip';
 }
 
 function analyzeTrackAudio(track, decoded) {
@@ -817,12 +814,34 @@ async function executeCrossfadeCommand(command, receivedWallMs = Date.now()) {
     const transitionStyle = selectTransitionStyle(oldSource.track, nextTrack, command.fade_ms, fromBpm, toBpm);
     const tempoRatio = transitionStyle === 'beat_match' ? computeTempoMatchRatio(fromBpm, toBpm) : 1.0;
 
-    const incomingStartAt = transitionStyle === 'reverb_wash' ? startAt + Math.min(1.4, durationSec * 0.25) : startAt;
-    const incomingFadeDur = Math.max(0.8, endAt - incomingStartAt);
+    const incomingStartAt = transitionStyle === 'warm_dip'
+      ? startAt + Math.min(1.6, durationSec * 0.30)
+      : (transitionStyle === 'reverb_wash' ? startAt + Math.min(1.4, durationSec * 0.25) : startAt);
+    const incomingFadeDur = Math.max(1.2, endAt - incomingStartAt);
     const incoming = createLoopedSource(nextTrack, incomingStartAt, 0, cue.offset);
     const curves = smoothEqualPowerCurves();
 
-    if (transitionStyle === 'reverb_wash' && typeof ctx.createConvolver === 'function' && getSoftReverbBuffer()) {
+    if (transitionStyle === 'warm_dip') {
+      // Apple Music-style Warm Dip Handoff: outgoing yields cleanly before incoming lifts, preventing vocal & chord clashes
+      const outDur = Math.max(1.2, durationSec * 0.74);
+      oldSource.gain.gain.setValueCurveAtTime(curves.outgoing, startAt, outDur);
+      if (oldSource.lowShelf && oldSource.vocalEq && oldSource.lowPass) {
+        oldSource.lowShelf.gain.setValueAtTime(0, startAt);
+        oldSource.lowShelf.gain.linearRampToValueAtTime(-6, startAt + outDur);
+        oldSource.vocalEq.gain.setValueAtTime(0, startAt);
+        oldSource.vocalEq.gain.linearRampToValueAtTime(-4, startAt + outDur);
+        oldSource.lowPass.frequency.setValueAtTime(18000, startAt);
+        oldSource.lowPass.frequency.exponentialRampToValueAtTime(6500, startAt + outDur);
+      }
+
+      incoming.gain.gain.setValueCurveAtTime(curves.incoming, incomingStartAt, incomingFadeDur);
+      if (incoming.lowShelf && incoming.lowPass) {
+        incoming.lowShelf.gain.setValueAtTime(-5, incomingStartAt);
+        incoming.lowShelf.gain.linearRampToValueAtTime(0, incomingStartAt + incomingFadeDur * 0.45);
+        incoming.lowPass.frequency.setValueAtTime(11000, incomingStartAt);
+        incoming.lowPass.frequency.exponentialRampToValueAtTime(20000, incomingStartAt + incomingFadeDur * 0.5);
+      }
+    } else if (transitionStyle === 'reverb_wash' && typeof ctx.createConvolver === 'function' && getSoftReverbBuffer()) {
       // Soft Reverb Wash: outgoing track dissolves into a warm stereo reverb mist while incoming enters cleanly
       const convolver = ctx.createConvolver();
       convolver.buffer = getSoftReverbBuffer();

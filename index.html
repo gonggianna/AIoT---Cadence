@@ -1174,10 +1174,10 @@
           </div>
           <div id="score-bars"><div style="color:#8e8e93;font-size:12px;">Waiting for queue state…</div></div>
           <div class="score-legend">
-            <span><span class="dot-swatch seg-pref"></span>Preference (42%)</span>
+            <span><span class="dot-swatch seg-pref"></span>Preference (36%)</span>
             <span><span class="dot-swatch seg-ctx"></span>Context Energy (30%)</span>
-            <span><span class="dot-swatch seg-compat"></span>CLAP/BPM Compat (14%)</span>
-            <span><span class="dot-swatch seg-nov"></span>Novelty (14%)</span>
+            <span><span class="dot-swatch seg-compat"></span>CLAP/BPM Compat (22%)</span>
+            <span><span class="dot-swatch seg-nov"></span>Novelty (12%)</span>
           </div>
         </div>
 
@@ -1220,7 +1220,7 @@
             </label>
             <label class="setting-item">Fade Duration
               <select id="fade">
-                <option value="adaptive">Adaptive Smooth (3.0–10.0s continuous)</option>
+                <option value="adaptive">Adaptive Smooth (3.2–5.8s vocal-safe)</option>
                 <option value="auto">Classic Auto (3s sudden / 10s gradual)</option>
                 <option value="3000">Fixed 3 seconds (3000 ms)</option>
                 <option value="5000">Fixed 5 seconds (5000 ms)</option>
@@ -1236,10 +1236,11 @@
             </label>
             <label class="setting-item">Transition Style
               <select id="transition-style">
-                <option value="auto">Auto (Soft Reverb / Smooth EQ)</option>
-                <option value="reverb_wash">Soft Reverb Wash (clean vocal handoff)</option>
-                <option value="vocal_duck">Smooth EQ Crossfade (Apple Music style)</option>
+                <option value="auto">Auto (Warm Dip Handoff / Beat-Match)</option>
+                <option value="warm_dip">Warm Dip Handoff (vocal-safe)</option>
+                <option value="vocal_duck">Smooth EQ Crossfade</option>
                 <option value="beat_match">Beat-Matched Mix (BPM ±6%)</option>
+                <option value="reverb_wash">Soft Reverb Wash</option>
               </select>
             </label>
             <label class="setting-item">Smart Entry Cue
@@ -1609,10 +1610,10 @@
             if (barsEl && Array.isArray(effectiveState.provisional_queue)) {
               barsEl.innerHTML = effectiveState.provisional_queue.slice(0, 5).map(t => {
                 const b = t.score_breakdown || {};
-                const pW = Math.max(0, (b.preference || 0) * 42);
+                const pW = Math.max(0, (b.preference || 0) * 36);
                 const cW = Math.max(0, (b.context || 0) * 30);
-                const mW = Math.max(0, (b.transition || 0) * 14);
-                const nW = Math.max(0, (b.novelty || 0) * 14);
+                const mW = Math.max(0, (b.transition || 0) * 22);
+                const nW = Math.max(0, (b.novelty || 0) * 12);
                 const compatTag = typeof t.compatibility_score === 'number' ? ` · CLAP ${t.compatibility_score.toFixed(2)}` : '';
                 return `<div class="score-bar-row">
                   <div class="score-bar-label"><span>${t.title}${t.artist ? ' — ' + t.artist : ''}</span><span>${(t.total_score || 0).toFixed(3)}${compatTag}</span></div>

@@ -7,10 +7,10 @@
   const ALLOWED_CHANGE_STATES = ['stable', 'candidate', 'confirmed'];
 
   const SCORE_WEIGHTS = {
-    preference: 0.42,
+    preference: 0.36,
     context: 0.30,
-    transition: 0.14,
-    novelty: 0.14
+    transition: 0.22,
+    novelty: 0.12
   };
 
   const DEFAULT_CONTEXT_MAP = {
@@ -257,9 +257,9 @@
     const next = typeof nextEnergy === 'number' ? nextEnergy : prev;
     const delta = Math.abs(next - prev);
     if (fadeMode === 'adaptive') {
-      // Continuous smooth mapping from energy delta [0.05..0.65] -> [10000..3000] ms (rounded to 100ms)
-      const norm = clamp((delta - 0.05) / 0.60, 0, 1);
-      const ms = policy.gradual_fade_ms - norm * (policy.gradual_fade_ms - policy.sudden_fade_ms);
+      // Vocal-safe sweet spot: map energy delta [0.05..0.60] -> [5800..3200] ms (no long vocal clashes)
+      const norm = clamp((delta - 0.05) / 0.55, 0, 1);
+      const ms = 5800 - norm * (5800 - 3200);
       return Math.round(ms / 100) * 100;
     }
     return delta >= policy.sudden_energy_delta_threshold
