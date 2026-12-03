@@ -21,7 +21,7 @@
     "file": null,
     "metadata_basis": "Provisional human tags from Cadence_30_Song_Shortlist.md; not measured audio features.",
     "permission": "Shortlist metadata only; no local recording bundled.",
-    "measured_bpm": 147.0,
+    "measured_bpm": 147,
     "measured_energy": 0.502,
     "spectral_centroid_hz": 2459.2
   },
@@ -46,7 +46,7 @@
     "file": null,
     "metadata_basis": "Provisional human tags from Cadence_30_Song_Shortlist.md; not measured audio features.",
     "permission": "Shortlist metadata only; no local recording bundled.",
-    "measured_bpm": 140.0,
+    "measured_bpm": 140,
     "measured_energy": 0.614,
     "spectral_centroid_hz": 1885.5
   },
@@ -71,7 +71,7 @@
     "file": null,
     "metadata_basis": "Provisional human tags from Cadence_30_Song_Shortlist.md; not measured audio features.",
     "permission": "Shortlist metadata only; no local recording bundled.",
-    "measured_bpm": 76.0,
+    "measured_bpm": 76,
     "measured_energy": 0.373,
     "spectral_centroid_hz": 1574.1
   },
@@ -97,7 +97,7 @@
     "file": null,
     "metadata_basis": "Provisional human tags from Cadence_30_Song_Shortlist.md; not measured audio features.",
     "permission": "Shortlist metadata only; no local recording bundled.",
-    "measured_bpm": 81.0,
+    "measured_bpm": 81,
     "measured_energy": 0.367,
     "spectral_centroid_hz": 2161.3
   },
@@ -123,7 +123,7 @@
     "file": null,
     "metadata_basis": "Provisional human tags from Cadence_30_Song_Shortlist.md; not measured audio features.",
     "permission": "Shortlist metadata only; no local recording bundled.",
-    "measured_bpm": 72.0,
+    "measured_bpm": 72,
     "measured_energy": 0.41,
     "spectral_centroid_hz": 1398.3
   },
@@ -149,7 +149,7 @@
     "file": null,
     "metadata_basis": "Provisional human tags from Cadence_30_Song_Shortlist.md; not measured audio features.",
     "permission": "Shortlist metadata only; no local recording bundled.",
-    "measured_bpm": 163.0,
+    "measured_bpm": 163,
     "measured_energy": 0.414,
     "spectral_centroid_hz": 1687.9
   },
@@ -174,7 +174,7 @@
     "file": null,
     "metadata_basis": "Provisional human tags from Cadence_30_Song_Shortlist.md; not measured audio features.",
     "permission": "Shortlist metadata only; no local recording bundled.",
-    "measured_bpm": 110.0,
+    "measured_bpm": 110,
     "measured_energy": 0.466,
     "spectral_centroid_hz": 1963.3
   },
@@ -200,7 +200,7 @@
     "file": null,
     "metadata_basis": "Provisional human tags from Cadence_30_Song_Shortlist.md; not measured audio features.",
     "permission": "Shortlist metadata only; no local recording bundled.",
-    "measured_bpm": 73.0,
+    "measured_bpm": 73,
     "measured_energy": 0.458,
     "spectral_centroid_hz": 2019.6
   },
@@ -225,7 +225,7 @@
     "file": null,
     "metadata_basis": "Provisional human tags from Cadence_30_Song_Shortlist.md; not measured audio features.",
     "permission": "Shortlist metadata only; no local recording bundled.",
-    "measured_bpm": 110.0,
+    "measured_bpm": 110,
     "measured_energy": 0.548,
     "spectral_centroid_hz": 1598.4
   },
@@ -250,7 +250,7 @@
     "file": null,
     "metadata_basis": "Provisional human tags from Cadence_30_Song_Shortlist.md; not measured audio features.",
     "permission": "Shortlist metadata only; no local recording bundled.",
-    "measured_bpm": 76.0,
+    "measured_bpm": 76,
     "measured_energy": 0.461,
     "spectral_centroid_hz": 1716.7
   },
@@ -276,7 +276,7 @@
     "file": null,
     "metadata_basis": "Provisional human tags from Cadence_30_Song_Shortlist.md; not measured audio features.",
     "permission": "Shortlist metadata only; no local recording bundled.",
-    "measured_bpm": 163.0,
+    "measured_bpm": 163,
     "measured_energy": 0.373,
     "spectral_centroid_hz": 2308.2
   },
@@ -302,7 +302,7 @@
     "file": null,
     "metadata_basis": "Provisional human tags from Cadence_30_Song_Shortlist.md; not measured audio features.",
     "permission": "Shortlist metadata only; no local recording bundled.",
-    "measured_bpm": 90.0,
+    "measured_bpm": 90,
     "measured_energy": 0.64,
     "spectral_centroid_hz": 2126.3
   },
@@ -328,9 +328,12 @@
     "file": null,
     "metadata_basis": "Provisional human tags from Cadence_30_Song_Shortlist.md; not measured audio features.",
     "permission": "Shortlist metadata only; no local recording bundled.",
-    "measured_bpm": 134.0,
+    "measured_bpm": 134,
     "measured_energy": 0.411,
-    "spectral_centroid_hz": 1680.1
+    "spectral_centroid_hz": 1680.1,
+    "cue_points": {
+      "intro": 21
+    }
   },
   {
     "id": "shortlist_14",
@@ -354,7 +357,7 @@
     "file": null,
     "metadata_basis": "Provisional human tags from Cadence_30_Song_Shortlist.md; not measured audio features.",
     "permission": "Shortlist metadata only; no local recording bundled.",
-    "measured_bpm": 96.0,
+    "measured_bpm": 96,
     "measured_energy": 0.274,
     "spectral_centroid_hz": 1834.6
   },
@@ -380,7 +383,7 @@
     "file": null,
     "metadata_basis": "Provisional human tags from Cadence_30_Song_Shortlist.md; not measured audio features.",
     "permission": "Shortlist metadata only; no local recording bundled.",
-    "measured_bpm": 118.0,
+    "measured_bpm": 118,
     "measured_energy": 0.326,
     "spectral_centroid_hz": 1689.9
   },
@@ -406,7 +409,7 @@
     "file": null,
     "metadata_basis": "Provisional human tags from Cadence_30_Song_Shortlist.md; not measured audio features.",
     "permission": "Shortlist metadata only; no local recording bundled.",
-    "measured_bpm": 87.0,
+    "measured_bpm": 87,
     "measured_energy": 0.62,
     "spectral_centroid_hz": 2132.1
   },
@@ -431,7 +434,7 @@
     "file": null,
     "metadata_basis": "Provisional human tags from Cadence_30_Song_Shortlist.md; not measured audio features.",
     "permission": "Shortlist metadata only; no local recording bundled.",
-    "measured_bpm": 75.0,
+    "measured_bpm": 75,
     "measured_energy": 0.364,
     "spectral_centroid_hz": 1847.1
   },
@@ -457,9 +460,12 @@
     "file": null,
     "metadata_basis": "Provisional human tags from Cadence_30_Song_Shortlist.md; not measured audio features.",
     "permission": "Shortlist metadata only; no local recording bundled.",
-    "measured_bpm": 96.0,
+    "measured_bpm": 96,
     "measured_energy": 0.329,
-    "spectral_centroid_hz": 1957.6
+    "spectral_centroid_hz": 1957.6,
+    "cue_points": {
+      "intro": 15
+    }
   },
   {
     "id": "shortlist_19",
@@ -483,9 +489,9 @@
     "file": null,
     "metadata_basis": "Provisional human tags from Cadence_30_Song_Shortlist.md; not measured audio features.",
     "permission": "Shortlist metadata only; no local recording bundled.",
-    "measured_bpm": 85.0,
+    "measured_bpm": 85,
     "measured_energy": 0.606,
-    "spectral_centroid_hz": 2182.0
+    "spectral_centroid_hz": 2182
   },
   {
     "id": "shortlist_20",
@@ -508,7 +514,7 @@
     "file": null,
     "metadata_basis": "Provisional human tags from Cadence_30_Song_Shortlist.md; not measured audio features.",
     "permission": "Shortlist metadata only; no local recording bundled.",
-    "measured_bpm": 87.0,
+    "measured_bpm": 87,
     "measured_energy": 0.607,
     "spectral_centroid_hz": 1673.6
   },
@@ -533,9 +539,12 @@
     "file": null,
     "metadata_basis": "Provisional human tags from Cadence_30_Song_Shortlist.md; not measured audio features.",
     "permission": "Shortlist metadata only; no local recording bundled.",
-    "measured_bpm": 134.0,
+    "measured_bpm": 134,
     "measured_energy": 0.614,
-    "spectral_centroid_hz": 2354.2
+    "spectral_centroid_hz": 2354.2,
+    "cue_points": {
+      "intro": 11
+    }
   },
   {
     "id": "shortlist_22",
@@ -558,9 +567,12 @@
     "file": null,
     "metadata_basis": "Provisional human tags from Cadence_30_Song_Shortlist.md; not measured audio features.",
     "permission": "Shortlist metadata only; no local recording bundled.",
-    "measured_bpm": 134.0,
+    "measured_bpm": 134,
     "measured_energy": 0.716,
-    "spectral_centroid_hz": 2311.9
+    "spectral_centroid_hz": 2311.9,
+    "cue_points": {
+      "intro": 9
+    }
   },
   {
     "id": "shortlist_23",
@@ -584,7 +596,7 @@
     "file": null,
     "metadata_basis": "Provisional human tags from Cadence_30_Song_Shortlist.md; not measured audio features.",
     "permission": "Shortlist metadata only; no local recording bundled.",
-    "measured_bpm": 87.0,
+    "measured_bpm": 87,
     "measured_energy": 0.59,
     "spectral_centroid_hz": 2100.2
   },
@@ -609,7 +621,7 @@
     "file": null,
     "metadata_basis": "Provisional human tags from Cadence_30_Song_Shortlist.md; not measured audio features.",
     "permission": "Shortlist metadata only; no local recording bundled.",
-    "measured_bpm": 128.0,
+    "measured_bpm": 128,
     "measured_energy": 0.769,
     "spectral_centroid_hz": 2781.3
   },
@@ -634,7 +646,7 @@
     "file": null,
     "metadata_basis": "Provisional human tags from Cadence_30_Song_Shortlist.md; not measured audio features.",
     "permission": "Shortlist metadata only; no local recording bundled.",
-    "measured_bpm": 128.0,
+    "measured_bpm": 128,
     "measured_energy": 0.717,
     "spectral_centroid_hz": 2789.3
   },
@@ -660,9 +672,12 @@
     "file": null,
     "metadata_basis": "Provisional human tags from Cadence_30_Song_Shortlist.md; not measured audio features.",
     "permission": "Shortlist metadata only; no local recording bundled.",
-    "measured_bpm": 110.0,
+    "measured_bpm": 110,
     "measured_energy": 0.425,
-    "spectral_centroid_hz": 2209.7
+    "spectral_centroid_hz": 2209.7,
+    "cue_points": {
+      "intro": 26
+    }
   },
   {
     "id": "shortlist_27",
@@ -686,7 +701,7 @@
     "file": null,
     "metadata_basis": "Provisional human tags from Cadence_30_Song_Shortlist.md; not measured audio features.",
     "permission": "Shortlist metadata only; no local recording bundled.",
-    "measured_bpm": 102.0,
+    "measured_bpm": 102,
     "measured_energy": 0.733,
     "spectral_centroid_hz": 2372.8
   },
@@ -712,7 +727,7 @@
     "file": null,
     "metadata_basis": "Provisional human tags from Cadence_30_Song_Shortlist.md; not measured audio features.",
     "permission": "Shortlist metadata only; no local recording bundled.",
-    "measured_bpm": 85.0,
+    "measured_bpm": 85,
     "measured_energy": 0.573,
     "spectral_centroid_hz": 1849.3
   },
@@ -738,7 +753,7 @@
     "file": null,
     "metadata_basis": "Provisional human tags from Cadence_30_Song_Shortlist.md; not measured audio features.",
     "permission": "Shortlist metadata only; no local recording bundled.",
-    "measured_bpm": 110.0,
+    "measured_bpm": 110,
     "measured_energy": 0.593,
     "spectral_centroid_hz": 2492.5
   },
@@ -763,7 +778,7 @@
     "file": null,
     "metadata_basis": "Provisional human tags from Cadence_30_Song_Shortlist.md; not measured audio features.",
     "permission": "Shortlist metadata only; no local recording bundled.",
-    "measured_bpm": 128.0,
+    "measured_bpm": 128,
     "measured_energy": 0.615,
     "spectral_centroid_hz": 2599.9
   },
@@ -789,9 +804,12 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 110.0,
+    "measured_bpm": 110,
     "measured_energy": 0.337,
-    "spectral_centroid_hz": 1670.9
+    "spectral_centroid_hz": 1670.9,
+    "cue_points": {
+      "intro": 19
+    }
   },
   {
     "id": "shortlist_32",
@@ -807,7 +825,7 @@
     "energy_band": "low",
     "bpm": 90,
     "cue_points": {
-      "intro": 39
+      "intro": 41
     },
     "vocal_density": "sparse",
     "rhythm_stability": "gentle",
@@ -818,7 +836,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 90.0,
+    "measured_bpm": 90,
     "measured_energy": 0.279,
     "spectral_centroid_hz": 1464.1
   },
@@ -844,9 +862,12 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 128.0,
+    "measured_bpm": 128,
     "measured_energy": 0.471,
-    "spectral_centroid_hz": 1655.1
+    "spectral_centroid_hz": 1655.1,
+    "cue_points": {
+      "intro": 13
+    }
   },
   {
     "id": "shortlist_34",
@@ -870,7 +891,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 90.0,
+    "measured_bpm": 90,
     "measured_energy": 0.313,
     "spectral_centroid_hz": 1646.8
   },
@@ -896,9 +917,9 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 90.0,
+    "measured_bpm": 90,
     "measured_energy": 0.301,
-    "spectral_centroid_hz": 1639.0
+    "spectral_centroid_hz": 1639
   },
   {
     "id": "shortlist_36",
@@ -922,7 +943,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 128.0,
+    "measured_bpm": 128,
     "measured_energy": 0.328,
     "spectral_centroid_hz": 1860.7
   },
@@ -948,7 +969,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 87.0,
+    "measured_bpm": 87,
     "measured_energy": 0.506,
     "spectral_centroid_hz": 1659.6
   },
@@ -974,7 +995,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 134.0,
+    "measured_bpm": 134,
     "measured_energy": 0.346,
     "spectral_centroid_hz": 1365.6
   },
@@ -1000,7 +1021,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 123.0,
+    "measured_bpm": 123,
     "measured_energy": 0.247,
     "spectral_centroid_hz": 2408.3
   },
@@ -1026,7 +1047,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 114.0,
+    "measured_bpm": 114,
     "measured_energy": 0.27,
     "spectral_centroid_hz": 1243.8
   },
@@ -1052,7 +1073,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 76.0,
+    "measured_bpm": 76,
     "measured_energy": 0.309,
     "spectral_centroid_hz": 1614.8
   },
@@ -1078,7 +1099,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 114.0,
+    "measured_bpm": 114,
     "measured_energy": 0.444,
     "spectral_centroid_hz": 1087.5
   },
@@ -1104,7 +1125,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 85.0,
+    "measured_bpm": 85,
     "measured_energy": 0.349,
     "spectral_centroid_hz": 1325.4
   },
@@ -1130,7 +1151,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 76.0,
+    "measured_bpm": 76,
     "measured_energy": 0.325,
     "spectral_centroid_hz": 1676.9
   },
@@ -1156,7 +1177,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 106.0,
+    "measured_bpm": 106,
     "measured_energy": 0.428,
     "spectral_centroid_hz": 1367.3
   },
@@ -1182,9 +1203,9 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 93.0,
+    "measured_bpm": 93,
     "measured_energy": 0.692,
-    "spectral_centroid_hz": 1345.0
+    "spectral_centroid_hz": 1345
   },
   {
     "id": "shortlist_47",
@@ -1208,9 +1229,12 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 93.0,
+    "measured_bpm": 93,
     "measured_energy": 0.684,
-    "spectral_centroid_hz": 1678.1
+    "spectral_centroid_hz": 1678.1,
+    "cue_points": {
+      "intro": 13
+    }
   },
   {
     "id": "shortlist_48",
@@ -1234,7 +1258,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 128.0,
+    "measured_bpm": 128,
     "measured_energy": 0.502,
     "spectral_centroid_hz": 1392.6
   },
@@ -1260,9 +1284,12 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 154.0,
+    "measured_bpm": 154,
     "measured_energy": 0.536,
-    "spectral_centroid_hz": 1689.4
+    "spectral_centroid_hz": 1689.4,
+    "cue_points": {
+      "intro": 11
+    }
   },
   {
     "id": "shortlist_50",
@@ -1286,7 +1313,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 81.0,
+    "measured_bpm": 81,
     "measured_energy": 0.58,
     "spectral_centroid_hz": 2123.6
   },
@@ -1312,9 +1339,9 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 90.0,
+    "measured_bpm": 90,
     "measured_energy": 0.323,
-    "spectral_centroid_hz": 1823.0
+    "spectral_centroid_hz": 1823
   },
   {
     "id": "shortlist_52",
@@ -1338,9 +1365,12 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 128.0,
+    "measured_bpm": 128,
     "measured_energy": 0.266,
-    "spectral_centroid_hz": 1282.5
+    "spectral_centroid_hz": 1282.5,
+    "cue_points": {
+      "intro": 9
+    }
   },
   {
     "id": "shortlist_53",
@@ -1364,7 +1394,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 163.0,
+    "measured_bpm": 163,
     "measured_energy": 0.261,
     "spectral_centroid_hz": 1498.9
   },
@@ -1390,7 +1420,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 140.0,
+    "measured_bpm": 140,
     "measured_energy": 0.43,
     "spectral_centroid_hz": 2171.9
   },
@@ -1416,7 +1446,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 163.0,
+    "measured_bpm": 163,
     "measured_energy": 0.522,
     "spectral_centroid_hz": 5022.4
   },
@@ -1442,9 +1472,12 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 102.0,
+    "measured_bpm": 102,
     "measured_energy": 0.505,
-    "spectral_centroid_hz": 2092.4
+    "spectral_centroid_hz": 2092.4,
+    "cue_points": {
+      "intro": 15
+    }
   },
   {
     "id": "shortlist_57",
@@ -1468,7 +1501,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 87.0,
+    "measured_bpm": 87,
     "measured_energy": 0.598,
     "spectral_centroid_hz": 1653.8
   },
@@ -1494,7 +1527,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 128.0,
+    "measured_bpm": 128,
     "measured_energy": 0.503,
     "spectral_centroid_hz": 1710.8
   },
@@ -1520,7 +1553,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 87.0,
+    "measured_bpm": 87,
     "measured_energy": 0.671,
     "spectral_centroid_hz": 2456.1
   },
@@ -1546,7 +1579,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 90.0,
+    "measured_bpm": 90,
     "measured_energy": 0.542,
     "spectral_centroid_hz": 2077.7
   },
@@ -1572,7 +1605,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 87.0,
+    "measured_bpm": 87,
     "measured_energy": 0.493,
     "spectral_centroid_hz": 1826.4
   },
@@ -1598,9 +1631,9 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 102.0,
+    "measured_bpm": 102,
     "measured_energy": 0.482,
-    "spectral_centroid_hz": 2409.0
+    "spectral_centroid_hz": 2409
   },
   {
     "id": "shortlist_63",
@@ -1624,9 +1657,12 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 78.0,
+    "measured_bpm": 78,
     "measured_energy": 0.29,
-    "spectral_centroid_hz": 1772.3
+    "spectral_centroid_hz": 1772.3,
+    "cue_points": {
+      "intro": 23
+    }
   },
   {
     "id": "shortlist_64",
@@ -1650,7 +1686,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 128.0,
+    "measured_bpm": 128,
     "measured_energy": 0.423,
     "spectral_centroid_hz": 1390.5
   },
@@ -1676,7 +1712,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 102.0,
+    "measured_bpm": 102,
     "measured_energy": 0.392,
     "spectral_centroid_hz": 2300.8
   },
@@ -1702,7 +1738,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 114.0,
+    "measured_bpm": 114,
     "measured_energy": 0.562,
     "spectral_centroid_hz": 1624.8
   },
@@ -1728,9 +1764,12 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 110.0,
+    "measured_bpm": 110,
     "measured_energy": 0.567,
-    "spectral_centroid_hz": 1703.5
+    "spectral_centroid_hz": 1703.5,
+    "cue_points": {
+      "intro": 17
+    }
   },
   {
     "id": "shortlist_68",
@@ -1754,7 +1793,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 72.0,
+    "measured_bpm": 72,
     "measured_energy": 0.361,
     "spectral_centroid_hz": 1701.6
   },
@@ -1780,7 +1819,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 90.0,
+    "measured_bpm": 90,
     "measured_energy": 0.597,
     "spectral_centroid_hz": 2135.3
   },
@@ -1806,7 +1845,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 114.0,
+    "measured_bpm": 114,
     "measured_energy": 0.46,
     "spectral_centroid_hz": 2013.9
   },
@@ -1832,7 +1871,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 73.0,
+    "measured_bpm": 73,
     "measured_energy": 0.736,
     "spectral_centroid_hz": 2304.9
   },
@@ -1858,9 +1897,12 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 93.0,
+    "measured_bpm": 93,
     "measured_energy": 0.604,
-    "spectral_centroid_hz": 2362.5
+    "spectral_centroid_hz": 2362.5,
+    "cue_points": {
+      "intro": 9
+    }
   },
   {
     "id": "shortlist_73",
@@ -1884,9 +1926,12 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 163.0,
+    "measured_bpm": 163,
     "measured_energy": 0.213,
-    "spectral_centroid_hz": 1027.0
+    "spectral_centroid_hz": 1027,
+    "cue_points": {
+      "intro": 39
+    }
   },
   {
     "id": "shortlist_74",
@@ -1910,7 +1955,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 99.0,
+    "measured_bpm": 99,
     "measured_energy": 0.64,
     "spectral_centroid_hz": 2199.3
   },
@@ -1959,9 +2004,9 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 114.0,
+    "measured_bpm": 114,
     "measured_energy": 0.29,
-    "spectral_centroid_hz": 1306.0
+    "spectral_centroid_hz": 1306
   },
   {
     "id": "shortlist_77",
@@ -1985,7 +2030,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 106.0,
+    "measured_bpm": 106,
     "measured_energy": 0.533,
     "spectral_centroid_hz": 2981.2
   },
@@ -2011,7 +2056,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 81.0,
+    "measured_bpm": 81,
     "measured_energy": 0.671,
     "spectral_centroid_hz": 2248.9
   },
@@ -2060,7 +2105,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 85.0,
+    "measured_bpm": 85,
     "measured_energy": 0.744,
     "spectral_centroid_hz": 2439.3
   },
@@ -2086,7 +2131,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 154.0,
+    "measured_bpm": 154,
     "measured_energy": 0.282,
     "spectral_centroid_hz": 1860.3
   },
@@ -2112,7 +2157,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 72.0,
+    "measured_bpm": 72,
     "measured_energy": 0.546,
     "spectral_centroid_hz": 2194.8
   },
@@ -2138,7 +2183,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 123.0,
+    "measured_bpm": 123,
     "measured_energy": 0.359,
     "spectral_centroid_hz": 2650.3
   },
@@ -2164,7 +2209,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 87.0,
+    "measured_bpm": 87,
     "measured_energy": 0.516,
     "spectral_centroid_hz": 1871.2
   },
@@ -2190,9 +2235,12 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 110.0,
+    "measured_bpm": 110,
     "measured_energy": 0.436,
-    "spectral_centroid_hz": 2015.1
+    "spectral_centroid_hz": 2015.1,
+    "cue_points": {
+      "intro": 19
+    }
   },
   {
     "id": "shortlist_86",
@@ -2216,7 +2264,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 110.0,
+    "measured_bpm": 110,
     "measured_energy": 0.475,
     "spectral_centroid_hz": 1338.3
   },
@@ -2242,9 +2290,12 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 140.0,
+    "measured_bpm": 140,
     "measured_energy": 0.378,
-    "spectral_centroid_hz": 2300.9
+    "spectral_centroid_hz": 2300.9,
+    "cue_points": {
+      "intro": 13
+    }
   },
   {
     "id": "shortlist_88",
@@ -2268,7 +2319,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 99.0,
+    "measured_bpm": 99,
     "measured_energy": 0.406,
     "spectral_centroid_hz": 2611.3
   },
@@ -2294,7 +2345,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 90.0,
+    "measured_bpm": 90,
     "measured_energy": 0.294,
     "spectral_centroid_hz": 2129.9
   },
@@ -2320,7 +2371,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 123.0,
+    "measured_bpm": 123,
     "measured_energy": 0.612,
     "spectral_centroid_hz": 2408.1
   },
@@ -2346,7 +2397,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 118.0,
+    "measured_bpm": 118,
     "measured_energy": 0.449,
     "spectral_centroid_hz": 2125.2
   },
@@ -2372,7 +2423,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 134.0,
+    "measured_bpm": 134,
     "measured_energy": 0.296,
     "spectral_centroid_hz": 1865.7
   },
@@ -2398,7 +2449,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 147.0,
+    "measured_bpm": 147,
     "measured_energy": 0.781,
     "spectral_centroid_hz": 2787.5
   },
@@ -2424,7 +2475,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 154.0,
+    "measured_bpm": 154,
     "measured_energy": 0.678,
     "spectral_centroid_hz": 2227.7
   },
@@ -2450,7 +2501,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 128.0,
+    "measured_bpm": 128,
     "measured_energy": 0.642,
     "spectral_centroid_hz": 2450.6
   },
@@ -2476,7 +2527,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 123.0,
+    "measured_bpm": 123,
     "measured_energy": 0.352,
     "spectral_centroid_hz": 2727.8
   },
@@ -2502,9 +2553,12 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 118.0,
+    "measured_bpm": 118,
     "measured_energy": 0.693,
-    "spectral_centroid_hz": 2646.3
+    "spectral_centroid_hz": 2646.3,
+    "cue_points": {
+      "intro": 13
+    }
   },
   {
     "id": "shortlist_98",
@@ -2528,7 +2582,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 83.0,
+    "measured_bpm": 83,
     "measured_energy": 0.571,
     "spectral_centroid_hz": 2773.5
   },
@@ -2554,7 +2608,7 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 123.0,
+    "measured_bpm": 123,
     "measured_energy": 0.296,
     "spectral_centroid_hz": 2526.1
   },
@@ -2580,8 +2634,8 @@
     "file": null,
     "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
     "permission": "Local user-supplied file; excluded from Git.",
-    "measured_bpm": 73.0,
+    "measured_bpm": 73,
     "measured_energy": 0.695,
-    "spectral_centroid_hz": 2111.0
+    "spectral_centroid_hz": 2111
   }
 ]
