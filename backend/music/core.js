@@ -340,15 +340,18 @@
       noveltyFit = round4(clamp(0.25 + recIdx * 0.18, 0.25, 0.95));
     }
 
-    // 5. Direct per-track Like/Skip feedback bias
+    // 5. Direct per-track Like/Skip feedback bias + extreme context-energy mismatch guard
     const trackFeedback = (learned.trackDeltas && learned.trackDeltas[track.id]) || 0;
+    const energyGap = Math.abs(track.energy - adjustedTarget);
+    const mismatchPenalty = energyGap > 0.20 ? round4(1.8 * (energyGap - 0.20)) : 0;
 
     const totalScore = round4(
       SCORE_WEIGHTS.preference * preferenceFit +
       SCORE_WEIGHTS.context * contextFit +
       SCORE_WEIGHTS.transition * transitionFit +
       SCORE_WEIGHTS.novelty * noveltyFit +
-      trackFeedback
+      trackFeedback -
+      mismatchPenalty
     );
 
     return {
