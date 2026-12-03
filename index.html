@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#f5f5f7">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#eef1f7">
   <title>Cadence · Adaptive Audio</title>
   <style>
     :root {
@@ -76,13 +77,57 @@
       position: relative;
     }
 
-    @media (min-width: 920px) {
-      .app-shell { max-width: 980px; }
+    /* Foldable / Unfolded iPhone Duo & Tablet Dual-Pane Layout (>= 660px) */
+    .split-wrap {
+      display: block;
+    }
+    .duo-only {
+      display: none;
+    }
+    @media (min-width: 660px) {
+      .app-shell {
+        max-width: 1080px;
+        padding-left: max(6px, env(safe-area-inset-left, 0px));
+        padding-right: max(6px, env(safe-area-inset-right, 0px));
+      }
+      .duo-only {
+        display: block;
+      }
+      .segmented.has-split {
+        grid-template-columns: 1fr 1fr 1fr;
+        max-width: 420px;
+        margin: 0 auto 18px;
+      }
       .desktop-two-col {
         display: grid;
-        grid-template-columns: 1.05fr 0.95fr;
-        gap: 18px;
+        grid-template-columns: 1fr 1fr;
+        gap: 22px; /* Hinge-safe center gutter when unfolded */
         align-items: start;
+      }
+      .sticky-pane {
+        position: sticky;
+        top: 14px;
+      }
+      .split-wrap.is-split {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 22px;
+        align-items: start;
+      }
+      .split-wrap.is-split .desktop-two-col {
+        display: block;
+      }
+      .split-wrap.is-split .player-panel,
+      .split-wrap.is-split .dev-panel {
+        display: block !important;
+      }
+    }
+    /* Native foldable viewport-segment crease awareness (where supported) */
+    @media (horizontal-viewport-segments: 2) {
+      .desktop-two-col,
+      .split-wrap.is-split {
+        grid-template-columns: env(viewport-segment-width 0 0) env(viewport-segment-width 1 0);
+        gap: calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0));
       }
     }
 
@@ -337,7 +382,7 @@
       flex: 1;
       min-width: 0;
       font-family: var(--font);
-      font-size: 14px;
+      font-size: 16px; /* Prevents iOS Safari auto-zoom on focus */
       padding: 11px 16px;
       border-radius: 999px;
       border: 1px solid rgba(255, 255, 255, 0.82);
@@ -473,7 +518,7 @@
     }
     select, input[type="number"], input[type="file"] {
       font-family: var(--font);
-      font-size: 13.5px;
+      font-size: 16px; /* Prevents iOS Safari auto-zoom on focus */
       padding: 10px 12px;
       border-radius: 14px;
       border: 1px solid rgba(255, 255, 255, 0.8);
@@ -544,15 +589,17 @@
       <div id="mode-badge" class="badge">Connecting…</div>
     </header>
 
-    <nav class="segmented" aria-label="View mode">
+    <nav class="segmented has-split" aria-label="View mode">
       <button type="button" id="tab-player" class="seg-btn active">Player</button>
+      <button type="button" id="tab-split" class="seg-btn duo-only">Duo Split</button>
       <button type="button" id="tab-dev" class="seg-btn">Dev Lab</button>
     </nav>
 
+    <div id="split-wrap" class="split-wrap">
     <!-- ==================== MINIMALIST APPLE PLAYER VIEW ==================== -->
     <main id="panel-player" class="player-panel">
       <div class="desktop-two-col">
-        <div>
+        <div class="sticky-pane">
           <section class="card">
             <div class="hero-top">
               <div class="artwork" aria-hidden="true">♫</div>
@@ -727,6 +774,7 @@
         <pre id="logs">Waiting for events...</pre>
       </section>
     </section>
+    </div>
   </div>
 
   <script src="backend/music/core.js"></script>
@@ -736,19 +784,25 @@
   <script>
     (function () {
       const tabPlayer = document.getElementById('tab-player');
+      const tabSplit = document.getElementById('tab-split');
       const tabDev = document.getElementById('tab-dev');
       const panelPlayer = document.getElementById('panel-player');
       const panelDev = document.getElementById('panel-dev');
+      const splitWrap = document.getElementById('split-wrap');
 
       function setTab(mode) {
         const isDev = mode === 'dev';
-        tabPlayer.classList.toggle('active', !isDev);
+        const isSplit = mode === 'split';
+        tabPlayer.classList.toggle('active', mode === 'player');
+        if (tabSplit) tabSplit.classList.toggle('active', isSplit);
         tabDev.classList.toggle('active', isDev);
+        if (splitWrap) splitWrap.classList.toggle('is-split', isSplit);
         panelPlayer.classList.toggle('hidden', isDev);
-        panelDev.classList.toggle('visible', isDev);
+        panelDev.classList.toggle('visible', isDev || isSplit);
       }
       if (tabPlayer && tabDev) {
         tabPlayer.onclick = () => setTab('player');
+        if (tabSplit) tabSplit.onclick = () => setTab('split');
         tabDev.onclick = () => setTab('dev');
       }
 
