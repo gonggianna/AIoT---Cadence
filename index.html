@@ -569,6 +569,106 @@
       font-size: 13px;
       border-radius: 999px;
     }
+
+    /* Pro Dev Lab Data Visualizations (Zero-Dependency Lightweight SVG) */
+    .viz-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 660px) {
+      .viz-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .viz-box {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      padding: 14px;
+    }
+    .viz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+    .viz-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #a1a1aa;
+    }
+    .viz-val {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: #30d158;
+    }
+    .donut-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .donut-legend {
+      flex: 1;
+      font-size: 11.5px;
+      line-height: 1.65;
+      color: #d4d4d8;
+    }
+    .dot-swatch {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+    .score-bar-row {
+      margin: 8px 0;
+    }
+    .score-bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 4px;
+      color: #e4e4e7;
+    }
+    .score-bar-track {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      display: flex;
+    }
+    .seg-pref { background: #fa243c; }
+    .seg-ctx { background: #30d158; }
+    .seg-compat { background: #0a84ff; }
+    .seg-nov { background: #bf5af2; }
+    .score-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 11px;
+      color: #a1a1aa;
+      margin-top: 8px;
+    }
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 520px) {
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+    .kpi-tile {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+    .kpi-tile .k-lbl { font-size: 10.5px; color: #9a9aa6; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-tile .k-num { font-family: var(--mono); font-size: 17px; font-weight: 700; color: #ffffff; margin-top: 2px; }
     .muted { color: var(--muted); font-size: 13px; margin: 4px 0 8px; }
     #downloads a {
       display: inline-block;
@@ -660,7 +760,83 @@
     <!-- ==================== FULL DEV & EDGE TELEMETRY LAB ==================== -->
     <section id="panel-dev" class="dev-panel" aria-label="Developer Debugging Lab">
       <div class="terminal-card">
-        <h2 class="card-title">Live Raspberry Pi 4B &amp; AI Telemetry</h2>
+        <h2 class="card-title">Live Raspberry Pi 4B (8 GB) Edge Command Center</h2>
+
+        <div class="kpi-strip">
+          <div class="kpi-tile"><div class="k-lbl">Pi RAM Used</div><div class="k-num" id="kpi-ram">—</div></div>
+          <div class="kpi-tile"><div class="k-lbl">SoC Temp</div><div class="k-num" id="kpi-temp">—</div></div>
+          <div class="kpi-tile"><div class="k-lbl">RAM Audio</div><div class="k-num" id="kpi-cache">—</div></div>
+          <div class="kpi-tile"><div class="k-lbl">Target Energy</div><div class="k-num" id="kpi-energy">0.50</div></div>
+        </div>
+
+        <div class="viz-grid">
+          <div class="viz-box">
+            <div class="viz-header">
+              <span class="viz-title">8 GB Memory Partition</span>
+              <span class="viz-val" id="viz-ram-pct">—%</span>
+            </div>
+            <div class="donut-row">
+              <svg id="ram-donut" width="84" height="84" viewBox="0 0 100 100" aria-label="RAM usage ring">
+                <circle cx="50" cy="50" r="38" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="11"/>
+                <circle id="ram-arc-a" cx="50" cy="50" r="38" fill="none" stroke="#0a84ff" stroke-width="11" stroke-dasharray="0 239" stroke-linecap="round" transform="rotate(-90 50 50)"/>
+                <circle id="ram-arc-c" cx="50" cy="50" r="38" fill="none" stroke="#fa243c" stroke-width="11" stroke-dasharray="0 239" stroke-linecap="round" transform="rotate(-90 50 50)"/>
+                <text id="ram-donut-txt" x="50" y="54" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="700" font-family="ui-monospace, monospace">--</text>
+              </svg>
+              <div class="donut-legend">
+                <div><span class="dot-swatch" style="background:#0a84ff"></span>Member A Sensing: <strong id="leg-a">—</strong></div>
+                <div><span class="dot-swatch" style="background:#fa243c"></span>Member C Music+AI: <strong id="leg-c">—</strong></div>
+                <div><span class="dot-swatch" style="background:#30d158"></span>Free Headroom: <strong id="leg-free">—</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="viz-box">
+            <div class="viz-header">
+              <span class="viz-title">Thermal &amp; Load Sparkline</span>
+              <span class="viz-val" id="viz-load-val">Load —</span>
+            </div>
+            <svg id="thermal-spark" width="100%" height="78" viewBox="0 0 240 78" preserveAspectRatio="none" aria-label="Temperature sparkline">
+              <defs>
+                <linearGradient id="sparkGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#30d158" stop-opacity="0.45"/>
+                  <stop offset="100%" stop-color="#30d158" stop-opacity="0.0"/>
+                </linearGradient>
+              </defs>
+              <line x1="0" y1="20" x2="240" y2="20" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3 3"/>
+              <line x1="0" y1="50" x2="240" y2="50" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3 3"/>
+              <path id="spark-area" d="" fill="url(#sparkGrad)"/>
+              <polyline id="spark-line" points="" fill="none" stroke="#30d158" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="viz-box" style="margin-bottom: 14px;">
+          <div class="viz-header">
+            <span class="viz-title">Top-5 Live Recommendation Score Decomposition</span>
+            <span class="viz-val" id="viz-score-mode">CLAP + Multi-Feature</span>
+          </div>
+          <div id="score-bars"><div style="color:#8e8e93;font-size:12px;">Waiting for queue state...</div></div>
+          <div class="score-legend">
+            <span><span class="dot-swatch seg-pref"></span>Preference (42%)</span>
+            <span><span class="dot-swatch seg-ctx"></span>Context Energy (30%)</span>
+            <span><span class="dot-swatch seg-compat"></span>CLAP/BPM Compat (14%)</span>
+            <span><span class="dot-swatch seg-nov"></span>Novelty (14%)</span>
+          </div>
+        </div>
+
+        <div class="viz-box" style="margin-bottom: 14px;">
+          <div class="viz-header">
+            <span class="viz-title">Equal-Power Crossfade Envelope &amp; Catalog Energy Map</span>
+            <span class="viz-val" id="viz-fade-label">Adaptive 3–10s</span>
+          </div>
+          <svg id="fade-curve-svg" width="100%" height="62" viewBox="0 0 260 62" preserveAspectRatio="none">
+            <path d="M 0 10 Q 130 10 260 56" fill="none" stroke="#fa243c" stroke-width="2.4"/>
+            <path d="M 0 56 Q 130 10 260 10" fill="none" stroke="#30d158" stroke-width="2.4"/>
+            <text x="6" y="18" fill="#fa243c" font-size="9" font-family="ui-monospace, monospace">Outgoing cos(πx/2)</text>
+            <text x="150" y="18" fill="#30d158" font-size="9" font-family="ui-monospace, monospace">Incoming sin(πx/2)</text>
+          </svg>
+        </div>
+
         <div class="telemetry-row"><strong>Edge Hardware</strong><span id="ov-edge">Connecting to server...</span></div>
         <div class="telemetry-row"><strong>Member A · Sensing AI (:8766)</strong><span id="ov-ai">Checking warm daemon...</span></div>
         <div class="telemetry-row"><strong>Member C · Music AI (:8767)</strong><span id="ov-music-ai">Checking CLAP + Ollama...</span></div>
@@ -842,6 +1018,111 @@
           }
         };
       });
+
+      // Zero-overhead Dev Lab real-time SVG visualizations (only draws when Dev Lab / Split is visible)
+      const tempHistory = [];
+      async function updateDevVisuals() {
+        if (!panelDev || !panelDev.classList.contains('visible')) return;
+        try {
+          const [mResp, aiResp, maResp, stResp] = await Promise.all([
+            fetch('/system-metrics').catch(() => null),
+            fetch('/edge-ai-status').catch(() => null),
+            fetch('/music-ai-status').catch(() => null),
+            fetch('/state').catch(() => null)
+          ]);
+          const m = (mResp && mResp.ok) ? await mResp.json() : null;
+          const ai = (aiResp && aiResp.ok) ? await aiResp.json() : null;
+          const ma = (maResp && maResp.ok) ? await maResp.json() : null;
+          const st = (stResp && stResp.ok) ? await stResp.json() : null;
+
+          if (m) {
+            const usedGb = (m.memory_used_mb / 1024).toFixed(2);
+            const freeGb = (m.memory_free_mb / 1024).toFixed(2);
+            const totalGb = (m.memory_total_mb / 1024).toFixed(1);
+            const kRam = document.getElementById('kpi-ram');
+            const kTemp = document.getElementById('kpi-temp');
+            const kCache = document.getElementById('kpi-cache');
+            if (kRam) kRam.textContent = usedGb + 'G';
+            if (kTemp) kTemp.textContent = m.cpu_temp_c != null ? m.cpu_temp_c + '°C' : 'N/A';
+            if (kCache) kCache.textContent = m.ram_audio_cache_files + ' MP3';
+            const pctEl = document.getElementById('viz-ram-pct');
+            if (pctEl) pctEl.textContent = m.memory_used_pct + '% of ' + totalGb + 'G';
+            const donutTxt = document.getElementById('ram-donut-txt');
+            if (donutTxt) donutTxt.textContent = Math.round(m.memory_used_pct) + '%';
+
+            const aMb = (ai && ai.daemon_rss_mb) || 0;
+            const cMb = Math.max(0, m.memory_used_mb - aMb);
+            const circ = 238.76;
+            const aLen = (aMb / Math.max(1, m.memory_total_mb)) * circ;
+            const cLen = (cMb / Math.max(1, m.memory_total_mb)) * circ;
+            const arcA = document.getElementById('ram-arc-a');
+            const arcC = document.getElementById('ram-arc-c');
+            if (arcA) arcA.setAttribute('stroke-dasharray', `${aLen.toFixed(1)} ${circ}`);
+            if (arcC) {
+              arcC.setAttribute('stroke-dasharray', `${cLen.toFixed(1)} ${circ}`);
+              arcC.setAttribute('stroke-dashoffset', `${(-aLen).toFixed(1)}`);
+            }
+            const legA = document.getElementById('leg-a');
+            const legC = document.getElementById('leg-c');
+            const legF = document.getElementById('leg-free');
+            if (legA) legA.textContent = (aMb / 1024).toFixed(2) + ' GB';
+            if (legC) legC.textContent = (cMb / 1024).toFixed(2) + ' GB';
+            if (legF) legF.textContent = freeGb + ' GB';
+
+            const loadEl = document.getElementById('viz-load-val');
+            if (loadEl) loadEl.textContent = 'Load ' + m.load_avg_1m;
+            if (typeof m.cpu_temp_c === 'number') {
+              tempHistory.push(m.cpu_temp_c);
+              if (tempHistory.length > 28) tempHistory.shift();
+              const pts = tempHistory.map((v, idx) => {
+                const x = tempHistory.length > 1 ? (idx / (tempHistory.length - 1)) * 240 : 120;
+                const y = 72 - Math.min(1, Math.max(0, (v - 35) / 50)) * 64;
+                return `${x.toFixed(1)},${y.toFixed(1)}`;
+              });
+              const lineEl = document.getElementById('spark-line');
+              const areaEl = document.getElementById('spark-area');
+              if (lineEl) lineEl.setAttribute('points', pts.join(' '));
+              if (areaEl && pts.length > 1) {
+                areaEl.setAttribute('d', `M 0,78 L ${pts.join(' L ')} L 240,78 Z`);
+              }
+            }
+          }
+
+          if (st) {
+            const kE = document.getElementById('kpi-energy');
+            if (kE && typeof st.target_energy === 'number') kE.textContent = st.target_energy.toFixed(2);
+            const fadeLbl = document.getElementById('viz-fade-label');
+            const fadeSel = document.getElementById('fade');
+            const styleSel = document.getElementById('transition-style');
+            if (fadeLbl && fadeSel && styleSel) {
+              fadeLbl.textContent = `${fadeSel.value} · ${styleSel.value}`;
+            }
+            const barsEl = document.getElementById('score-bars');
+            if (barsEl && Array.isArray(st.provisional_queue)) {
+              barsEl.innerHTML = st.provisional_queue.slice(0, 5).map(t => {
+                const b = t.score_breakdown || {};
+                const pW = Math.max(0, (b.preference || 0) * 42);
+                const cW = Math.max(0, (b.context || 0) * 30);
+                const mW = Math.max(0, (b.transition || 0) * 14);
+                const nW = Math.max(0, (b.novelty || 0) * 14);
+                const compatTag = typeof t.compatibility_score === 'number' ? ` · CLAP ${t.compatibility_score.toFixed(2)}` : '';
+                return `<div class="score-bar-row">
+                  <div class="score-bar-label"><span>${t.title}${t.artist ? ' — ' + t.artist : ''}</span><span>${(t.total_score || 0).toFixed(3)}${compatTag}</span></div>
+                  <div class="score-bar-track">
+                    <div class="seg-pref" style="width:${pW.toFixed(1)}%"></div>
+                    <div class="seg-ctx" style="width:${cW.toFixed(1)}%"></div>
+                    <div class="seg-compat" style="width:${mW.toFixed(1)}%"></div>
+                    <div class="seg-nov" style="width:${nW.toFixed(1)}%"></div>
+                  </div>
+                </div>`;
+              }).join('');
+            }
+          }
+        } catch {}
+      }
+      setInterval(updateDevVisuals, 3000);
+      if (tabDev) tabDev.addEventListener('click', updateDevVisuals);
+      if (tabSplit) tabSplit.addEventListener('click', updateDevVisuals);
     })();
   </script>
 </body>
