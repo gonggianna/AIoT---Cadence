@@ -7,6 +7,7 @@ const http = require('http');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { exec } = require('child_process');
 const Core = require('./core.js');
 const { CadenceRecommender } = require('./recommender.js');
 
@@ -523,6 +524,29 @@ function createCadenceServer(options = {}) {
           outcome: 'scheduled'
         });
         return sendJson(res, 200, { accepted: true, crossfade_command: cmd, state: stateAfter });
+      } catch (err) {
+        return sendJson(res, 400, { accepted: false, error: err.message });
+      }
+    }
+
+    if (req.method === 'POST' && pathname === '/system-shutdown') {
+      try {
+        const body = await readJsonBody(req);
+        if (!body || body.confirm !== true) {
+          return sendJson(res, 400, { accepted: false, error: 'Missing confirm: true' });
+        }
+        if (os.platform() !== 'linux') {
+          return sendJson(res, 400, { accepted: false, error: 'Safe shutdown is only enabled on Raspberry Pi (Linux).' });
+        }
+        recordServerLog({ action: 'system_shutdown_requested', outcome: 'scheduled' });
+        sendJson(res, 200, {
+          accepted: true,
+          message: 'Raspberry Pi is shutting down safely. Wait until the green LED turns off for 5 seconds before unplugging USB-C power.'
+        });
+        setTimeout(() => {
+          exec('sudo shutdown -h now', () => {});
+        }, 400);
+        return;
       } catch (err) {
         return sendJson(res, 400, { accepted: false, error: err.message });
       }

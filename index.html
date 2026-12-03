@@ -956,6 +956,15 @@
         <h2 class="card-title">Playback &amp; Handshake Event Log</h2>
         <pre id="logs">Waiting for events...</pre>
       </section>
+
+      <section class="card">
+        <h2 class="card-title">Raspberry Pi Power Control</h2>
+        <p class="muted">Safely halt Linux before unplugging USB-C power to protect the 64 GB microSD card.</p>
+        <div class="dev-actions" style="margin-top: 4px;">
+          <button type="button" id="pi-shutdown-btn" class="btn-primary">⏻ Safe Shutdown Raspberry Pi</button>
+        </div>
+        <p id="pi-shutdown-status" class="muted" style="margin-top: 8px;"></p>
+      </section>
     </section>
     </div>
   </div>
@@ -1130,6 +1139,31 @@
       setInterval(updateDevVisuals, 3000);
       if (tabDev) tabDev.addEventListener('click', updateDevVisuals);
       if (tabSplit) tabSplit.addEventListener('click', updateDevVisuals);
+
+      // Safe Raspberry Pi shutdown button with confirmation
+      const shutdownBtn = document.getElementById('pi-shutdown-btn');
+      const shutdownStatus = document.getElementById('pi-shutdown-status');
+      if (shutdownBtn) {
+        shutdownBtn.onclick = async () => {
+          if (!window.confirm('Safely shut down Raspberry Pi 4B now?\n\nWait until the green LED stays off for 5 seconds before unplugging power.')) {
+            return;
+          }
+          shutdownBtn.disabled = true;
+          if (shutdownStatus) shutdownStatus.textContent = 'Sending safe shutdown command to Raspberry Pi...';
+          try {
+            const resp = await fetch('/system-shutdown', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ confirm: true })
+            });
+            const data = await resp.json();
+            if (shutdownStatus) shutdownStatus.textContent = data.message || data.error || 'Shutdown command sent.';
+          } catch (err) {
+            if (shutdownStatus) shutdownStatus.textContent = 'Error: ' + err.message;
+            shutdownBtn.disabled = false;
+          }
+        };
+      }
     })();
   </script>
 </body>
