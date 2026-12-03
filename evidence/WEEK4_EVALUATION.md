@@ -1,6 +1,6 @@
 # Cadence Week 4 Automated Reliability & Evaluation Report (Member C)
 
-Generated: 2026-12-03T05:37:23.140Z
+Generated: 2026-12-03T06:38:54.633Z
 
 > **Verification boundary:** These metrics come from automated in-process simulation of `CadenceRecommender` against ordered `context_update.schema.json` fixtures. Physical speaker/headphone listening, browser MediaRecorder export, and live wearable filming must still be verified on the demo laptop.
 
@@ -11,7 +11,7 @@ Generated: 2026-12-03T05:37:23.140Z
 | Repeated stable runs | 10 (50 updates) | Repeated multi-profile runs |
 | False-positive crossfades | 0 | 0 |
 | Stale/null sensor frames handled gracefully | 10 | All handled without crash or fade |
-| Queue revisions during stable runs | 5 | Minimal churn |
+| Queue revisions during stable runs | 20 | Minimal churn |
 
 ## 2. Confirmed Transition & Retry Deduplication Reliability
 
@@ -23,7 +23,7 @@ Generated: 2026-12-03T05:37:23.140Z
 | Duplicate (session_id, event_id) retries suppressed | 10 |
 | Auto-selected sudden fades (3000 ms) | 10 |
 | Auto-selected gradual fades (10000 ms) | 10 |
-| Recommender decision latency (mean / p95) | 0.043 ms / 0.28 ms |
+| Recommender decision latency (mean / p95) | 0.06 ms / 0.284 ms |
 
 ## 3. Two-User Contrasting Profile Check (Comparable Context)
 

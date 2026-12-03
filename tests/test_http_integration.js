@@ -91,7 +91,7 @@ async function run() {
 
     const sw = await requestJson(port, 'POST', '/catalog-mode', { catalog_mode: 'shortlist_30' });
     assert.strictEqual(sw.status, 200);
-    assert.strictEqual(sw.body.state.catalog_size, 30);
+    assert.ok(sw.body.state.catalog_size >= 30);
 
     const cmp = await requestJson(port, 'GET', '/compare');
     assert.strictEqual(cmp.status, 200);

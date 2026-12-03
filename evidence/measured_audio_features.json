@@ -1,6 +1,6 @@
 {
-  "tracks_analyzed": 30,
-  "total_elapsed_s": 13.11,
+  "tracks_analyzed": 98,
+  "total_elapsed_s": 34.75,
   "workers": 4,
   "features": [
     {
@@ -9,8 +9,8 @@
       "measured_rms": 0.2362,
       "spectral_centroid_hz": 2459.2,
       "zero_crossing_rate": 0.099,
-      "elapsed_s": 4.06,
-      "measured_energy": 0.587
+      "elapsed_s": 1.6,
+      "measured_energy": 0.502
     },
     {
       "id": "shortlist_02",
@@ -18,8 +18,8 @@
       "measured_rms": 0.3772,
       "spectral_centroid_hz": 1885.5,
       "zero_crossing_rate": 0.0616,
-      "elapsed_s": 4.06,
-      "measured_energy": 0.656
+      "elapsed_s": 1.6,
+      "measured_energy": 0.614
     },
     {
       "id": "shortlist_03",
@@ -27,8 +27,8 @@
       "measured_rms": 0.1737,
       "spectral_centroid_hz": 1574.1,
       "zero_crossing_rate": 0.0547,
-      "elapsed_s": 4.05,
-      "measured_energy": 0.327
+      "elapsed_s": 1.55,
+      "measured_energy": 0.373
     },
     {
       "id": "shortlist_04",
@@ -36,8 +36,8 @@
       "measured_rms": 0.1306,
       "spectral_centroid_hz": 2161.3,
       "zero_crossing_rate": 0.0803,
-      "elapsed_s": 4.05,
-      "measured_energy": 0.389
+      "elapsed_s": 1.58,
+      "measured_energy": 0.367
     },
     {
       "id": "shortlist_05",
@@ -45,8 +45,8 @@
       "measured_rms": 0.2199,
       "spectral_centroid_hz": 1398.3,
       "zero_crossing_rate": 0.0545,
-      "elapsed_s": 1.45,
-      "measured_energy": 0.352
+      "elapsed_s": 1.48,
+      "measured_energy": 0.41
     },
     {
       "id": "shortlist_06",
@@ -54,8 +54,8 @@
       "measured_rms": 0.2042,
       "spectral_centroid_hz": 1687.9,
       "zero_crossing_rate": 0.0651,
-      "elapsed_s": 1.39,
-      "measured_energy": 0.39
+      "elapsed_s": 1.44,
+      "measured_energy": 0.414
     },
     {
       "id": "shortlist_07",
@@ -63,8 +63,8 @@
       "measured_rms": 0.2353,
       "spectral_centroid_hz": 1963.3,
       "zero_crossing_rate": 0.054,
-      "elapsed_s": 1.46,
-      "measured_energy": 0.486
+      "elapsed_s": 1.48,
+      "measured_energy": 0.466
     },
     {
       "id": "shortlist_08",
@@ -72,8 +72,8 @@
       "measured_rms": 0.2238,
       "spectral_centroid_hz": 2019.6,
       "zero_crossing_rate": 0.0922,
-      "elapsed_s": 1.48,
-      "measured_energy": 0.482
+      "elapsed_s": 1.45,
+      "measured_energy": 0.458
     },
     {
       "id": "shortlist_09",
@@ -81,8 +81,8 @@
       "measured_rms": 0.335,
       "spectral_centroid_hz": 1598.4,
       "zero_crossing_rate": 0.0509,
-      "elapsed_s": 1.37,
-      "measured_energy": 0.543
+      "elapsed_s": 1.4,
+      "measured_energy": 0.548
     },
     {
       "id": "shortlist_10",
@@ -90,8 +90,8 @@
       "measured_rms": 0.2466,
       "spectral_centroid_hz": 1716.7,
       "zero_crossing_rate": 0.0593,
-      "elapsed_s": 1.44,
-      "measured_energy": 0.451
+      "elapsed_s": 1.41,
+      "measured_energy": 0.461
     },
     {
       "id": "shortlist_11",
@@ -99,8 +99,8 @@
       "measured_rms": 0.1267,
       "spectral_centroid_hz": 2308.2,
       "zero_crossing_rate": 0.0893,
-      "elapsed_s": 1.41,
-      "measured_energy": 0.413
+      "elapsed_s": 1.38,
+      "measured_energy": 0.373
     },
     {
       "id": "shortlist_12",
@@ -108,8 +108,8 @@
       "measured_rms": 0.3861,
       "spectral_centroid_hz": 2126.3,
       "zero_crossing_rate": 0.0686,
-      "elapsed_s": 1.4,
-      "measured_energy": 0.716
+      "elapsed_s": 1.41,
+      "measured_energy": 0.64
     },
     {
       "id": "shortlist_13",
@@ -117,8 +117,8 @@
       "measured_rms": 0.202,
       "spectral_centroid_hz": 1680.1,
       "zero_crossing_rate": 0.0624,
-      "elapsed_s": 1.38,
-      "measured_energy": 0.385
+      "elapsed_s": 1.39,
+      "measured_energy": 0.411
     },
     {
       "id": "shortlist_14",
@@ -126,8 +126,8 @@
       "measured_rms": 0.0654,
       "spectral_centroid_hz": 1834.6,
       "zero_crossing_rate": 0.0544,
-      "elapsed_s": 1.33,
-      "measured_energy": 0.238
+      "elapsed_s": 1.43,
+      "measured_energy": 0.274
     },
     {
       "id": "shortlist_15",
@@ -135,8 +135,8 @@
       "measured_rms": 0.123,
       "spectral_centroid_hz": 1689.9,
       "zero_crossing_rate": 0.0506,
-      "elapsed_s": 1.44,
-      "measured_energy": 0.284
+      "elapsed_s": 1.48,
+      "measured_energy": 0.326
     },
     {
       "id": "shortlist_16",
@@ -144,8 +144,8 @@
       "measured_rms": 0.367,
       "spectral_centroid_hz": 2132.1,
       "zero_crossing_rate": 0.0808,
-      "elapsed_s": 1.43,
-      "measured_energy": 0.692
+      "elapsed_s": 1.47,
+      "measured_energy": 0.62
     },
     {
       "id": "shortlist_17",
@@ -153,8 +153,8 @@
       "measured_rms": 0.1477,
       "spectral_centroid_hz": 1847.1,
       "zero_crossing_rate": 0.0704,
-      "elapsed_s": 1.45,
-      "measured_energy": 0.348
+      "elapsed_s": 1.36,
+      "measured_energy": 0.364
     },
     {
       "id": "shortlist_18",
@@ -162,8 +162,8 @@
       "measured_rms": 0.1082,
       "spectral_centroid_hz": 1957.6,
       "zero_crossing_rate": 0.069,
-      "elapsed_s": 1.29,
-      "measured_energy": 0.319
+      "elapsed_s": 1.44,
+      "measured_energy": 0.329
     },
     {
       "id": "shortlist_19",
@@ -171,8 +171,8 @@
       "measured_rms": 0.351,
       "spectral_centroid_hz": 2182.0,
       "zero_crossing_rate": 0.0863,
-      "elapsed_s": 1.35,
-      "measured_energy": 0.681
+      "elapsed_s": 1.39,
+      "measured_energy": 0.606
     },
     {
       "id": "shortlist_20",
@@ -180,8 +180,8 @@
       "measured_rms": 0.3842,
       "spectral_centroid_hz": 1673.6,
       "zero_crossing_rate": 0.0595,
-      "elapsed_s": 1.36,
-      "measured_energy": 0.622
+      "elapsed_s": 1.39,
+      "measured_energy": 0.607
     },
     {
       "id": "shortlist_21",
@@ -190,7 +190,7 @@
       "spectral_centroid_hz": 2354.2,
       "zero_crossing_rate": 0.1009,
       "elapsed_s": 1.44,
-      "measured_energy": 0.71
+      "measured_energy": 0.614
     },
     {
       "id": "shortlist_22",
@@ -198,8 +198,8 @@
       "measured_rms": 0.4444,
       "spectral_centroid_hz": 2311.9,
       "zero_crossing_rate": 0.0832,
-      "elapsed_s": 1.38,
-      "measured_energy": 0.829
+      "elapsed_s": 1.41,
+      "measured_energy": 0.716
     },
     {
       "id": "shortlist_23",
@@ -207,8 +207,8 @@
       "measured_rms": 0.3415,
       "spectral_centroid_hz": 2100.2,
       "zero_crossing_rate": 0.0799,
-      "elapsed_s": 1.3,
-      "measured_energy": 0.652
+      "elapsed_s": 1.4,
+      "measured_energy": 0.59
     },
     {
       "id": "shortlist_24",
@@ -216,8 +216,8 @@
       "measured_rms": 0.4632,
       "spectral_centroid_hz": 2781.3,
       "zero_crossing_rate": 0.0879,
-      "elapsed_s": 1.34,
-      "measured_energy": 0.948
+      "elapsed_s": 1.42,
+      "measured_energy": 0.769
     },
     {
       "id": "shortlist_25",
@@ -225,8 +225,8 @@
       "measured_rms": 0.4138,
       "spectral_centroid_hz": 2789.3,
       "zero_crossing_rate": 0.1303,
-      "elapsed_s": 1.44,
-      "measured_energy": 0.885
+      "elapsed_s": 1.34,
+      "measured_energy": 0.717
     },
     {
       "id": "shortlist_26",
@@ -234,8 +234,8 @@
       "measured_rms": 0.1807,
       "spectral_centroid_hz": 2209.7,
       "zero_crossing_rate": 0.112,
-      "elapsed_s": 1.34,
-      "measured_energy": 0.464
+      "elapsed_s": 1.35,
+      "measured_energy": 0.425
     },
     {
       "id": "shortlist_27",
@@ -244,7 +244,7 @@
       "spectral_centroid_hz": 2372.8,
       "zero_crossing_rate": 0.0969,
       "elapsed_s": 1.37,
-      "measured_energy": 0.857
+      "measured_energy": 0.733
     },
     {
       "id": "shortlist_28",
@@ -252,8 +252,8 @@
       "measured_rms": 0.3419,
       "spectral_centroid_hz": 1849.3,
       "zero_crossing_rate": 0.0656,
-      "elapsed_s": 1.37,
-      "measured_energy": 0.602
+      "elapsed_s": 1.35,
+      "measured_energy": 0.573
     },
     {
       "id": "shortlist_29",
@@ -261,8 +261,8 @@
       "measured_rms": 0.3183,
       "spectral_centroid_hz": 2492.5,
       "zero_crossing_rate": 0.1004,
-      "elapsed_s": 0.73,
-      "measured_energy": 0.701
+      "elapsed_s": 1.3,
+      "measured_energy": 0.593
     },
     {
       "id": "shortlist_30",
@@ -270,8 +270,620 @@
       "measured_rms": 0.3317,
       "spectral_centroid_hz": 2599.9,
       "zero_crossing_rate": 0.1074,
+      "elapsed_s": 1.47,
+      "measured_energy": 0.615
+    },
+    {
+      "id": "shortlist_31",
+      "measured_bpm": 110.0,
+      "measured_rms": 0.1347,
+      "spectral_centroid_hz": 1670.9,
+      "zero_crossing_rate": 0.0604,
+      "elapsed_s": 1.41,
+      "measured_energy": 0.337
+    },
+    {
+      "id": "shortlist_32",
+      "measured_bpm": 90.0,
+      "measured_rms": 0.0938,
+      "spectral_centroid_hz": 1464.1,
+      "zero_crossing_rate": 0.0536,
+      "elapsed_s": 1.41,
+      "measured_energy": 0.279
+    },
+    {
+      "id": "shortlist_33",
+      "measured_bpm": 128.0,
+      "measured_rms": 0.2601,
+      "spectral_centroid_hz": 1655.1,
+      "zero_crossing_rate": 0.0685,
+      "elapsed_s": 1.28,
+      "measured_energy": 0.471
+    },
+    {
+      "id": "shortlist_34",
+      "measured_bpm": 90.0,
+      "measured_rms": 0.1139,
+      "spectral_centroid_hz": 1646.8,
+      "zero_crossing_rate": 0.0612,
+      "elapsed_s": 1.38,
+      "measured_energy": 0.313
+    },
+    {
+      "id": "shortlist_35",
+      "measured_bpm": 90.0,
+      "measured_rms": 0.1031,
+      "spectral_centroid_hz": 1639.0,
+      "zero_crossing_rate": 0.0597,
+      "elapsed_s": 1.53,
+      "measured_energy": 0.301
+    },
+    {
+      "id": "shortlist_36",
+      "measured_bpm": 128.0,
+      "measured_rms": 0.1133,
+      "spectral_centroid_hz": 1860.7,
+      "zero_crossing_rate": 0.0545,
+      "elapsed_s": 1.5,
+      "measured_energy": 0.328
+    },
+    {
+      "id": "shortlist_37",
+      "measured_bpm": 87.0,
+      "measured_rms": 0.2921,
+      "spectral_centroid_hz": 1659.6,
+      "zero_crossing_rate": 0.0471,
+      "elapsed_s": 1.39,
+      "measured_energy": 0.506
+    },
+    {
+      "id": "shortlist_38",
+      "measured_bpm": 134.0,
+      "measured_rms": 0.163,
+      "spectral_centroid_hz": 1365.6,
+      "zero_crossing_rate": 0.0559,
+      "elapsed_s": 1.29,
+      "measured_energy": 0.346
+    },
+    {
+      "id": "shortlist_39",
+      "measured_bpm": 123.0,
+      "measured_rms": 0.0028,
+      "spectral_centroid_hz": 2408.3,
+      "zero_crossing_rate": 0.1309,
+      "elapsed_s": 1.4,
+      "measured_energy": 0.247
+    },
+    {
+      "id": "shortlist_40",
+      "measured_bpm": 114.0,
+      "measured_rms": 0.0996,
+      "spectral_centroid_hz": 1243.8,
+      "zero_crossing_rate": 0.0418,
+      "elapsed_s": 1.34,
+      "measured_energy": 0.27
+    },
+    {
+      "id": "shortlist_41",
+      "measured_bpm": 76.0,
+      "measured_rms": 0.112,
+      "spectral_centroid_hz": 1614.8,
+      "zero_crossing_rate": 0.0677,
+      "elapsed_s": 1.42,
+      "measured_energy": 0.309
+    },
+    {
+      "id": "shortlist_42",
+      "measured_bpm": 114.0,
+      "measured_rms": 0.2716,
+      "spectral_centroid_hz": 1087.5,
+      "zero_crossing_rate": 0.0323,
+      "elapsed_s": 1.34,
+      "measured_energy": 0.444
+    },
+    {
+      "id": "shortlist_43",
+      "measured_bpm": 85.0,
+      "measured_rms": 0.1678,
+      "spectral_centroid_hz": 1325.4,
+      "zero_crossing_rate": 0.0533,
+      "elapsed_s": 1.47,
+      "measured_energy": 0.349
+    },
+    {
+      "id": "shortlist_44",
+      "measured_bpm": 76.0,
+      "measured_rms": 0.1228,
+      "spectral_centroid_hz": 1676.9,
+      "zero_crossing_rate": 0.0579,
+      "elapsed_s": 1.3,
+      "measured_energy": 0.325
+    },
+    {
+      "id": "shortlist_45",
+      "measured_bpm": 106.0,
+      "measured_rms": 0.2387,
+      "spectral_centroid_hz": 1367.3,
+      "zero_crossing_rate": 0.0427,
+      "elapsed_s": 1.39,
+      "measured_energy": 0.428
+    },
+    {
+      "id": "shortlist_46",
+      "measured_bpm": 93.0,
+      "measured_rms": 0.485,
+      "spectral_centroid_hz": 1345.0,
+      "zero_crossing_rate": 0.0484,
+      "elapsed_s": 1.32,
+      "measured_energy": 0.692
+    },
+    {
+      "id": "shortlist_47",
+      "measured_bpm": 93.0,
+      "measured_rms": 0.4556,
+      "spectral_centroid_hz": 1678.1,
+      "zero_crossing_rate": 0.0325,
+      "elapsed_s": 1.36,
+      "measured_energy": 0.684
+    },
+    {
+      "id": "shortlist_48",
+      "measured_bpm": 128.0,
+      "measured_rms": 0.3057,
+      "spectral_centroid_hz": 1392.6,
+      "zero_crossing_rate": 0.0505,
+      "elapsed_s": 1.31,
+      "measured_energy": 0.502
+    },
+    {
+      "id": "shortlist_49",
+      "measured_bpm": 154.0,
+      "measured_rms": 0.3181,
+      "spectral_centroid_hz": 1689.4,
+      "zero_crossing_rate": 0.0634,
+      "elapsed_s": 1.34,
+      "measured_energy": 0.536
+    },
+    {
+      "id": "shortlist_50",
+      "measured_bpm": 81.0,
+      "measured_rms": 0.3303,
+      "spectral_centroid_hz": 2123.6,
+      "zero_crossing_rate": 0.0716,
+      "elapsed_s": 1.25,
+      "measured_energy": 0.58
+    },
+    {
+      "id": "shortlist_51",
+      "measured_bpm": 90.0,
+      "measured_rms": 0.1118,
+      "spectral_centroid_hz": 1823.0,
+      "zero_crossing_rate": 0.0671,
+      "elapsed_s": 1.21,
+      "measured_energy": 0.323
+    },
+    {
+      "id": "shortlist_52",
+      "measured_bpm": 128.0,
+      "measured_rms": 0.0942,
+      "spectral_centroid_hz": 1282.5,
+      "zero_crossing_rate": 0.0499,
+      "elapsed_s": 1.42,
+      "measured_energy": 0.266
+    },
+    {
+      "id": "shortlist_53",
+      "measured_bpm": 163.0,
+      "measured_rms": 0.0755,
+      "spectral_centroid_hz": 1498.9,
+      "zero_crossing_rate": 0.0562,
+      "elapsed_s": 1.23,
+      "measured_energy": 0.261
+    },
+    {
+      "id": "shortlist_54",
+      "measured_bpm": 140.0,
+      "measured_rms": 0.1879,
+      "spectral_centroid_hz": 2171.9,
+      "zero_crossing_rate": 0.0827,
+      "elapsed_s": 1.4,
+      "measured_energy": 0.43
+    },
+    {
+      "id": "shortlist_55",
+      "measured_bpm": 163.0,
+      "measured_rms": 0.0884,
+      "spectral_centroid_hz": 5022.4,
+      "zero_crossing_rate": 0.4287,
+      "elapsed_s": 1.3,
+      "measured_energy": 0.522
+    },
+    {
+      "id": "shortlist_56",
+      "measured_bpm": 102.0,
+      "measured_rms": 0.2631,
+      "spectral_centroid_hz": 2092.4,
+      "zero_crossing_rate": 0.072,
+      "elapsed_s": 1.43,
+      "measured_energy": 0.505
+    },
+    {
+      "id": "shortlist_57",
+      "measured_bpm": 87.0,
+      "measured_rms": 0.3773,
+      "spectral_centroid_hz": 1653.8,
+      "zero_crossing_rate": 0.0559,
+      "elapsed_s": 1.49,
+      "measured_energy": 0.598
+    },
+    {
+      "id": "shortlist_58",
+      "measured_bpm": 128.0,
+      "measured_rms": 0.2861,
+      "spectral_centroid_hz": 1710.8,
+      "zero_crossing_rate": 0.0439,
+      "elapsed_s": 1.41,
+      "measured_energy": 0.503
+    },
+    {
+      "id": "shortlist_59",
+      "measured_bpm": 87.0,
+      "measured_rms": 0.3933,
+      "spectral_centroid_hz": 2456.1,
+      "zero_crossing_rate": 0.0887,
+      "elapsed_s": 1.28,
+      "measured_energy": 0.671
+    },
+    {
+      "id": "shortlist_60",
+      "measured_bpm": 90.0,
+      "measured_rms": 0.2983,
+      "spectral_centroid_hz": 2077.7,
+      "zero_crossing_rate": 0.0884,
+      "elapsed_s": 1.33,
+      "measured_energy": 0.542
+    },
+    {
+      "id": "shortlist_61",
+      "measured_bpm": 87.0,
+      "measured_rms": 0.2689,
+      "spectral_centroid_hz": 1826.4,
+      "zero_crossing_rate": 0.0833,
+      "elapsed_s": 1.41,
+      "measured_energy": 0.493
+    },
+    {
+      "id": "shortlist_62",
+      "measured_bpm": 102.0,
+      "measured_rms": 0.2204,
+      "spectral_centroid_hz": 2409.0,
+      "zero_crossing_rate": 0.1081,
+      "elapsed_s": 1.5,
+      "measured_energy": 0.482
+    },
+    {
+      "id": "shortlist_63",
+      "measured_bpm": 78.0,
+      "measured_rms": 0.0845,
+      "spectral_centroid_hz": 1772.3,
+      "zero_crossing_rate": 0.0692,
+      "elapsed_s": 1.5,
+      "measured_energy": 0.29
+    },
+    {
+      "id": "shortlist_64",
+      "measured_bpm": 128.0,
+      "measured_rms": 0.2326,
+      "spectral_centroid_hz": 1390.5,
+      "zero_crossing_rate": 0.045,
+      "elapsed_s": 1.15,
+      "measured_energy": 0.423
+    },
+    {
+      "id": "shortlist_65",
+      "measured_bpm": 102.0,
+      "measured_rms": 0.1442,
+      "spectral_centroid_hz": 2300.8,
+      "zero_crossing_rate": 0.0859,
+      "elapsed_s": 1.43,
+      "measured_energy": 0.392
+    },
+    {
+      "id": "shortlist_66",
+      "measured_bpm": 114.0,
+      "measured_rms": 0.3457,
+      "spectral_centroid_hz": 1624.8,
+      "zero_crossing_rate": 0.0658,
+      "elapsed_s": 1.47,
+      "measured_energy": 0.562
+    },
+    {
+      "id": "shortlist_67",
+      "measured_bpm": 110.0,
+      "measured_rms": 0.3457,
+      "spectral_centroid_hz": 1703.5,
+      "zero_crossing_rate": 0.0542,
+      "elapsed_s": 1.37,
+      "measured_energy": 0.567
+    },
+    {
+      "id": "shortlist_68",
+      "measured_bpm": 72.0,
+      "measured_rms": 0.1547,
+      "spectral_centroid_hz": 1701.6,
+      "zero_crossing_rate": 0.053,
+      "elapsed_s": 1.4,
+      "measured_energy": 0.361
+    },
+    {
+      "id": "shortlist_69",
+      "measured_bpm": 90.0,
+      "measured_rms": 0.3449,
+      "spectral_centroid_hz": 2135.3,
+      "zero_crossing_rate": 0.0788,
+      "elapsed_s": 1.35,
+      "measured_energy": 0.597
+    },
+    {
+      "id": "shortlist_70",
+      "measured_bpm": 114.0,
+      "measured_rms": 0.2258,
+      "spectral_centroid_hz": 2013.9,
+      "zero_crossing_rate": 0.0686,
+      "elapsed_s": 1.31,
+      "measured_energy": 0.46
+    },
+    {
+      "id": "shortlist_71",
+      "measured_bpm": 73.0,
+      "measured_rms": 0.4627,
+      "spectral_centroid_hz": 2304.9,
+      "zero_crossing_rate": 0.0978,
+      "elapsed_s": 1.43,
+      "measured_energy": 0.736
+    },
+    {
+      "id": "shortlist_72",
+      "measured_bpm": 93.0,
+      "measured_rms": 0.337,
+      "spectral_centroid_hz": 2362.5,
+      "zero_crossing_rate": 0.096,
+      "elapsed_s": 1.44,
+      "measured_energy": 0.604
+    },
+    {
+      "id": "shortlist_73",
+      "measured_bpm": 163.0,
+      "measured_rms": 0.0611,
+      "spectral_centroid_hz": 1027.0,
+      "zero_crossing_rate": 0.041,
+      "elapsed_s": 1.51,
+      "measured_energy": 0.213
+    },
+    {
+      "id": "shortlist_74",
+      "measured_bpm": 99.0,
+      "measured_rms": 0.3814,
+      "spectral_centroid_hz": 2199.3,
+      "zero_crossing_rate": 0.0852,
+      "elapsed_s": 1.47,
+      "measured_energy": 0.64
+    },
+    {
+      "id": "shortlist_76",
+      "measured_bpm": 114.0,
+      "measured_rms": 0.1148,
+      "spectral_centroid_hz": 1306.0,
+      "zero_crossing_rate": 0.0353,
+      "elapsed_s": 1.39,
+      "measured_energy": 0.29
+    },
+    {
+      "id": "shortlist_77",
+      "measured_bpm": 106.0,
+      "measured_rms": 0.2312,
+      "spectral_centroid_hz": 2981.2,
+      "zero_crossing_rate": 0.1184,
+      "elapsed_s": 1.32,
+      "measured_energy": 0.533
+    },
+    {
+      "id": "shortlist_78",
+      "measured_bpm": 81.0,
+      "measured_rms": 0.4064,
+      "spectral_centroid_hz": 2248.9,
+      "zero_crossing_rate": 0.0678,
+      "elapsed_s": 1.53,
+      "measured_energy": 0.671
+    },
+    {
+      "id": "shortlist_80",
+      "measured_bpm": 85.0,
+      "measured_rms": 0.4621,
+      "spectral_centroid_hz": 2439.3,
+      "zero_crossing_rate": 0.0902,
+      "elapsed_s": 1.51,
+      "measured_energy": 0.744
+    },
+    {
+      "id": "shortlist_81",
+      "measured_bpm": 154.0,
+      "measured_rms": 0.0708,
+      "spectral_centroid_hz": 1860.3,
+      "zero_crossing_rate": 0.0719,
+      "elapsed_s": 1.4,
+      "measured_energy": 0.282
+    },
+    {
+      "id": "shortlist_82",
+      "measured_bpm": 72.0,
+      "measured_rms": 0.2939,
+      "spectral_centroid_hz": 2194.8,
+      "zero_crossing_rate": 0.0857,
+      "elapsed_s": 1.36,
+      "measured_energy": 0.546
+    },
+    {
+      "id": "shortlist_83",
+      "measured_bpm": 123.0,
+      "measured_rms": 0.0908,
+      "spectral_centroid_hz": 2650.3,
+      "zero_crossing_rate": 0.0934,
+      "elapsed_s": 1.56,
+      "measured_energy": 0.359
+    },
+    {
+      "id": "shortlist_84",
+      "measured_bpm": 87.0,
+      "measured_rms": 0.2876,
+      "spectral_centroid_hz": 1871.2,
+      "zero_crossing_rate": 0.0689,
+      "elapsed_s": 1.5,
+      "measured_energy": 0.516
+    },
+    {
+      "id": "shortlist_85",
+      "measured_bpm": 110.0,
+      "measured_rms": 0.2037,
+      "spectral_centroid_hz": 2015.1,
+      "zero_crossing_rate": 0.0988,
+      "elapsed_s": 1.53,
+      "measured_energy": 0.436
+    },
+    {
+      "id": "shortlist_86",
+      "measured_bpm": 110.0,
+      "measured_rms": 0.2842,
+      "spectral_centroid_hz": 1338.3,
+      "zero_crossing_rate": 0.0736,
+      "elapsed_s": 1.51,
+      "measured_energy": 0.475
+    },
+    {
+      "id": "shortlist_87",
+      "measured_bpm": 140.0,
+      "measured_rms": 0.1317,
+      "spectral_centroid_hz": 2300.9,
+      "zero_crossing_rate": 0.0886,
+      "elapsed_s": 1.56,
+      "measured_energy": 0.378
+    },
+    {
+      "id": "shortlist_88",
+      "measured_bpm": 99.0,
+      "measured_rms": 0.1374,
+      "spectral_centroid_hz": 2611.3,
+      "zero_crossing_rate": 0.0988,
+      "elapsed_s": 1.51,
+      "measured_energy": 0.406
+    },
+    {
+      "id": "shortlist_89",
+      "measured_bpm": 90.0,
+      "measured_rms": 0.065,
+      "spectral_centroid_hz": 2129.9,
+      "zero_crossing_rate": 0.0912,
+      "elapsed_s": 1.49,
+      "measured_energy": 0.294
+    },
+    {
+      "id": "shortlist_90",
+      "measured_bpm": 123.0,
+      "measured_rms": 0.3411,
+      "spectral_centroid_hz": 2408.1,
+      "zero_crossing_rate": 0.0986,
+      "elapsed_s": 1.52,
+      "measured_energy": 0.612
+    },
+    {
+      "id": "shortlist_91",
+      "measured_bpm": 118.0,
+      "measured_rms": 0.2087,
+      "spectral_centroid_hz": 2125.2,
+      "zero_crossing_rate": 0.0839,
+      "elapsed_s": 1.53,
+      "measured_energy": 0.449
+    },
+    {
+      "id": "shortlist_92",
+      "measured_bpm": 134.0,
+      "measured_rms": 0.084,
+      "spectral_centroid_hz": 1865.7,
+      "zero_crossing_rate": 0.0849,
+      "elapsed_s": 1.39,
+      "measured_energy": 0.296
+    },
+    {
+      "id": "shortlist_93",
+      "measured_bpm": 147.0,
+      "measured_rms": 0.4733,
+      "spectral_centroid_hz": 2787.5,
+      "zero_crossing_rate": 0.125,
+      "elapsed_s": 1.54,
+      "measured_energy": 0.781
+    },
+    {
+      "id": "shortlist_94",
+      "measured_bpm": 154.0,
+      "measured_rms": 0.4144,
+      "spectral_centroid_hz": 2227.7,
+      "zero_crossing_rate": 0.0894,
+      "elapsed_s": 1.57,
+      "measured_energy": 0.678
+    },
+    {
+      "id": "shortlist_95",
+      "measured_bpm": 128.0,
+      "measured_rms": 0.3667,
+      "spectral_centroid_hz": 2450.6,
+      "zero_crossing_rate": 0.1172,
+      "elapsed_s": 1.44,
+      "measured_energy": 0.642
+    },
+    {
+      "id": "shortlist_96",
+      "measured_bpm": 123.0,
+      "measured_rms": 0.0797,
+      "spectral_centroid_hz": 2727.8,
+      "zero_crossing_rate": 0.1304,
+      "elapsed_s": 1.44,
+      "measured_energy": 0.352
+    },
+    {
+      "id": "shortlist_97",
+      "measured_bpm": 118.0,
+      "measured_rms": 0.4008,
+      "spectral_centroid_hz": 2646.3,
+      "zero_crossing_rate": 0.0906,
+      "elapsed_s": 1.43,
+      "measured_energy": 0.693
+    },
+    {
+      "id": "shortlist_98",
+      "measured_bpm": 83.0,
+      "measured_rms": 0.2796,
+      "spectral_centroid_hz": 2773.5,
+      "zero_crossing_rate": 0.1408,
+      "elapsed_s": 1.44,
+      "measured_energy": 0.571
+    },
+    {
+      "id": "shortlist_99",
+      "measured_bpm": 123.0,
+      "measured_rms": 0.0408,
+      "spectral_centroid_hz": 2526.1,
+      "zero_crossing_rate": 0.1314,
+      "elapsed_s": 0.71,
+      "measured_energy": 0.296
+    },
+    {
+      "id": "shortlist_100",
+      "measured_bpm": 73.0,
+      "measured_rms": 0.4382,
+      "spectral_centroid_hz": 2111.0,
+      "zero_crossing_rate": 0.0826,
       "elapsed_s": 0.7,
-      "measured_energy": 0.74
+      "measured_energy": 0.695
     }
   ]
 }
