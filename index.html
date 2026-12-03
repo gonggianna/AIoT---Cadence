@@ -1107,6 +1107,15 @@
           if (st) {
             const kE = document.getElementById('kpi-energy');
             if (kE && typeof st.target_energy === 'number') kE.textContent = st.target_energy.toFixed(2);
+            const ls = document.getElementById('learned-summary');
+            if (ls && st.learned) {
+              const l = st.learned;
+              const fmt = obj => {
+                const e = Object.entries(obj || {}).filter(([, v]) => Math.abs(v) > 0.0001);
+                return e.length ? e.map(([k, v]) => `${k}: ${v > 0 ? '+' : ''}${Number(v).toFixed(2)}`).join(', ') : 'none yet';
+              };
+              ls.textContent = `Likes: ${l.likes || 0} | Skips: ${l.skips || 0} | Energy bias: ${(l.energyBias || 0) >= 0 ? '+' : ''}${(l.energyBias || 0).toFixed(3)} | Style: [${fmt(l.styleDeltas)}] | Language: [${fmt(l.languageDeltas)}] | Genre: [${fmt(l.genreDeltas)}]`;
+            }
             const fadeLbl = document.getElementById('viz-fade-label');
             const fadeSel = document.getElementById('fade');
             const styleSel = document.getElementById('transition-style');

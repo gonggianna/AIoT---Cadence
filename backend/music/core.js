@@ -334,10 +334,12 @@
 
     // 4. Novelty / anti-repeat decay based on recent play history
     let noveltyFit = 1.0;
+    let recentCooldown = 0;
     const recIdx = recentTrackIds.indexOf(track.id);
     if (recIdx !== -1) {
       // Most recently played gets strongest penalty; decays over last 5 tracks
       noveltyFit = round4(clamp(0.25 + recIdx * 0.18, 0.25, 0.95));
+      recentCooldown = round4(Math.max(0, 0.22 - recIdx * 0.045));
     }
 
     // 5. Direct per-track Like/Skip feedback bias + extreme context-energy mismatch guard
@@ -351,7 +353,8 @@
       SCORE_WEIGHTS.transition * transitionFit +
       SCORE_WEIGHTS.novelty * noveltyFit +
       trackFeedback -
-      mismatchPenalty
+      mismatchPenalty -
+      recentCooldown
     );
 
     return {

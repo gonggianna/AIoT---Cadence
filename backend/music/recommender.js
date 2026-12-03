@@ -301,10 +301,10 @@
       const energyDiff = track.energy - this.lastTargetEnergy;
       learned.energyBias = Number(clamp(learned.energyBias + sign * lrEnergy * energyDiff, -0.22, 0.22).toFixed(4));
 
-      // Direct per-track boost/penalty
+      // Direct per-track boost/penalty (keep positive boost modest so Like generalizes to similar tracks instead of ping-ponging)
       const prevTrack = learned.trackDeltas[track.id] || 0;
-      const stepTrack = action === 'like' ? 0.14 : -0.24;
-      learned.trackDeltas[track.id] = Number(clamp(prevTrack + stepTrack, -0.45, 0.30).toFixed(4));
+      const stepTrack = action === 'like' ? 0.04 : -0.24;
+      learned.trackDeltas[track.id] = Number(clamp(prevTrack + stepTrack, -0.45, 0.08).toFixed(4));
 
       if (action === 'like') learned.likes += 1;
       else learned.skips += 1;
