@@ -166,6 +166,26 @@ function createCadenceServer(options = {}) {
   const playbackLogs = [];
   const serverLogs = [];
 
+  function chooseAutoTrackFadeMs(fromTrackId, toTrackId, explicitFadeMs) {
+    if (Number.isInteger(explicitFadeMs) && explicitFadeMs >= 1 && explicitFadeMs <= 30000) {
+      return explicitFadeMs;
+    }
+    if (recommender.fadeMode !== 'auto') {
+      return Number(recommender.fadeMode) || 3000;
+    }
+    const fromTrack = recommender.catalog.find(t => t.id === fromTrackId);
+    const toTrack = recommender.catalog.find(t => t.id === toTrackId);
+    const energyDelta = (fromTrack && toTrack)
+      ? Math.abs((toTrack.energy || 0.5) - (fromTrack.energy || 0.5))
+      : 0.35;
+    const compat = (compatibilityMatrix && fromTrackId && compatibilityMatrix[fromTrackId] && compatibilityMatrix[fromTrackId][toTrackId]);
+    // Big contrast -> crisp 3s transition; similar mood / high CLAP compatibility -> lush 10s blend
+    if (energyDelta >= 0.30 || (typeof compat === 'number' && compat < 0.65)) {
+      return 3000;
+    }
+    return 10000;
+  }
+
   function broadcast(eventName, payload) {
     const frame = `event: ${eventName}\ndata: ${JSON.stringify(payload)}\n\n`;
     for (const res of sseClients) {
@@ -273,11 +293,13 @@ function createCadenceServer(options = {}) {
               const data = JSON.parse(raw);
               if (proxyRes.statusCode === 200 && body.auto_play !== false && Array.isArray(data.top_matches) && data.top_matches.length) {
                 const topId = data.top_matches[0].id;
+                const prevId = recommender.currentTrackId;
+                const fadeMs = chooseAutoTrackFadeMs(prevId, topId, body.fade_ms);
                 const cmd = Core.validateCrossfadeCommand({
                   session_id: 'vibe-dj',
                   event_id: `vibe-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
                   to_track_id: topId,
-                  fade_ms: 3000
+                  fade_ms: fadeMs
                 }, recommender.catalog);
                 recommender.currentTrackId = topId;
                 recommender.reviseQueue();
@@ -477,9 +499,7 @@ function createCadenceServer(options = {}) {
         if (!targetId) {
           return sendJson(res, 400, { accepted: false, error: 'No candidate track available in queue' });
         }
-        const fadeMs = Number.isInteger(body.fade_ms) && body.fade_ms >= 1 && body.fade_ms <= 30000
-          ? body.fade_ms
-          : 3000;
+        const fadeMs = chooseAutoTrackFadeMs(stateBefore.current_track_id, targetId, body.fade_ms);
         const cmd = Core.validateCrossfadeCommand({
           session_id: 'manual-control',
           event_id: `manual-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,

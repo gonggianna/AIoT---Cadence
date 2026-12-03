@@ -963,12 +963,12 @@ async function triggerNextTrack(targetTrackId) {
     await startPlayback();
   }
   const fadeChoice = $('fade') ? $('fade').value : 'auto';
-  const fadeMs = fadeChoice === 'auto' ? 3000 : Number(fadeChoice);
+  const explicitFadeMs = fadeChoice === 'auto' ? null : Number(fadeChoice);
   if (liveMode && typeof fetch === 'function') {
     const resp = await fetch('/next-track', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ track_id: targetTrackId || null, fade_ms: fadeMs })
+      body: JSON.stringify({ track_id: targetTrackId || null, fade_ms: explicitFadeMs })
     });
     const data = await resp.json();
     if (!resp.ok) throw new Error(data.error || 'Failed to switch track');
@@ -979,6 +979,9 @@ async function triggerNextTrack(targetTrackId) {
   const queue = recommender.getState().provisional_queue || [];
   const nextId = targetTrackId || (queue[0] && queue[0].id);
   if (!nextId) throw new Error('No next track available in queue');
+  const nextTrackObj = findTrack(nextId);
+  const deltaE = (current && nextTrackObj) ? Math.abs((nextTrackObj.energy || 0.5) - (current.track.energy || 0.5)) : 0.35;
+  const fadeMs = explicitFadeMs || (deltaE >= 0.30 ? 3000 : 10000);
   const cmd = {
     session_id: 'manual-control',
     event_id: `manual-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -1103,10 +1106,12 @@ if ($('vibe-send')) {
     if ($('vibe-input')) $('vibe-input').value = text;
     if (!current) await startPlayback();
     setStatus(`Offline AI DJ (CLAP + Qwen2.5) matching "${text}"...`);
+    const fadeChoice = $('fade') ? $('fade').value : 'auto';
+    const explicitFadeMs = fadeChoice === 'auto' ? null : Number(fadeChoice);
     const resp = await fetch('/vibe-request', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prompt: text, auto_play: true })
+      body: JSON.stringify({ prompt: text, auto_play: true, fade_ms: explicitFadeMs })
     });
     const data = await resp.json();
     if (!resp.ok) throw new Error(data.error || 'AI DJ request failed');
