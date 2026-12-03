@@ -92,6 +92,14 @@ function createCadenceServer(options = {}) {
   const ramAudioCache = new Map();
   let ramAudioCacheBytes = 0;
 
+  let trackWaveformsCache = { bars: 64, tracks: 0, waveforms: {} };
+  try {
+    const wfPath = path.join(ROOT_DIR, 'evidence', 'track_waveforms.json');
+    if (fs.existsSync(wfPath)) {
+      trackWaveformsCache = JSON.parse(fs.readFileSync(wfPath, 'utf8'));
+    }
+  } catch {}
+
   if (options.cacheAudioInRam || process.env.CACHE_AUDIO_RAM === '1') {
     for (const relUrl of Object.values(localAudioManifest)) {
       const fullPath = path.join(ROOT_DIR, relUrl);
@@ -367,6 +375,10 @@ function createCadenceServer(options = {}) {
 
     if (req.method === 'GET' && pathname === '/compare') {
       return sendJson(res, 200, recommender.compareProfiles());
+    }
+
+    if (req.method === 'GET' && pathname === '/track-waveforms') {
+      return sendJson(res, 200, trackWaveformsCache);
     }
 
     if (req.method === 'GET' && pathname === '/logs') {

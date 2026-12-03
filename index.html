@@ -265,31 +265,30 @@
       min-height: 15px;
     }
 
-    /* Apple-style Track Progress & Crossfade Bar */
+    /* Apple-style Real Acoustic Waveform Progress & Crossfade Bar */
     .prog-wrap { margin-bottom: 14px; }
     .prog-track {
-      height: 6px;
-      border-radius: 999px;
-      background: rgba(22, 22, 26, 0.10);
-      overflow: hidden;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px 0;
       position: relative;
     }
-    .prog-fill {
-      height: 100%;
-      width: 0%;
+    .wf-bar {
+      flex: 1;
       border-radius: 999px;
-      background: linear-gradient(90deg, #fa243c, #ff6482);
-      transition: width 0.25s linear;
+      background: rgba(22, 22, 26, 0.14);
+      transition: background 0.18s ease, height 0.35s ease;
+      min-height: 4px;
     }
-    .prog-track.is-fading .prog-fill {
-      background: linear-gradient(90deg, #fa243c, #bf5af2, #30d158, #fa243c);
-      background-size: 200% 100%;
-      animation: fadeShimmer 1.4s linear infinite;
+    .wf-bar.played {
+      background: linear-gradient(180deg, #ff3a52 0%, #fa243c 100%);
     }
-    @keyframes fadeShimmer {
-      0% { background-position: 0% 50%; }
-      100% { background-position: 200% 50%; }
+    .prog-track.is-fading .wf-bar.played {
+      background: linear-gradient(180deg, #bf5af2 0%, #30d158 100%);
     }
+    .prog-fill { display: none; }
     .prog-times {
       display: flex;
       justify-content: space-between;
@@ -1524,7 +1523,8 @@
           const ledM = document.getElementById('led-music');
           if (ma && ma.status === 'ready') {
             if (ledM) ledM.className = 'led ok';
-            if (spM) spM.textContent = `CLAP ${ma.tracks_indexed || 0} + ${ma.ollama_model || 'Qwen'}`;
+            const vecLabel = ma.vectors_indexed ? `${ma.vectors_indexed} vec` : `${ma.tracks_indexed || 0} trk`;
+            if (spM) spM.textContent = `CLAP 3-seg (${vecLabel}) + ${ma.ollama_model || 'Qwen'}`;
           } else {
             if (ledM) ledM.className = 'led warn';
             if (spM) spM.textContent = 'Warming up…';

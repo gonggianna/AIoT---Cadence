@@ -24,7 +24,9 @@ const buffers = new Map();
 const cuePoints = new Map();
 const trackGains = new Map();
 const trackBpms = new Map();
+const trackWaveforms = new Map();
 const localBlobUrls = new Map();
+let renderedWaveformTrackId = null;
 const logs = [];
 const seenCommands = new Set();
 const activeSources = new Set();
@@ -598,22 +600,53 @@ function setCrossfadeVisual(active, remainingSec) {
   }
 }
 
+function renderTrackWaveform(trackId) {
+  const trackEl = $('prog-track');
+  if (!trackEl || typeof document.createElement !== 'function') return;
+  if (renderedWaveformTrackId === trackId && trackEl.children && trackEl.children.length > 4) return;
+  renderedWaveformTrackId = trackId || '__idle__';
+  const raw = trackId && trackWaveforms.get(trackId);
+  const bars = Array.isArray(raw) && raw.length >= 16
+    ? raw
+    : Array.from({ length: 64 }, (_, i) => Math.round(28 + 38 * Math.abs(Math.sin((i + 1) * 0.24))));
+  if (typeof trackEl.replaceChildren === 'function') trackEl.replaceChildren();
+  for (let i = 0; i < bars.length; i += 1) {
+    const bar = document.createElement('span');
+    bar.className = 'wf-bar';
+    if (bar.style) bar.style.height = `${Math.max(12, Math.min(100, bars[i]))}%`;
+    trackEl.append(bar);
+  }
+}
+
 function syncPlaybackProgress() {
-  const fill = $('prog-fill');
+  const trackEl = $('prog-track');
   const elEl = $('prog-elapsed');
   const totEl = $('prog-total');
-  if (!fill && !elEl && !totEl) return;
+  if (!trackEl && !elEl && !totEl) return;
   if (!current || !ctx || !current.duration) {
-    if (fill && fill.style) fill.style.width = '0%';
+    if (trackEl && (!trackEl.children || trackEl.children.length < 4)) renderTrackWaveform(null);
+    if (trackEl && trackEl.children) {
+      for (let i = 0; i < trackEl.children.length; i += 1) {
+        if (trackEl.children[i].classList) trackEl.children[i].classList.remove('played');
+      }
+    }
     if (elEl) elEl.textContent = '0:00';
     if (totEl) totEl.textContent = '--:--';
     return;
   }
+  renderTrackWaveform(current.track && current.track.id);
   const dur = current.duration;
   const elapsed = Math.max(0, (ctx.currentTime - (current.startedAt || 0)) + (current.entryOffset || 0));
   const pos = dur > 0 ? (elapsed % dur) : 0;
-  const pct = dur > 0 ? Math.min(100, (pos / dur) * 100) : 0;
-  if (fill && fill.style) fill.style.width = `${pct.toFixed(1)}%`;
+  const pct = dur > 0 ? Math.min(1, pos / dur) : 0;
+  if (trackEl && trackEl.children && trackEl.children.length > 0) {
+    const playedCount = Math.round(pct * trackEl.children.length);
+    for (let i = 0; i < trackEl.children.length; i += 1) {
+      if (trackEl.children[i].classList) {
+        trackEl.children[i].classList.toggle('played', i < playedCount);
+      }
+    }
+  }
   if (elEl) elEl.textContent = formatCueTime(pos);
   if (totEl) totEl.textContent = formatCueTime(dur);
 }
@@ -1184,6 +1217,17 @@ function connectLiveServerIfAvailable() {
             if (bound > 0) {
               renderQueue(recommender.getState());
             }
+          })
+          .catch(() => {});
+        fetch('/track-waveforms')
+          .then(r => (r.ok ? r.json() : null))
+          .then(data => {
+            if (!data || !data.waveforms) return;
+            for (const [tid, bars] of Object.entries(data.waveforms)) {
+              trackWaveforms.set(tid, bars);
+            }
+            renderedWaveformTrackId = null;
+            syncPlaybackProgress();
           })
           .catch(() => {});
         refreshEdgeMetrics();
