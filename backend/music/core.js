@@ -247,7 +247,7 @@
     if (typeof fadeMode === 'number' && Number.isInteger(fadeMode) && fadeMode >= policy.min_fade_ms && fadeMode <= policy.max_fade_ms) {
       return fadeMode;
     }
-    if (typeof fadeMode === 'string' && fadeMode !== 'auto') {
+    if (typeof fadeMode === 'string' && fadeMode !== 'auto' && fadeMode !== 'adaptive') {
       const parsed = Number(fadeMode);
       if (Number.isInteger(parsed) && parsed >= policy.min_fade_ms && parsed <= policy.max_fade_ms) {
         return parsed;
@@ -256,6 +256,12 @@
     const prev = typeof previousEnergy === 'number' ? previousEnergy : DEFAULT_CONTEXT_MAP.neutral_energy;
     const next = typeof nextEnergy === 'number' ? nextEnergy : prev;
     const delta = Math.abs(next - prev);
+    if (fadeMode === 'adaptive') {
+      // Continuous smooth mapping from energy delta [0.05..0.65] -> [10000..3000] ms (rounded to 100ms)
+      const norm = clamp((delta - 0.05) / 0.60, 0, 1);
+      const ms = policy.gradual_fade_ms - norm * (policy.gradual_fade_ms - policy.sudden_fade_ms);
+      return Math.round(ms / 100) * 100;
+    }
     return delta >= policy.sudden_energy_delta_threshold
       ? policy.sudden_fade_ms
       : policy.gradual_fade_ms;

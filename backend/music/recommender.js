@@ -241,8 +241,8 @@
     }
 
     setFadeMode(mode) {
-      if (mode === 'auto') {
-        this.fadeMode = 'auto';
+      if (mode === 'auto' || mode === 'adaptive') {
+        this.fadeMode = mode;
       } else {
         const parsed = Number(mode);
         const policy = this.contextMap.fade_policy;

@@ -156,7 +156,7 @@ function createCadenceServer(options = {}) {
     profiles,
     contextMap,
     initialProfile: options.initialProfile || process.env.INITIAL_PROFILE || 'atmospheric',
-    fadeMode: options.fadeMode || 'auto',
+    fadeMode: options.fadeMode || process.env.FADE_MODE || 'auto',
     catalogMode: options.catalogMode || process.env.CATALOG_MODE || 'playable_10',
     compatibilityMatrix
   });
@@ -170,16 +170,22 @@ function createCadenceServer(options = {}) {
     if (Number.isInteger(explicitFadeMs) && explicitFadeMs >= 1 && explicitFadeMs <= 30000) {
       return explicitFadeMs;
     }
-    if (recommender.fadeMode !== 'auto') {
+    if (recommender.fadeMode !== 'auto' && recommender.fadeMode !== 'adaptive') {
       return Number(recommender.fadeMode) || 3000;
     }
     const fromTrack = recommender.catalog.find(t => t.id === fromTrackId);
     const toTrack = recommender.catalog.find(t => t.id === toTrackId);
     const energyDelta = (fromTrack && toTrack)
       ? Math.abs((toTrack.energy || 0.5) - (fromTrack.energy || 0.5))
-      : 0.35;
+      : 0.30;
     const compat = (compatibilityMatrix && fromTrackId && compatibilityMatrix[fromTrackId] && compatibilityMatrix[fromTrackId][toTrackId]);
-    // Big contrast -> crisp 3s transition; similar mood / high CLAP compatibility -> lush 10s blend
+    if (recommender.fadeMode === 'adaptive') {
+      // Continuous 3.0s..10.0s blend combining energy contrast (60%) and CLAP incompatibility (40%)
+      const energyNorm = Math.min(1, Math.max(0, energyDelta / 0.65));
+      const compatNorm = typeof compat === 'number' ? Math.min(1, Math.max(0, (0.90 - compat) / 0.40)) : energyNorm;
+      const urgency = 0.60 * energyNorm + 0.40 * compatNorm;
+      return Math.round((10000 - urgency * 7000) / 100) * 100;
+    }
     if (energyDelta >= 0.30 || (typeof compat === 'number' && compat < 0.65)) {
       return 3000;
     }

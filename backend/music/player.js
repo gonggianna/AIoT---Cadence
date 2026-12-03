@@ -962,8 +962,8 @@ async function triggerNextTrack(targetTrackId) {
   if (!current) {
     await startPlayback();
   }
-  const fadeChoice = $('fade') ? $('fade').value : 'auto';
-  const explicitFadeMs = fadeChoice === 'auto' ? null : Number(fadeChoice);
+  const fadeChoice = $('fade') ? $('fade').value : 'adaptive';
+  const explicitFadeMs = (fadeChoice === 'auto' || fadeChoice === 'adaptive') ? null : Number(fadeChoice);
   if (liveMode && typeof fetch === 'function') {
     const resp = await fetch('/next-track', {
       method: 'POST',
@@ -1196,7 +1196,8 @@ $('profile').onchange = safe(async () => {
 });
 
 $('fade').onchange = safe(async () => {
-  const val = $('fade').value === 'auto' ? 'auto' : Number($('fade').value);
+  const raw = $('fade').value;
+  const val = (raw === 'auto' || raw === 'adaptive') ? raw : Number(raw);
   if (liveMode && typeof fetch === 'function') {
     await fetch('/profile', {
       method: 'POST',
