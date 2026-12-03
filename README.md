@@ -23,21 +23,21 @@ For step-by-step installation and Raspberry Pi 4B deployment instructions from s
 |                                                                         |
 |  [Charles — Sensing AI]            [Thomas — Edge Music Engine]      |
 |  · Places365 / SigLIP-2 (scenes)    · Node.js HTTP + SSE Server (:8765) |
-|  · YAMNet v1 (sound events)         · 30-Track RAM Audio Cache (173 MB) |
-|  · Persistence filter               · LAION-CLAP 30-MP3 Vector Engine   |
-|    (stable -> candidate -> confirmed)  & 30x30 Compatibility Matrix     |
-|                                     · Offline Ollama qwen2.5:1.5b AI DJ |
+|  · YAMNet v1 (sound events)         · 98-MP3 RAM Audio Cache (434.7 MB) |
+|  · Persistence filter               · 3-Segment LAION-CLAP (294 vecs)   |
+|    (stable -> candidate -> confirmed)  & 98x98 Handoff Compat Matrix    |
+|                                     · Offline Ollama qwen2.5:3b / 1.5b  |
 |                                     · Multi-feature + Context Guard     |
 +-----------------------------------+-------------------------------------+
                                     |  HTTP + SSE (Wi-Fi LAN)
                                     v  (crossfade_command.schema.json)
 +-------------------------------------------------------------------------+
 |  3. Mobile Browser Player & Control UI (Thomas · index.html)          |
-|  · Web Audio playback directly on phone / Bluetooth headphones          |
-|  · Continuous 3.0–10.0s Adaptive Smooth crossfades                      |
-|  · Beat / Bar-Aligned Exit Windows + Smart Entry Cues                   |
-|  · Soft Reverb Wash / Smooth EQ Crossfade / Beat-Matched Mix            |
-|  · Offline AI DJ natural-language vibe requests & Like/Skip learning    |
+|  · Web Audio playback + 64-bar real acoustic waveform progress scrubber |
+|  · Vocal-safe Warm Dip Handoff (3.2–5.8s adaptive) + Beat-Matched Mix   |
+|  · Beat / Bar-Aligned Exit Windows + verified MV/live intro skip cues   |
+|  · Instant EN / fast CN Offline AI DJ + live Qwen 1.5B/3B model switch  |
+|  · Dev Lab: 98-track Energy Map, ESP32 live cam/mic & Pi system control |
 +-------------------------------------------------------------------------+
 ```
 
@@ -97,27 +97,26 @@ Three strict JSON Schemas in `schemas/` define the subsystem boundaries so each 
 
 ## Raspberry Pi 4B (8 GB) Edge Memory Budget
 
-Measured live on `thomas-pi` (Raspberry Pi 4B 8 GB, Debian 13 ARM64, `torch 2.7.1+cpu`, `tensorflow 2.19.1`, `ollama qwen2.5:1.5b`):
+Measured live on `thomas-pi` (Raspberry Pi 4B 8 GB, Debian 13 ARM64, `torch 2.7.1+cpu`, `tensorflow 2.19.1`, `ollama qwen2.5:3b` + `1.5b` hot-switchable):
 
 | Edge Service | Models / Workload | Resident RAM | Port |
 |---|---|---|---|
-| `cadence-music.service` (Thomas) | Node.js HTTP+SSE server + **30-MP3 RAM Audio Cache** | ~230 MB (173.3 MB audio) | `:8765` |
-| `cadence-music-ai.service` + `ollama` (Thomas) | **LAION-CLAP** (30×512 audio embeddings + 30×30 matrix) + **Ollama `qwen2.5:1.5b`** offline AI DJ | ~1.7 GB | `:8767` / `:11434` |
-| `cadence-edge-ai.service` (Charles) | Warm **YAMNet v1 + Places365 ResNet-18 + SigLIP-2** | ~1.74 GB | `:8766` |
-| **Combined Live Footprint** | **All 5 neural networks + 30 MP3s in RAM simultaneously** | **~3.0–3.8 GB / 7.8 GB** | — |
-| **Free Headroom Reserved** | Safe headroom for Charles live inference bursts & OS | **> 4.0 GB free** | — |
+| `cadence-music.service` (Thomas) | Node.js HTTP+SSE server + **98-MP3 RAM Audio Cache** + 64-bar waveforms | ~500 MB (434.7 MB audio) | `:8765` |
+| `cadence-music-ai.service` + `ollama` (Thomas) | **3-Segment LAION-CLAP** (294×512 Intro/Verse/Chorus vectors + 98×98 handoff matrix) + **Ollama `qwen2.5:3b`** offline AI DJ | ~2.0 GB | `:8767` / `:11434` |
+| `cadence-edge-ai.service` (Charles) | Warm **YAMNet v1 + Places365 ResNet-18 + SigLIP-2** | ~1.69 GB | `:8766` |
+| **Combined Live Footprint** | **All 5 neural networks + 98 MP3s in RAM simultaneously** | **~4.08 GB / 7.64 GB (53.5%)** | — |
+| **Free Headroom Reserved** | Safe headroom for Charles live inference bursts & OS | **~3.55 GB free** | — |
 
 ---
 
 ## Thomas Implemented Features (Core + Semester Stretch Goals)
 
-- **Multi-Feature Recommendation with Context-Energy Mismatch Guard (`core.js`, `recommender.js`):** Scores candidates on listener preference (`atmospheric` vs. `energetic`), context energy fit (with extreme-mismatch protection so high-energy gym/running contexts never select slow ballads), transition compatibility, novelty, and real-time **Like / Skip** online learning.
-- **LAION-CLAP Audio Embeddings & 30×30 Musical Transition Compatibility Matrix (`music_ai.py`, `evidence/music_compatibility_matrix.json`):** Encodes all 30 real local MP3 waveforms into 512-D acoustic embeddings on the Pi 4B and computes pairwise transition compatibility (`0.55 × CLAP acoustic similarity + 0.25 × BPM ratio compatibility + 0.20 × spectral smoothness`).
-- **4-Core Acoustic Feature Extraction (`scripts/analyze_audio_features.py`, `evidence/measured_audio_features.json`):** Measures real BPM, RMS energy, and spectral centroid across all 30 local MP3s on Raspberry Pi 4B in 13.1 s.
-- **Continuous 3.0–10.0 s Adaptive Smooth Crossfades (`core.js`, `server.js`):** Continuously scales crossfade duration across `[3000, 10000]` ms based on energy contrast and CLAP transition compatibility (with `Classic Auto` 3 s / 10 s and fixed 3 / 5 / 7 / 10 s overrides).
-- **Beat / Bar-Aligned Exit Windows (`player.js`):** Aligns crossfade onset to the next 4-beat musical bar boundary (capped at 2.4 s wait) to respect musical phrasing instead of abruptly cutting vocal hooks.
-- **Web Audio Mixing & Smart Entry Cues (`player.js`):** ReplayGain-style RMS loudness normalization, Smart Entry Cues (`Clean Intro`, `Auto`, `Main Groove`, `Chorus / Peak`), and three transition styles (`Soft Reverb Wash`, `Smooth EQ Crossfade`, `Beat-Matched Mix`).
-- **Mobile Player & Offline Edge AI DJ (`index.html`, `music_ai.py`):** Touch-friendly mobile browser UI with live Pi hardware/AI telemetry, one-tap CN/EN natural-language vibe requests powered offline by **Ollama `qwen2.5:1.5b` + CLAP**, and MediaRecorder `.webm` + JSON log export.
+- **Multi-Feature Recommendation with Context-Energy Mismatch Guard (`core.js`, `recommender.js`):** Scores candidates on listener preference (36%), context energy fit (30%, with extreme-mismatch protection so high-energy gym/running contexts never select slow ballads), CLAP/BPM transition compatibility (22%), novelty with recent-play cooldown (12%), and real-time **Like / Skip** online learning.
+- **3-Segment LAION-CLAP Embeddings & 98×98 Segment-Aware Handoff Matrix (`music_ai.py`, `evidence/music_compatibility_matrix.json`):** Encodes 3 structural segments per track (Intro / Verse / Chorus = **294 512-D audio vectors**) on the Pi 4B and computes outgoing-chorus → incoming-intro transition compatibility blended with BPM ratio and spectral smoothness.
+- **4-Core Acoustic Feature & 64-Bar Waveform Extraction (`scripts/analyze_audio_features.py`, `scripts/extract_waveforms.py`):** Measures real BPM, RMS energy, spectral centroid, and 64-bar loudness waveforms across all 98 local MP3s on Raspberry Pi 4B (`evidence/measured_audio_features.json`, `evidence/track_waveforms.json`).
+- **Vocal-Safe Warm Dip Handoff & 3.2–5.8 s Adaptive Crossfades (`core.js`, `server.js`, `player.js`):** Smoothly yields the outgoing vocal track before lifting the incoming intro to prevent vocal/chord clashes, with automatic `Beat-Matched Mix` when BPMs align (±5%) and Beat/Bar-aligned exit windows (capped at 1.2 s).
+- **Verified MV/Live Intro Skip Cues & Loudness Normalization (`player.js`, `catalog_30_shortlist.json`):** ReplayGain-style RMS normalization, extended 75 s quiet-intro detection, plus verified skip cues across 19 tracks with MV dialogue or concert intros.
+- **Apple Liquid Glass Mobile UI & Field Debug Console (`index.html`, `server.js`):** Real 64-bar acoustic waveform scrubber, dynamic mood artwork, one-tap User A/B profile switch, fast offline AI DJ (0.3 s EN CLAP match + async Ollama `qwen2.5:3b`/`1.5b` hot-switchable notes), 98-track Catalog Energy Map, ESP32-S3 live camera/mic debug proxy, and Raspberry Pi system monitor/service control with safe reboot & shutdown modals.
 
 ---
 
