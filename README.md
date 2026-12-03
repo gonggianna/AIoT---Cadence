@@ -2,38 +2,46 @@
 
 Context-aware adaptive music playback system built for **4764 AIoT (Artificial Intelligence of Things)**.
 
-Cadence uses a wearable **Seeed XIAO ESP32-S3 Sense** to capture surroundings (camera snapshots and short microphone clips), runs **SigLIP-2 / Places365** and **YAMNet** on a **Raspberry Pi 4B (8 GB)** edge node to detect sustained environmental changes, re-ranks a personalized upcoming song queue, and streams smooth Web Audio crossfades directly to a mobile browser controller.
+Cadence uses a wearable **Seeed XIAO ESP32-S3 Sense** to capture surroundings (camera snapshots and short microphone clips), runs multimodal edge inference and music intelligence directly on a **Raspberry Pi 4B (8 GB, 64-bit ARM)**, and streams personalized, smooth Web Audio crossfades to a **mobile browser controller**.
 
-For step-by-step installation and run instructions from scratch, see **[SETUP.md](SETUP.md)**.
+For step-by-step installation and Raspberry Pi 4B deployment instructions from scratch, see **[SETUP.md](SETUP.md)**.
 
 ---
 
 ## System Architecture
 
 ```text
-+-----------------------------------+
-|  1. Wearable Hardware             |   Wi-Fi AP: "Cadence-Media"
-|  Seeed XIAO ESP32-S3 Sense        |   GET /health, /snapshot.jpg, /mic.wav
-|  (CadenceMedia.ino)               |
-+-----------------+-----------------+
-                  |  scripts/capture_esp32.py
-                  v  (sensor_sample.schema.json JSONL)
-+-----------------------------------+
-|  2. Context Inference             |   Places365 ResNet-18 (scenes)
-|  backend/inference/               |   YAMNet v1 (sound events)
-|  (cadence_inference.py)           |   Persistence filter: stable / candidate / confirmed
-+-----------------+-----------------+
-                  |  --post-url or scripts/bridge_inference.py
-                  v  (POST /context-update, context_update.schema.json)
-+-----------------------------------+
-|  3. Music Recommendation & Player |   Multi-feature ranking + Like/Skip learning
-|  backend/music/ + index.html      |   HTTP + SSE server (127.0.0.1:8765)
-|  (server.js, recommender.js,      |   Web Audio loudness matching, smart cue points,
-|   player.js)                      |   Soft Reverb Wash / EQ / Beat-Matched transitions
-+-----------------------------------+
++--------------------------------------+
+|  1. Wearable Hardware (Member B)     |  Wi-Fi AP: "Cadence-Media" (192.168.4.1)
+|  Seeed XIAO ESP32-S3 Sense           |  GET /health, /snapshot.jpg, /mic.wav
+|  (CadenceMedia.ino)                  |
++------------------+-------------------+
+                   |  scripts/capture_esp32.py
+                   v  (sensor_sample.schema.json JSONL)
++-------------------------------------------------------------------------+
+|  2. Raspberry Pi 4B (8 GB) Edge Compute Node (192.168.4.10 / .local)    |
+|                                                                         |
+|  [Member A — Sensing AI]            [Member C — Edge Music Engine]      |
+|  · Places365 / SigLIP-2 (scenes)    · Node.js HTTP + SSE Server (:8765) |
+|  · YAMNet v1 (sound events)         · 30-Track RAM Audio Cache (173 MB) |
+|  · Persistence filter               · LAION-CLAP 30-MP3 Vector Engine   |
+|    (stable -> candidate -> confirmed)  & 30x30 Compatibility Matrix     |
+|                                     · Offline Ollama qwen2.5:1.5b AI DJ |
+|                                     · Multi-feature + Context Guard     |
++-----------------------------------+-------------------------------------+
+                                    |  HTTP + SSE (Wi-Fi LAN)
+                                    v  (crossfade_command.schema.json)
++-------------------------------------------------------------------------+
+|  3. Mobile Browser Player & Control UI (Member C · index.html)          |
+|  · Web Audio playback directly on phone / Bluetooth headphones          |
+|  · Continuous 3.0–10.0s Adaptive Smooth crossfades                      |
+|  · Beat / Bar-Aligned Exit Windows + Smart Entry Cues                   |
+|  · Soft Reverb Wash / Smooth EQ Crossfade / Beat-Matched Mix            |
+|  · Offline AI DJ natural-language vibe requests & Like/Skip learning    |
++-------------------------------------------------------------------------+
 ```
 
-Three JSON Schemas in `schemas/` define the exact boundaries between stages so each subsystem can be developed, mocked, and tested independently:
+Three strict JSON Schemas in `schemas/` define the subsystem boundaries so each stage can be developed, mocked, and verified independently:
 1. `schemas/sensor_sample.schema.json` — Hardware → Inference
 2. `schemas/context_update.schema.json` — Inference → Recommendation
 3. `schemas/crossfade_command.schema.json` — Recommendation → Playback
@@ -44,91 +52,94 @@ Three JSON Schemas in `schemas/` define the exact boundaries between stages so e
 
 ```text
 .
-├── CadenceMedia.ino                 # ESP32-S3 Sense firmware (camera + PDM mic HTTP server over Wi-Fi AP)
-├── index.html                       # Browser player, context editor, profile comparison & recording UI
-├── README.md                        # Project overview, architecture, and subsystem manual
-├── SETUP.md                         # Step-by-step setup and full end-to-end runbook
+├── CadenceMedia.ino                       # ESP32-S3 Sense firmware (camera + PDM mic HTTP server over Wi-Fi AP)
+├── index.html                             # Mobile-first browser player, AI DJ box, telemetry overlay & debug lab
+├── README.md                              # Project overview, AIoT edge architecture, and API reference
+├── SETUP.md                               # Laptop & Raspberry Pi 4B (8 GB) deployment runbook
 ├── backend/
-│   ├── inference/                   # Frozen Places365 + YAMNet inference pipeline (Python)
-│   │   ├── cadence_inference.py     # JSONL stream processor with scene persistence & optional HTTP POST
-│   │   ├── cadence_models.py        # Places365 ResNet-18 & YAMNet v1 wrappers + label mappings
-│   │   ├── cadence_media_smoke.py   # End-to-end media smoke test harness
-│   │   ├── cadence_inference_acceptance.py
-│   │   └── requirements.txt
-│   └── music/                       # Zero-dependency Node.js + Web Audio music engine
-│       ├── server.js                # Local HTTP + SSE server (default port 8765)
-│       ├── core.js                  # Schema validation, energy mapping, fade curves
-│       ├── recommender.js           # Multi-feature scorer, provisional queue, Like/Skip learning, dedup
-│       ├── player.js                # Web Audio playback, loudness norm, cue detection & transitions
-│       ├── catalog.json             # 10 built-in synthetic test tracks
-│       ├── catalog_30_shortlist.json# 30 CN/EN shortlist songs (metadata + auto-bound local MP3s)
-│       ├── context_map.json         # Scene/sound/activity -> target energy [0, 1] & fade policy
-│       ├── profiles.json            # Two contrasting listener profiles (atmospheric vs. energetic)
-│       └── data.js                  # Embedded bundle for offline file:// playback
-├── schemas/                         # Strict JSON Schema v1 contracts + playback log schema
+│   ├── inference/                         # Scene + sound-event inference pipeline (Python)
+│   │   ├── cadence_inference.py           # JSONL stream processor with persistence & optional HTTP POST
+│   │   ├── cadence_models.py              # Places365, SigLIP-2 & YAMNet v1 wrappers + label mappings
+│   │   ├── edge_daemon.py                 # Warm RAM-resident multimodal daemon (:8766) + capture replay
+│   │   ├── requirements.txt               # Desktop/laptop inference dependencies
+│   │   └── requirements-pi.txt            # Raspberry Pi 4B (ARM64) inference dependencies
+│   └── music/                             # Member C recommendation, playback & Edge Music AI
+│       ├── server.js                      # Zero-dependency Node.js HTTP + SSE server (:8765) + RAM audio cache
+│       ├── core.js                        # Schema validation, energy mapping, mismatch guard, adaptive fade curves
+│       ├── recommender.js                 # Multi-feature scorer, CLAP compatibility blending, Like/Skip learning
+│       ├── player.js                      # Web Audio playback, loudness norm, Beat/Bar exits, Smart Entry Cues
+│       ├── music_ai.py                    # Member C Edge Music AI (:8767): LAION-CLAP 30-MP3 vectors + Ollama AI DJ
+│       ├── catalog.json                   # 10 built-in synthetic test tracks
+│       ├── catalog_30_shortlist.json      # 30 CN/EN shortlist songs (metadata + auto-bound local MP3s)
+│       ├── context_map.json               # Scene/sound/activity -> target energy [0, 1] & fade policy
+│       ├── profiles.json                  # Two contrasting listener profiles (atmospheric vs. energetic)
+│       └── data.js                        # Embedded bundle for offline file:// playback
+├── schemas/                               # Strict JSON Schema v1 contracts + playback log schema
 ├── scripts/
-│   ├── capture_esp32.py             # Polls ESP32 /snapshot.jpg & /mic.wav -> sensor_sample JSONL
-│   ├── bridge_inference.py          # Streams context_update JSONL -> POST /context-update
-│   ├── replay_fixture.js            # Replays saved context_update fixture arrays to the server
-│   ├── bundle_demo.py               # Rebuilds backend/music/data.js after metadata edits
-│   ├── import_audio.py              # Inspects local WAV files (RMS/peak/duration) for catalog entry
-│   └── evaluate_logs.py             # Summarizes exported playback/evaluation logs
+│   ├── start_pi.sh                        # One-command Raspberry Pi 4B launcher (server + optional live pipeline)
+│   ├── analyze_audio_features.py          # 4-core ffmpeg+NumPy acoustic DSP (BPM, RMS, spectral centroid)
+│   ├── capture_esp32.py                   # Polls ESP32 /snapshot.jpg & /mic.wav -> sensor_sample JSONL
+│   ├── bridge_inference.py                # Streams context_update JSONL -> POST /context-update
+│   ├── replay_fixture.js                  # Replays saved context_update fixture arrays to the server
+│   ├── bundle_demo.py                     # Rebuilds backend/music/data.js after metadata edits
+│   ├── import_audio.py                    # Inspects local WAV files (RMS/peak/duration) for catalog entry
+│   ├── evaluate_logs.py                   # Summarizes exported playback/evaluation logs
+│   └── generate_visualizations.js         # Generates Part C interactive visualization report
 ├── samples/
-│   ├── audio/                       # 10 synthetic WAV test tracks (track_01.wav .. track_10.wav)
-│   ├── events/                      # Single-shot sample context_update payloads
-│   └── fixtures/                    # Ordered test sessions (stable, confirmed transition, two-user demo)
-├── tests/                           # 8 automated test suites (unit, HTTP+SSE, inference bridge, ESP32 E2E, audio)
-└── evidence/                        # Automated evaluation reports and offline WAV overlap checks
+│   ├── audio/                             # 10 synthetic WAV test tracks (track_01.wav .. track_10.wav)
+│   ├── events/                            # Single-shot sample context_update payloads
+│   └── fixtures/                          # Ordered test sessions (stable, confirmed transition, two-user demo)
+├── tests/                                 # 8 automated test suites (unit, HTTP+SSE, inference bridge, ESP32 E2E, audio)
+└── evidence/                              # Automated evaluation reports, CLAP matrix, DSP features & visualizations
 ```
 
 ---
 
-## How Each Subsystem Works
+## Raspberry Pi 4B (8 GB) Edge Memory Budget
 
-### 1. Wearable Hardware (`CadenceMedia.ino` + `scripts/capture_esp32.py`)
-- **Firmware:** Runs on a Seeed XIAO ESP32-S3 Sense. Initializes the onboard OV2640 camera (QVGA JPEG) and PDM microphone (16 kHz, 16-bit mono WAV, 2-second clips), then creates a local Wi-Fi access point (`Cadence-Media`).
-- **Endpoints:**
-  - `GET /health` — reports whether camera and microphone initialized properly.
-  - `GET /snapshot.jpg` — discards any stale buffered frame and captures a fresh JPEG.
-  - `GET /mic.wav` — records a 2-second WAV clip on demand.
-- **Laptop Capture Bridge:** `scripts/capture_esp32.py` polls the ESP32 on a fixed interval, saves each JPEG/WAV into a local session folder (`samples/live_capture/`, ignored by Git), and prints one validated `sensor_sample` JSON line per observation to `stdout`. If either sensor fails on a frame, it emits `null` for that stream instead of crashing.
+Measured live on `thomas-pi` (Raspberry Pi 4B 8 GB, Debian 13 ARM64, `torch 2.7.1+cpu`, `tensorflow 2.19.1`, `ollama qwen2.5:1.5b`):
 
-### 2. Context Inference (`backend/inference/`)
-- **Models:** Uses frozen pretrained **Places365 ResNet-18** for scene classification and **YAMNet v1** for audio event recognition on CPU.
-- **Label Mapping:** Native model outputs are mapped in `cadence_models.py` (`SCENE_MAP` and `AUDIO_MAP`) into compact semantic labels (`quiet_indoor`, `outdoor_park`, `silence`, `speech`, `footsteps`, `rain`, `siren`, `music`) that match `backend/music/context_map.json`.
-- **Change Persistence:** Single noisy frames do not trigger song changes. `cadence_inference.py` tracks each `session_id` independently and requires consecutive distinct image timestamps (`--scene-persistence`, default `2`) supporting a new scene before promoting `stable` → `candidate` → `confirmed` with a unique `event_id`.
-- **Forwarding:** Passing `--post-url http://127.0.0.1:8765/context-update` sends each validated `context_update` straight to the music server while keeping clean JSONL on `stdout`.
+| Edge Service | Models / Workload | Resident RAM | Port |
+|---|---|---|---|
+| `cadence-music.service` (Member C) | Node.js HTTP+SSE server + **30-MP3 RAM Audio Cache** | ~230 MB (173.3 MB audio) | `:8765` |
+| `cadence-music-ai.service` + `ollama` (Member C) | **LAION-CLAP** (30×512 audio embeddings + 30×30 matrix) + **Ollama `qwen2.5:1.5b`** offline AI DJ | ~1.7 GB | `:8767` / `:11434` |
+| `cadence-edge-ai.service` (Member A) | Warm **YAMNet v1 + Places365 ResNet-18 + SigLIP-2** | ~1.74 GB | `:8766` |
+| **Combined Live Footprint** | **All 5 neural networks + 30 MP3s in RAM simultaneously** | **~3.0–3.8 GB / 7.8 GB** | — |
+| **Free Headroom Reserved** | Safe headroom for Member A live inference bursts & OS | **> 4.0 GB free** | — |
 
-### 3. Music Recommendation & Real-Time Playback (`backend/music/` + `index.html`)
-- **Energy Mapping & Fade Policy (`context_map.json`):** Combines Places365 scene energy, YAMNet sound nudges (capped at `±0.12`), and activity state into a target energy in `[0, 1]`. Energy jumps `>= 0.30` select a **3000 ms** sudden transition; smaller shifts select a **10000 ms** gradual transition (manual 3 s / 10 s overrides are also available in the UI).
-- **Multi-Feature Ranking & Real-Time Learning (`recommender.js`):**
-  - Supports two contrasting listener profiles (`atmospheric` / Warm acoustic vs. `energetic` / Rhythm-forward) and two catalog modes (`playable_10` built-in WAVs vs. `shortlist_30` 30-song CN/EN pool).
-  - Scores candidates on profile preference, context energy fit, transition smoothness, novelty, and live **Like / Skip** feedback adjustments.
-  - Only `change.state === "confirmed"` emits a `crossfade_command`; `stable` and `candidate` updates revise the provisional queue (with hysteresis anti-churn) and never interrupt playback.
-  - Both `recommender.js` and `player.js` deduplicate strictly by `(session_id, event_id)` so retried packets trigger at most one transition.
-- **Web Audio Playback & Transitions (`player.js`):**
-  - Automatically scans `samples/local_audio/` at server startup and binds any `shortlist_01.mp3`–`shortlist_30.mp3` files for local testing (commercial audio files are gitignored and never committed).
-  - Performs ReplayGain-style RMS loudness normalization on decode, analyzes energy envelopes for optional **Smart Entry Cues** (`Clean Intro`, `Main Groove`, `Chorus / Peak`), and offers three transition styles:
-    - **Soft Reverb Wash** — dissolves the outgoing track into a warm 1.8 s stereo reverb tail while the incoming track enters cleanly (default for large style/energy jumps).
-    - **Smooth EQ Crossfade** — S-curve equal-power crossfade with bass swap (`220 Hz` low-shelf) and mid-range vocal ducking (`1800 Hz` peaking EQ).
-    - **Beat-Matched Mix** — estimates BPM via onset autocorrelation and gently aligns tempo within `±6%` during overlap before ramping back to `1.0x`.
-  - Built-in **MediaRecorder** exports `.webm` recordings alongside timestamped JSON playback logs.
+---
+
+## Member C Implemented Features (Core + Semester Stretch Goals)
+
+- **Multi-Feature Recommendation with Context-Energy Mismatch Guard (`core.js`, `recommender.js`):** Scores candidates on listener preference (`atmospheric` vs. `energetic`), context energy fit (with extreme-mismatch protection so high-energy gym/running contexts never select slow ballads), transition compatibility, novelty, and real-time **Like / Skip** online learning.
+- **LAION-CLAP Audio Embeddings & 30×30 Musical Transition Compatibility Matrix (`music_ai.py`, `evidence/music_compatibility_matrix.json`):** Encodes all 30 real local MP3 waveforms into 512-D acoustic embeddings on the Pi 4B and computes pairwise transition compatibility (`0.55 × CLAP acoustic similarity + 0.25 × BPM ratio compatibility + 0.20 × spectral smoothness`).
+- **4-Core Acoustic Feature Extraction (`scripts/analyze_audio_features.py`, `evidence/measured_audio_features.json`):** Measures real BPM, RMS energy, and spectral centroid across all 30 local MP3s on Raspberry Pi 4B in 13.1 s.
+- **Continuous 3.0–10.0 s Adaptive Smooth Crossfades (`core.js`, `server.js`):** Continuously scales crossfade duration across `[3000, 10000]` ms based on energy contrast and CLAP transition compatibility (with `Classic Auto` 3 s / 10 s and fixed 3 / 5 / 7 / 10 s overrides).
+- **Beat / Bar-Aligned Exit Windows (`player.js`):** Aligns crossfade onset to the next 4-beat musical bar boundary (capped at 2.4 s wait) to respect musical phrasing instead of abruptly cutting vocal hooks.
+- **Web Audio Mixing & Smart Entry Cues (`player.js`):** ReplayGain-style RMS loudness normalization, Smart Entry Cues (`Clean Intro`, `Auto`, `Main Groove`, `Chorus / Peak`), and three transition styles (`Soft Reverb Wash`, `Smooth EQ Crossfade`, `Beat-Matched Mix`).
+- **Mobile Player & Offline Edge AI DJ (`index.html`, `music_ai.py`):** Touch-friendly mobile browser UI with live Pi hardware/AI telemetry, one-tap CN/EN natural-language vibe requests powered offline by **Ollama `qwen2.5:1.5b` + CLAP**, and MediaRecorder `.webm` + JSON log export.
 
 ---
 
 ## Local HTTP + SSE API (`backend/music/server.js`)
 
-Default address: `http://127.0.0.1:8765`
+Default address: `http://0.0.0.0:8765` (on Pi: `http://thomas-pi.local:8765/` or `http://192.168.4.10:8765/` on ESP32 AP).
 
 | Method & Path | Purpose |
 |---|---|
 | `GET /health` | Server status, v1 contract info, active catalog size, bound local MP3 count |
+| `GET /system-metrics` | Live Raspberry Pi telemetry (RAM used/free, CPU load, SoC temp, RAM audio cache) |
+| `GET /edge-ai-status` | Member A warm sensing daemon status (`:8766`) |
+| `GET /music-ai-status` | Member C Music AI status — CLAP indexed tracks & Ollama model (`:8767`) |
 | `GET /state` | Current profile, active track, target energy, provisional queue, queue revision |
 | `GET /events` | Server-Sent Events stream (`state_sync`, `context_update`, `crossfade_command`) |
 | `GET /local-audio-manifest` | Lists locally bound `samples/local_audio/shortlist_*.mp3` files |
 | `POST /context-update` | Primary intake from inference (`context_update.schema.json`) |
 | `POST /crossfade-command` | Direct playback transition command (`crossfade_command.schema.json`) |
-| `POST /profile` | Switch listener profile (`atmospheric` \| `energetic`) and/or `fade_mode` (`auto` \| `3000` \| `10000`) |
+| `POST /next-track` | Manual mobile skip/play-now with continuous adaptive crossfade |
+| `POST /vibe-request` | Offline AI DJ natural-language search (CLAP + Ollama `qwen2.5:1.5b`) + crossfade |
+| `POST /trigger-edge-replay` | Replays saved ESP32 capture frames through live Pi multimodal inference |
+| `POST /profile` | Switch listener profile (`atmospheric` \| `energetic`) and/or `fade_mode` (`adaptive` \| `auto` \| ms) |
 | `POST /feedback` | Submit real-time `like` or `skip` feedback for a track |
 | `POST /catalog-mode` | Switch between `playable_10` and `shortlist_30` |
 | `POST /reset-learning` | Clear Like/Skip preference deltas for the active profile |
@@ -139,22 +150,9 @@ Default address: `http://127.0.0.1:8765`
 
 ---
 
-## Raspberry Pi 4B (8 GB) Edge Deployment & Mobile Control
-
-Cadence now runs its full processing stack directly on a **Raspberry Pi 4B (8 GB, 64-bit ARM)** edge node instead of a laptop, with a **mobile phone browser** acting as the playback & control interface:
-
-- **Warm Multimodal Edge AI Daemon (`backend/inference/edge_daemon.py`):** Keeps **YAMNet v1**, **Places365 ResNet-18**, and **SigLIP-2 (`google/siglip2-base-patch16-224`)** resident in RAM (~2.03 GB RSS) for zero-cold-start scene & audio inference, plus live replay of captured ESP32 sessions (`POST /trigger-edge-replay`).
-- **RAM-Cached Local Audio (`backend/music/server.js`):** Preloads all 30 local MP3 tracks (~173 MB) into RAM when `CACHE_AUDIO_RAM=1` is set, eliminating SD-card I/O jitter over Wi-Fi.
-- **Live Edge Telemetry (`GET /system-metrics`, `GET /edge-ai-status`):** Reports Raspberry Pi RAM usage, CPU load, SoC temperature, RAM audio cache status, and loaded AI models directly to the mobile UI.
-- **Mobile Player & Control UI (`index.html`, `backend/music/player.js`):** Responsive portrait layout with touch-friendly **Start**, **Next track (Crossfade)**, **Run Pi AI Replay**, **Play now** per queued song, and **Like / Skip** controls.
-- **4-Core Audio DSP Feature Extraction (`scripts/analyze_audio_features.py`):** Measures real BPM, RMS energy, and spectral centroid across the 30-song shortlist on the Raspberry Pi (`evidence/measured_audio_features.json`).
-- **One-Command Edge Launcher (`scripts/start_pi.sh`) & Dependencies (`backend/inference/requirements-pi.txt`):** Supports both standalone mobile playback and live ESP32 (`Cadence-Media` AP) → Pi 4B inference → mobile SSE playback.
-
----
-
 ## Automated Tests
 
-All 8 test suites run with zero `npm install` required:
+All 8 test suites run with zero `npm install` required (verified on Windows, macOS, and Raspberry Pi 4B ARM64):
 
 ```bash
 node tests/test_core.js
