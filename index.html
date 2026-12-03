@@ -2,195 +2,714 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-  <title>Cadence · Mobile Player &amp; Edge Control (4764)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#f5f5f7">
+  <title>Cadence · Adaptive Audio</title>
   <style>
-    body { font: 15px/1.5 system-ui, -apple-system, sans-serif; background: #f4f5f2; color: #16302a; max-width: 1160px; margin: 16px auto; padding: 14px; }
-    h1 { font-size: 26px; margin: 0 0 6px; }
-    h2 { font-size: 18px; margin: 0 0 10px; }
-    .subtitle { color: #546660; margin: 0 0 12px; font-size: 13.5px; }
-    .badge { display: inline-block; background: #e1ece7; color: #164438; font-weight: 600; padding: 4px 10px; border-radius: 999px; font-size: 13px; margin-bottom: 12px; }
-    section { background: #ffffff; border: 1px solid #d4dfd9; border-radius: 12px; padding: 18px; margin: 14px 0; }
-    .grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 16px; }
-    .transport { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-    .controls-wrap { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .controls-wrap label { font-size: 13.5px; display: flex; flex-direction: column; gap: 2px; }
-    @media (max-width: 860px) {
-      body { margin: 0; padding: 10px; }
-      section { padding: 14px; }
-      .grid { grid-template-columns: 1fr; }
-      .transport button { flex: 1 1 calc(50% - 8px); padding: 12px 10px; font-size: 15px; font-weight: 600; }
-      .controls-wrap label { width: 100%; }
-      .controls-wrap select, .controls-wrap input[type="range"] { width: 100%; box-sizing: border-box; }
+    :root {
+      --bg: #f5f5f7;
+      --surface: rgba(255, 255, 255, 0.88);
+      --surface-solid: #ffffff;
+      --ink: #1d1d1f;
+      --muted: #6e6e73;
+      --line: rgba(0, 0, 0, 0.08);
+      --accent: #fa243c;
+      --accent-soft: rgba(250, 36, 60, 0.11);
+      --green: #30d158;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+      --mono: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
     }
-    button, select, input { font: inherit; padding: 8px 12px; margin: 2px; border-radius: 8px; border: 1px solid #9eb5aa; }
-    button { background: #194d40; color: #ffffff; cursor: pointer; border-color: #194d40; }
-    button.secondary { background: #eef4f1; color: #16302a; border-color: #9eb5aa; }
-    button.mini { padding: 5px 10px; font-size: 12.5px; margin: 5px 6px 2px 0; }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      font-size: 15px;
+      line-height: 1.45;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 0%, rgba(250, 36, 60, 0.08), transparent 42%),
+        radial-gradient(circle at 90% 12%, rgba(94, 92, 230, 0.08), transparent 40%),
+        var(--bg);
+      min-height: 100vh;
+      padding: env(safe-area-inset-top, 12px) 16px calc(32px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .app-shell {
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    @media (min-width: 920px) {
+      .app-shell { max-width: 980px; }
+      .desktop-two-col {
+        display: grid;
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 18px;
+        align-items: start;
+      }
+    }
+
+    /* Header & iOS Segmented Control */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 2px 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 4px rgba(48, 209, 88, 0.2);
+      flex-shrink: 0;
+    }
+    .brand h1 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+    .badge {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      background: rgba(0, 0, 0, 0.05);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 210px;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: rgba(118, 118, 128, 0.14);
+      padding: 3px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.18s ease, box-shadow 0.18s ease;
+    }
+    .seg-btn.active {
+      background: var(--surface-solid);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 12px;
+    }
+
+    /* Hero Now Playing */
+    .hero-top {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .artwork {
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #fa243c 0%, #ff6b81 48%, #5e5ce6 100%);
+      box-shadow: 0 10px 24px rgba(250, 36, 60, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 28px;
+      flex-shrink: 0;
+    }
+    .now-meta {
+      min-width: 0;
+      flex: 1;
+    }
+    #now {
+      margin: 0 0 4px;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+    #status {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    #progress {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 600;
+      min-height: 16px;
+    }
+
+    /* Transport Buttons */
+    .transport-main {
+      display: grid;
+      grid-template-columns: 1.25fr 1.25fr 0.75fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .transport-sub {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    button {
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.97); }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
-    details summary { cursor: pointer; font-weight: 600; font-size: 16px; color: #16302a; padding: 4px 0; }
-    textarea { width: 100%; box-sizing: border-box; height: 210px; font: 12.5px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; padding: 10px; border: 1px solid #b8c9c1; border-radius: 8px; }
-    pre { white-space: pre-wrap; max-height: 230px; overflow: auto; font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; background: #f8faf9; padding: 10px; border-radius: 8px; border: 1px solid #dde6e1; }
-    .muted { color: #5d6e67; font-size: 13.5px; }
-    .overlay { background: #132a24; color: #ebf3ef; border-radius: 10px; padding: 14px 16px; margin-top: 10px; font-size: 13.5px; }
-    .overlay-row { margin: 4px 0; }
-    .overlay strong { color: #8ad6be; }
-    .learn-box { background: #f1f7f4; border: 1px solid #c5dcd2; border-radius: 8px; padding: 10px 12px; margin: 10px 0; font-size: 13.5px; }
-    #status { font-weight: 700; }
-    ol#queue { padding-left: 20px; }
-    ol#queue li { margin: 10px 0; padding-bottom: 8px; border-bottom: 1px solid #edf2ef; font-size: 13.5px; }
-    a { color: #1c5b4b; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(250, 36, 60, 0.28);
+    }
+    .btn-dark {
+      background: var(--ink);
+      color: #ffffff;
+    }
+    .btn-soft {
+      background: rgba(118, 118, 128, 0.12);
+      color: var(--ink);
+    }
+    .btn-tint {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    button.mini {
+      padding: 6px 11px;
+      font-size: 12.5px;
+      border-radius: 999px;
+      margin: 6px 6px 0 0;
+    }
+    button.secondary {
+      background: rgba(118, 118, 128, 0.12);
+      color: var(--ink);
+    }
+
+    /* Volume Row */
+    .volume-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 2px 2px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.12);
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 0.5px solid rgba(0, 0, 0, 0.15);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      cursor: pointer;
+    }
+
+    /* Offline AI DJ Box */
+    .dj-input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .dj-input-row input[type="text"] {
+      flex: 1;
+      min-width: 0;
+      font-family: var(--font);
+      font-size: 14px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(118, 118, 128, 0.08);
+      color: var(--ink);
+      outline: none;
+    }
+    .dj-input-row input[type="text"]:focus {
+      background: #ffffff;
+      border-color: var(--accent);
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .chip {
+      background: rgba(118, 118, 128, 0.11);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+    .dj-note {
+      font-size: 13px;
+      color: var(--muted);
+      background: rgba(250, 36, 60, 0.05);
+      border-radius: 12px;
+      padding: 9px 12px;
+    }
+    .dj-note strong { color: var(--accent); }
+
+    /* Queue List */
+    ol#queue {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    ol#queue li {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 13.5px;
+      color: var(--ink);
+    }
+    ol#queue li:last-child { border-bottom: none; padding-bottom: 0; }
+    ol#queue li > div { line-height: 1.4; }
+    ol#queue li button.mini:first-of-type {
+      background: var(--ink);
+      color: #ffffff;
+    }
+
+    /* Quick Profile Pill Bar in Player */
+    .quick-pills {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .quick-pills .pill-tag {
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(0, 0, 0, 0.05);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    /* Dev Lab Specific Styles */
+    .dev-panel { display: none; }
+    .dev-panel.visible { display: block; }
+    .player-panel.hidden { display: none; }
+
+    .terminal-card {
+      background: #161618;
+      color: #f5f5f7;
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+      font-size: 13px;
+    }
+    .terminal-card .card-title { color: #8e8e93; }
+    .telemetry-row {
+      display: flex;
+      flex-direction: column;
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .telemetry-row:last-child { border-bottom: none; }
+    .telemetry-row strong {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #30d158;
+      margin-bottom: 2px;
+    }
+    .telemetry-row span {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #e5e5ea;
+      word-break: break-word;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 600px) {
+      .settings-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .setting-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    select, input[type="number"], input[type="file"] {
+      font-family: var(--font);
+      font-size: 13.5px;
+      padding: 9px 11px;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+      background: #f5f5f7;
+      color: var(--ink);
+      width: 100%;
+    }
+    textarea {
+      width: 100%;
+      height: 190px;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.45;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: #f5f5f7;
+      color: var(--ink);
+      margin-top: 8px;
+    }
+    pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 240px;
+      overflow: auto;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      line-height: 1.45;
+      background: #161618;
+      color: #d1f5d3;
+      padding: 12px;
+      border-radius: 14px;
+      margin: 8px 0 0;
+    }
+    .dev-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .dev-actions button {
+      padding: 9px 13px;
+      font-size: 13px;
+      border-radius: 11px;
+    }
+    .muted { color: var(--muted); font-size: 13px; margin: 4px 0 8px; }
+    #downloads a {
+      display: inline-block;
+      margin: 6px 8px 0 0;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 13px;
+    }
   </style>
 </head>
 <body>
-  <h1>Cadence · Recommendation &amp; Playback Lab</h1>
-  <p class="subtitle">Course 4764 · Member C · Multi-Feature Recommendation + Real-Time Feedback Learning + v1 Handshake (<code>context_update</code> → <code>crossfade_command</code>)</p>
-  <div id="mode-badge" class="badge">Mode: Initializing...</div>
-
-  <section>
-    <h2>1. Playback, Catalog Switcher &amp; Listener Profile</h2>
-    <div class="controls-wrap">
-      <label>Catalog
-        <select id="catalog-mode">
-          <option value="playable_10">Playable Local Audio (10 WAV tracks)</option>
-          <option value="shortlist_30">100-Song CN/EN Catalog (Local MP3s)</option>
-        </select>
-      </label>
-      <label>Listener profile
-        <select id="profile">
-          <option value="atmospheric">User A — Warm acoustic</option>
-          <option value="energetic">User B — Rhythm-forward</option>
-        </select>
-      </label>
-      <label>Fade duration
-        <select id="fade">
-          <option value="adaptive">Adaptive Smooth (3.0–10.0s continuous)</option>
-          <option value="auto">Classic Auto (3s sudden / 10s gradual)</option>
-          <option value="3000">Fixed 3 seconds (3000 ms)</option>
-          <option value="5000">Fixed 5 seconds (5000 ms)</option>
-          <option value="7000">Fixed 7 seconds (7000 ms)</option>
-          <option value="10000">Fixed 10 seconds (10000 ms)</option>
-        </select>
-      </label>
-      <label>Smart Entry Cue
-        <select id="entry-cue">
-          <option value="intro">Clean Intro (skip silence only — most natural)</option>
-          <option value="auto">Auto (skip flat intro / match energy)</option>
-          <option value="groove">Always Main Groove</option>
-          <option value="peak">Always Chorus / Peak</option>
-          <option value="start">Off (exact 0:00)</option>
-        </select>
-      </label>
-      <label>Transition Style
-        <select id="transition-style">
-          <option value="auto">Auto (Soft Reverb / Smooth EQ)</option>
-          <option value="reverb_wash">Soft Reverb Wash (clean vocal handoff)</option>
-          <option value="vocal_duck">Smooth EQ Crossfade (Apple Music style)</option>
-          <option value="beat_match">Beat-Matched Mix (BPM ±6%)</option>
-        </select>
-      </label>
-      <label>Exit Timing (Stretch)
-        <select id="exit-mode">
-          <option value="phrase">Beat / Bar-Aligned Exit (respects musical phrasing)</option>
-          <option value="immediate">Immediate (0.1s)</option>
-        </select>
-      </label>
-      <label>Volume
-        <input id="volume" type="range" min="0" max="0.7" value="0.35" step="0.01">
-      </label>
-    </div>
-    <div class="transport">
-      <button id="start">Start playback</button>
-      <button id="next-track">Next track (Crossfade)</button>
-      <button id="edge-replay">Run Pi AI Replay (Real Capture)</button>
-      <button id="stop" class="secondary">Stop</button>
-      <button id="like-current" class="secondary">Like active track</button>
-      <button id="skip-current" class="secondary">Skip active track</button>
-      <button id="record" class="secondary">Start recording</button>
-      <button id="save" class="secondary">Export log (JSON)</button>
-    </div>
-    <div class="learn-box" style="margin-top: 12px;">
-      <strong>Offline Edge AI DJ (Member C · CLAP + Qwen2.5-1.5B):</strong>
-      <div style="display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap;">
-        <input id="vibe-input" type="text" placeholder="Describe a mood in CN/EN (e.g. 轻松的中文散步歌 / energetic gym pop)..." style="flex: 1 1 240px;">
-        <button id="vibe-send">Ask AI DJ &amp; Crossfade</button>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <h1>Cadence</h1>
       </div>
-      <div style="margin-top: 4px;">
-        <button class="mini secondary" data-vibe="轻松温暖的中文民谣，适合散步">轻松中文散步</button>
-        <button class="mini secondary" data-vibe="高燃动感英文流行，适合跑步健身">高燃英文跑步</button>
-        <button class="mini secondary" data-vibe="安静舒缓的木吉他独唱，适合在房间发呆">安静治愈木吉他</button>
-      </div>
-    </div>
-    <p id="status" role="status">Ready. Click Start playback (or switch to the 30-Song Shortlist).</p>
-    <p id="now">Now playing: —</p>
-    <p id="progress"></p>
-    <div id="downloads"></div>
+      <div id="mode-badge" class="badge">Connecting…</div>
+    </header>
 
-    <div class="overlay" aria-label="Demo rehearsal telemetry overlay">
-      <div class="overlay-row"><strong>Edge Node:</strong> <span id="ov-edge">Connecting to server...</span></div>
-      <div class="overlay-row"><strong>Member A Sensing AI:</strong> <span id="ov-ai">Checking warm daemon...</span></div>
-      <div class="overlay-row"><strong>Member C Music AI:</strong> <span id="ov-music-ai">Checking CLAP + Ollama...</span></div>
-      <div class="overlay-row"><strong>AI DJ Note:</strong> <span id="ov-dj">—</span></div>
-      <div class="overlay-row"><strong>Profile:</strong> <span id="ov-profile">—</span></div>
-      <div class="overlay-row"><strong>Session:</strong> <span id="ov-session">Waiting for context_update...</span></div>
-      <div class="overlay-row"><strong>Context:</strong> <span id="ov-context">—</span></div>
-      <div class="overlay-row"><strong>Active Track:</strong> <span id="ov-track">Stopped</span></div>
-    </div>
-  </section>
+    <nav class="segmented" aria-label="View mode">
+      <button type="button" id="tab-player" class="seg-btn active">Player</button>
+      <button type="button" id="tab-dev" class="seg-btn">Dev Lab</button>
+    </nav>
 
-  <div class="grid">
-    <section>
-      <h2>2. Upcoming Queue &amp; Real-Time Feedback</h2>
-      <p id="queue-rev" class="muted">Revision #0</p>
-      <div class="learn-box">
-        <strong>Online Learned Weights:</strong> <span id="learned-summary">No feedback yet</span><br>
-        <button id="reset-learning" class="mini secondary" style="margin-top: 6px;">Reset learned weights</button>
-      </div>
-      <p class="muted">Tap <strong>Play now</strong> to crossfade immediately, or <strong>Like / Skip</strong> to adapt rankings in real time.</p>
-      <ol id="queue"></ol>
-    </section>
-
-    <section>
-      <details>
-        <summary>3. Developer Context Input &amp; Profile Comparison</summary>
-        <p class="muted" style="margin-top: 8px;">In Live HTTP mode, the Raspberry Pi inference pipeline posts directly to <code>POST /context-update</code>. Pick a preset below to test transitions manually.</p>
+    <!-- ==================== MINIMALIST APPLE PLAYER VIEW ==================== -->
+    <main id="panel-player" class="player-panel">
+      <div class="desktop-two-col">
         <div>
+          <section class="card">
+            <div class="hero-top">
+              <div class="artwork" aria-hidden="true">♫</div>
+              <div class="now-meta">
+                <p id="now">Now playing: —</p>
+                <p id="status" role="status">Tap Play to start adaptive audio.</p>
+                <p id="progress"></p>
+              </div>
+            </div>
+
+            <div class="transport-main">
+              <button id="start" class="btn-primary">▶ Play</button>
+              <button id="next-track" class="btn-dark">⏭ Next</button>
+              <button id="stop" class="btn-soft">■ Stop</button>
+            </div>
+
+            <div class="transport-sub">
+              <button id="like-current" class="btn-tint">♥ Like Track</button>
+              <button id="skip-current" class="btn-soft">✕ Skip / Less Like This</button>
+            </div>
+
+            <div class="volume-row">
+              <span>🔈</span>
+              <input id="volume" type="range" min="0" max="0.7" value="0.35" step="0.01" aria-label="Volume">
+              <span>🔊</span>
+            </div>
+
+            <div class="quick-pills">
+              <span class="pill-tag">Profile: <strong id="ov-profile-mini">Warm acoustic</strong></span>
+              <span class="pill-tag">Context: <strong id="ov-context-mini">Ready</strong></span>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2 class="card-title">Offline Edge AI DJ · CLAP + Qwen2.5</h2>
+            <div class="dj-input-row">
+              <input id="vibe-input" type="text" placeholder="Describe a vibe in CN or EN…">
+              <button id="vibe-send" class="btn-primary" style="padding: 10px 16px;">Go</button>
+            </div>
+            <div class="chips">
+              <button type="button" class="chip" data-vibe="轻松温暖的中文民谣，适合散步">轻松中文散步</button>
+              <button type="button" class="chip" data-vibe="高燃动感英文流行，适合跑步健身">高燃英文跑步</button>
+              <button type="button" class="chip" data-vibe="安静舒缓的木吉他独唱，适合在房间发呆">安静治愈木吉他</button>
+              <button type="button" class="chip" data-vibe="late night chill lo-fi R&B groove">深夜 Lo-fi</button>
+            </div>
+            <div class="dj-note"><strong>AI DJ:</strong> <span id="ov-dj">Ready on Raspberry Pi 4B (100% offline).</span></div>
+          </section>
+        </div>
+
+        <section class="card">
+          <h2 class="card-title">Playing Next</h2>
+          <p id="queue-rev" class="muted">Revision #0</p>
+          <ol id="queue"></ol>
+        </section>
+      </div>
+    </main>
+
+    <!-- ==================== FULL DEV & EDGE TELEMETRY LAB ==================== -->
+    <section id="panel-dev" class="dev-panel" aria-label="Developer Debugging Lab">
+      <div class="terminal-card">
+        <h2 class="card-title">Live Raspberry Pi 4B &amp; AI Telemetry</h2>
+        <div class="telemetry-row"><strong>Edge Hardware</strong><span id="ov-edge">Connecting to server...</span></div>
+        <div class="telemetry-row"><strong>Member A · Sensing AI (:8766)</strong><span id="ov-ai">Checking warm daemon...</span></div>
+        <div class="telemetry-row"><strong>Member C · Music AI (:8767)</strong><span id="ov-music-ai">Checking CLAP + Ollama...</span></div>
+        <div class="telemetry-row"><strong>Listener Profile</strong><span id="ov-profile">—</span></div>
+        <div class="telemetry-row"><strong>Active Session</strong><span id="ov-session">Waiting for context_update...</span></div>
+        <div class="telemetry-row"><strong>Detected Context</strong><span id="ov-context">—</span></div>
+        <div class="telemetry-row"><strong>Active Track</strong><span id="ov-track">Stopped</span></div>
+      </div>
+
+      <section class="card">
+        <h2 class="card-title">Engine &amp; Mixing Parameters</h2>
+        <div class="settings-grid">
+          <label class="setting-item">Catalog
+            <select id="catalog-mode">
+              <option value="playable_10">Playable Local Audio (10 WAV tracks)</option>
+              <option value="shortlist_30">100-Song CN/EN Catalog (Local MP3s)</option>
+            </select>
+          </label>
+          <label class="setting-item">Listener Profile
+            <select id="profile">
+              <option value="atmospheric">User A — Warm acoustic</option>
+              <option value="energetic">User B — Rhythm-forward</option>
+            </select>
+          </label>
+          <label class="setting-item">Fade Duration
+            <select id="fade">
+              <option value="adaptive">Adaptive Smooth (3.0–10.0s continuous)</option>
+              <option value="auto">Classic Auto (3s sudden / 10s gradual)</option>
+              <option value="3000">Fixed 3 seconds (3000 ms)</option>
+              <option value="5000">Fixed 5 seconds (5000 ms)</option>
+              <option value="7000">Fixed 7 seconds (7000 ms)</option>
+              <option value="10000">Fixed 10 seconds (10000 ms)</option>
+            </select>
+          </label>
+          <label class="setting-item">Exit Timing (Stretch)
+            <select id="exit-mode">
+              <option value="phrase">Beat / Bar-Aligned Exit (respects phrasing)</option>
+              <option value="immediate">Immediate (0.1s)</option>
+            </select>
+          </label>
+          <label class="setting-item">Transition Style
+            <select id="transition-style">
+              <option value="auto">Auto (Soft Reverb / Smooth EQ)</option>
+              <option value="reverb_wash">Soft Reverb Wash (clean vocal handoff)</option>
+              <option value="vocal_duck">Smooth EQ Crossfade (Apple Music style)</option>
+              <option value="beat_match">Beat-Matched Mix (BPM ±6%)</option>
+            </select>
+          </label>
+          <label class="setting-item">Smart Entry Cue
+            <select id="entry-cue">
+              <option value="intro">Clean Intro (skip silence only)</option>
+              <option value="auto">Auto (skip flat intro / match energy)</option>
+              <option value="groove">Always Main Groove</option>
+              <option value="peak">Always Chorus / Peak</option>
+              <option value="start">Off (exact 0:00)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="dev-actions">
+          <button id="edge-replay" class="btn-primary">Run Pi AI Replay (Real Capture)</button>
+          <button id="record" class="btn-soft">Start Recording (.webm)</button>
+          <button id="save" class="btn-soft">Export Log (JSON)</button>
+          <button id="reset-learning" class="btn-soft">Reset Learned Weights</button>
+        </div>
+        <p class="muted" style="margin-top: 10px;"><strong>Online Learned Weights:</strong> <span id="learned-summary">No feedback yet</span></p>
+        <div id="downloads"></div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">Context Event Simulator &amp; Profile A/B Test</h2>
+        <div class="dev-actions" style="margin-top: 0;">
           <button class="secondary" data-event="quiet_indoor">Quiet indoor</button>
           <button class="secondary" data-event="outdoor_walking">Outdoor street</button>
           <button class="secondary" data-event="active_running">Gym / running</button>
         </div>
         <textarea id="event" aria-label="context_update JSON payload"></textarea>
-        <div style="margin-top: 8px;">
-          <button id="trigger">Send context_update</button>
-          <button id="compare-btn" class="secondary">Compare User A vs User B</button>
+        <div class="dev-actions">
+          <button id="trigger" class="btn-dark">Send context_update</button>
+          <button id="compare-btn" class="btn-soft">Compare User A vs User B</button>
         </div>
-        <pre id="compare-output" style="margin-top: 10px; min-height: 44px;">Click "Compare User A vs User B" to inspect contrasting Top-3 recommendations on the current context.</pre>
+        <pre id="compare-output">Click "Compare User A vs User B" to inspect contrasting Top-3 rankings.</pre>
+      </section>
 
-        <h2 style="margin-top: 16px;">Optional: Audition Local Audio File</h2>
-        <p class="muted">Load a local DRM-free WAV/MP3/M4A file into the playable catalog for browser auditioning.</p>
-        <div>
-          <input id="local-audio" type="file" accept="audio/*">
-          <select id="local-style">
-            <option value="ambient">ambient (Warm acoustic)</option>
-            <option value="electronic">electronic (Rhythm-forward)</option>
-          </select>
-          <input id="local-energy" type="number" min="0" max="1" step="0.05" value="0.55" style="width: 72px;" title="Estimated energy 0..1">
+      <section class="card">
+        <h2 class="card-title">Live API Inspector &amp; Local Audition</h2>
+        <div class="dev-actions" style="margin-top: 0;">
+          <button type="button" class="btn-soft" data-inspect="/health">GET /health</button>
+          <button type="button" class="btn-soft" data-inspect="/system-metrics">GET /system-metrics</button>
+          <button type="button" class="btn-soft" data-inspect="/state">GET /state</button>
+          <button type="button" class="btn-soft" data-inspect="/edge-ai-status">GET /edge-ai-status</button>
+          <button type="button" class="btn-soft" data-inspect="/music-ai-status">GET /music-ai-status</button>
         </div>
-      </details>
+        <pre id="api-inspector">Tap any endpoint above to inspect live JSON from the Raspberry Pi edge node.</pre>
+
+        <h3 class="card-title" style="margin-top: 16px;">Audition Local Audio File</h3>
+        <div class="settings-grid">
+          <input id="local-audio" type="file" accept="audio/*">
+          <div style="display: flex; gap: 8px;">
+            <select id="local-style">
+              <option value="ambient">ambient</option>
+              <option value="electronic">electronic</option>
+            </select>
+            <input id="local-energy" type="number" min="0" max="1" step="0.05" value="0.55" style="width: 88px;" title="Energy 0..1">
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">Playback &amp; Handshake Event Log</h2>
+        <pre id="logs">Waiting for events...</pre>
+      </section>
     </section>
   </div>
-
-  <section>
-    <details>
-      <summary>4. Playback &amp; Handshake Log</summary>
-      <p class="muted" style="margin-top: 8px;">Logs record audio-engine scheduling, feedback events, and outcomes per <code>(session_id, event_id)</code>.</p>
-      <pre id="logs"></pre>
-    </details>
-  </section>
 
   <script src="backend/music/core.js"></script>
   <script src="backend/music/recommender.js"></script>
   <script src="backend/music/data.js"></script>
   <script src="backend/music/player.js"></script>
+  <script>
+    (function () {
+      const tabPlayer = document.getElementById('tab-player');
+      const tabDev = document.getElementById('tab-dev');
+      const panelPlayer = document.getElementById('panel-player');
+      const panelDev = document.getElementById('panel-dev');
+
+      function setTab(mode) {
+        const isDev = mode === 'dev';
+        tabPlayer.classList.toggle('active', !isDev);
+        tabDev.classList.toggle('active', isDev);
+        panelPlayer.classList.toggle('hidden', isDev);
+        panelDev.classList.toggle('visible', isDev);
+      }
+      if (tabPlayer && tabDev) {
+        tabPlayer.onclick = () => setTab('player');
+        tabDev.onclick = () => setTab('dev');
+      }
+
+      // Mirror profile & context into Player mini pills
+      const syncMiniPills = () => {
+        const pSrc = document.getElementById('ov-profile');
+        const pDst = document.getElementById('ov-profile-mini');
+        if (pSrc && pDst && pSrc.textContent && pSrc.textContent !== '—') {
+          pDst.textContent = pSrc.textContent.replace(/\s*\(.*?\)/, '');
+        }
+        const cSrc = document.getElementById('ov-context');
+        const cDst = document.getElementById('ov-context-mini');
+        if (cSrc && cDst && cSrc.textContent && cSrc.textContent !== '—') {
+          cDst.textContent = cSrc.textContent.split('|')[0].replace('Scene:', '').trim();
+        }
+      };
+      setInterval(syncMiniPills, 1000);
+
+      // Live API Inspector buttons in Dev Lab
+      const inspector = document.getElementById('api-inspector');
+      document.querySelectorAll('[data-inspect]').forEach(btn => {
+        btn.onclick = async () => {
+          const ep = btn.dataset.inspect;
+          inspector.textContent = 'Fetching ' + ep + ' ...';
+          try {
+            const resp = await fetch(ep);
+            const data = await resp.json();
+            inspector.textContent = ep + ' [' + resp.status + ']\n' + JSON.stringify(data, null, 2);
+          } catch (err) {
+            inspector.textContent = ep + ' error: ' + err.message;
+          }
+        };
+      });
+    })();
+  </script>
 </body>
 </html>
