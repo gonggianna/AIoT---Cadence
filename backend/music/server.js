@@ -189,11 +189,11 @@ function createCadenceServer(options = {}) {
       : 0.30;
     const compat = (compatibilityMatrix && fromTrackId && compatibilityMatrix[fromTrackId] && compatibilityMatrix[fromTrackId][toTrackId]);
     if (recommender.fadeMode === 'adaptive') {
-      // Continuous 3.0s..10.0s blend combining energy contrast (60%) and CLAP incompatibility (40%)
-      const energyNorm = Math.min(1, Math.max(0, energyDelta / 0.65));
+      // Vocal-safe sweet spot: 3.2s..5.8s blend combining energy contrast (60%) and CLAP incompatibility (40%)
+      const energyNorm = Math.min(1, Math.max(0, energyDelta / 0.60));
       const compatNorm = typeof compat === 'number' ? Math.min(1, Math.max(0, (0.90 - compat) / 0.40)) : energyNorm;
       const urgency = 0.60 * energyNorm + 0.40 * compatNorm;
-      return Math.round((10000 - urgency * 7000) / 100) * 100;
+      return Math.round((5800 - urgency * 2600) / 100) * 100;
     }
     if (energyDelta >= 0.30 || (typeof compat === 'number' && compat < 0.65)) {
       return 3000;

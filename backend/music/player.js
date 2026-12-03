@@ -801,7 +801,7 @@ async function executeCrossfadeCommand(command, receivedWallMs = Date.now()) {
       const barSec = (60 / fromBpm) * 4;
       const elapsed = Math.max(0, ctx.currentTime - oldSource.startedAt);
       const rem = barSec - (elapsed % barSec);
-      exitWaitSec = Math.min(2.4, Math.max(0.1, rem));
+      exitWaitSec = Math.min(1.2, Math.max(0.1, rem));
     }
     const startAt = ctx.currentTime + exitWaitSec;
     const endAt = startAt + durationSec;
