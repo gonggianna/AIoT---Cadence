@@ -7,7 +7,7 @@ const http = require('http');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { exec } = require('child_process');
+const { exec, spawn } = require('child_process');
 const Core = require('./core.js');
 const { CadenceRecommender } = require('./recommender.js');
 
@@ -220,9 +220,78 @@ function createCadenceServer(options = {}) {
     });
   }
 
+  let recording = null;
+  let recordingStatus = { state: 'idle' };
+
+  function stopRecording() {
+    if (recording && recordingStatus.state !== 'stopping') {
+      recordingStatus = { ...recordingStatus, state: 'stopping' };
+      recording.kill('SIGINT');
+    }
+  }
+
+  function startRecording() {
+    const venv = path.join(ROOT_DIR, '.venv', 'bin', 'python');
+    const python = fs.existsSync(venv) ? venv : 'python3';
+    const parent = path.join(ROOT_DIR, 'samples', 'live_capture');
+    fs.mkdirSync(parent, { recursive: true });
+    const directory = fs.mkdtempSync(path.join(parent, 'pi_ui_'));
+    const session = path.relative(ROOT_DIR, directory).split(path.sep).join('/');
+    const log = fs.openSync(path.join(directory, 'capture.log'), 'a');
+    let child;
+    try {
+      child = spawn(python, [
+        'scripts/capture_esp32.py',
+        '--esp-url', process.env.ESP_URL || 'http://192.168.4.1',
+        '--session-id', path.basename(directory),
+        '--media-dir', directory,
+        '--jsonl-out', path.join(directory, 'sensor_log.jsonl'),
+      ], { cwd: ROOT_DIR, stdio: ['ignore', 'ignore', log] });
+    } finally {
+      fs.closeSync(log);
+    }
+    recording = child;
+    recordingStatus = { state: 'starting', session };
+    child.once('spawn', () => {
+      if (recordingStatus.state === 'starting') recordingStatus = { state: 'recording', session };
+    });
+    let spawnError;
+    child.once('error', error => { spawnError = error.message; });
+    child.once('close', (code, signal) => {
+      const stopped = recordingStatus.state === 'stopping' && (code === 0 || signal === 'SIGINT');
+      recordingStatus = spawnError || (!stopped && code !== 0)
+        ? { state: 'error', session, error: spawnError || 'Capture exited. Check capture.log in the session folder.' }
+        : { state: 'stopped', session };
+      recording = null;
+    });
+  }
+
   const server = http.createServer(async (req, res) => {
     const urlObj = new URL(req.url, 'http://127.0.0.1');
     const pathname = urlObj.pathname;
+
+    if (pathname === '/recording' && req.method === 'GET') {
+      return sendJson(res, 200, recordingStatus);
+    }
+
+    if (req.method === 'POST' && ['/recording/start', '/recording/stop'].includes(pathname)) {
+      if (req.headers['x-cadence-recording'] !== '1') {
+        return sendJson(res, 403, { error: 'Use the Cadence recording controls.' });
+      }
+      if (pathname.endsWith('/stop')) {
+        stopRecording();
+      } else if (recording) {
+        return sendJson(res, 409, { error: 'A recording is already active.' });
+      } else {
+        try {
+          startRecording();
+        } catch (error) {
+          return sendJson(res, 500, { error: error.message });
+        }
+      }
+      return sendJson(res, 202, recordingStatus);
+    }
+
 
     if (req.method === 'OPTIONS') {
       res.writeHead(204, {
@@ -847,13 +916,21 @@ function createCadenceServer(options = {}) {
     sendJson(res, 404, { error: 'Not found' });
   });
 
-  return { server, recommender, playbackLogs, serverLogs, sseClients, getSystemMetrics };
+  server.on('close', stopRecording);
+  return { server, stopRecording, recommender, playbackLogs, serverLogs, sseClients, getSystemMetrics };
 }
 
 if (require.main === module) {
   const port = Number(process.env.PORT || process.argv[2] || 8765);
   const host = process.env.HOST || '127.0.0.1';
-  const { server, getSystemMetrics } = createCadenceServer();
+  const { server, getSystemMetrics, stopRecording } = createCadenceServer();
+  for (const signal of ['SIGINT', 'SIGTERM']) {
+    process.once(signal, () => {
+      stopRecording();
+      server.close();
+      server.closeAllConnections();
+    });
+  }
   server.listen(port, host, () => {
     const metrics = getSystemMetrics();
     console.log(`Cadence Music Server listening on http://${host}:${port}`);

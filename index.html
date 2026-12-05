@@ -1375,6 +1375,12 @@
             <button type="button" id="esp-ping-btn" class="btn-dark" style="padding:10px 14px;">Check</button>
           </div>
 
+          <div class="dj-input-row">
+            <button type="button" id="recording-start" class="btn-dark" disabled>Start recording</button>
+            <button type="button" id="recording-stop" class="btn-dark" disabled>Stop recording</button>
+          </div>
+          <p id="recording-status" role="status">Checking recording status…</p>
+
           <div class="hw-grid">
             <div class="hw-tile"><div class="k">ESP32 Link</div><div class="v" id="esp-st-link">Not checked</div></div>
             <div class="hw-tile"><div class="k">Camera &amp; Mic Status</div><div class="v" id="esp-st-sensors">—</div></div>
@@ -1470,6 +1476,47 @@
     </div>
   </div>
 
+  <script>
+    (() => {
+      const start = document.getElementById('recording-start');
+      const stop = document.getElementById('recording-stop');
+      const status = document.getElementById('recording-status');
+      const labels = { idle: 'Ready to record', starting: 'Starting capture…', recording: 'Recording camera and mic', stopping: 'Stopping…', stopped: 'Recording saved', error: 'Recording failed' };
+      let pending = false;
+
+      async function update(action) {
+        if (pending) return;
+        pending = true;
+        if (action) start.disabled = stop.disabled = true;
+        try {
+          const response = await fetch(action ? '/recording/' + action : '/recording', action
+            ? { method: 'POST', headers: { 'X-Cadence-Recording': '1' } }
+            : { cache: 'no-store' });
+          if (!response.ok) {
+            const detail = await response.json().catch(() => ({}));
+            throw new Error(detail.error || 'Recording controls unavailable.');
+          }
+          const data = await response.json();
+          const active = ['starting', 'recording', 'stopping'].includes(data.state);
+          start.disabled = active;
+          stop.disabled = !active || data.state === 'stopping';
+          const message = [labels[data.state], data.session, data.error].filter(Boolean).join(' · ');
+          if (status.textContent !== message) status.textContent = message;
+        } catch (error) {
+          start.disabled = stop.disabled = true;
+          status.textContent = error.message;
+        } finally {
+          pending = false;
+        }
+      }
+      start.addEventListener('click', () => update('start'));
+      stop.addEventListener('click', () => update('stop'));
+      const drawer = document.getElementById('drawer-esp32');
+      drawer.addEventListener('toggle', () => { if (drawer.open) update(); });
+      setInterval(() => { if (drawer.open) update(); }, 1500);
+      if (drawer.open) update();
+    })();
+  </script>
   <script src="backend/music/core.js"></script>
   <script src="backend/music/recommender.js"></script>
   <script src="backend/music/data.js"></script>
