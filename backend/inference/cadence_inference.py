@@ -98,17 +98,38 @@ def resolve_media(media_root, ref):
 
 
 def predict_scene(path, predict, threshold, scene_model="places365"):
+    scene, _ = evaluate_scene(path, predict, threshold, scene_model)
+    return scene
+
+
+def evaluate_scene(path, predict, threshold, scene_model):
     scores = predict(path)
+    if not scores:
+        return None, {"reasons": ["no_prediction"]}
     native = max(scores, key=scores.get)
     score = scores[native]
     label = native if scene_model == "siglip2" else SCENE_MAP.get(native)
-    if label is None or not math.isfinite(score) or score < threshold:
-        return None
-    return {"label": label, "score": score}
+    reasons = []
+    if label is None:
+        reasons.append("unmapped_label")
+    if not math.isfinite(score):
+        reasons.append("invalid_score")
+    elif score < threshold:
+        reasons.append("below_threshold")
+    if reasons:
+        return None, {
+            "native_label": native,
+            "score": float(score) if math.isfinite(score) else None,
+            "reasons": reasons,
+        }
+    return {"label": label, "score": score}, None
 
 
 def predict_sounds(path, predict, top_k):
     scores = predict(path)
+    # Prefer silence when both names carry the same YAMNet class.
+    if "silence" in scores:
+        scores = {label: score for label, score in scores.items() if label != "quiet"}
     ranked = sorted(scores.items(), key=lambda pair: pair[1], reverse=True)
     return [{"label": label, "score": score} for label, score in ranked[:top_k]]
 
@@ -145,12 +166,39 @@ def infer_media(stream, predict, media_root, diagnostics, stream_name):
         return None
 
 
+def infer_live_scene(packet, predict, args, diagnostics):
+    image = packet["image"]
+    model = getattr(args, "scene_model", "places365")
+    scene = None
+    if image is None:
+        rejection = {"reasons": ["missing_image"]}
+    else:
+        try:
+            scene, rejection = evaluate_scene(
+                resolve_media(args.media_root, image["ref"]), predict, args.scene_threshold, model
+            )
+        except OSError as error:
+            rejection = {"reasons": ["image_read_error"], "error": str(error)}
+    if rejection is not None:
+        details = {
+            "session_id": packet["session_id"],
+            "sample_id": packet["sample_id"],
+            "scene": None,
+            "model": model,
+            "image_ref": image["ref"] if image else None,
+            "native_label": None,
+            "score": None,
+            "threshold": args.scene_threshold,
+            **rejection,
+        }
+        print(f"[scene] {json.dumps(details)}", file=diagnostics, flush=True)
+    return scene
+
+
 def make_context(packet, state, predictors, args, diagnostics):
     scene_model, audio_model = predictors
     image, audio = packet["image"], packet["audio"]
-    scene_model_name = getattr(args, "scene_model", "places365")
-    scene = infer_media(image, lambda path: predict_scene(path, scene_model, args.scene_threshold, scene_model_name),
-                        args.media_root, diagnostics, "image")
+    scene = infer_live_scene(packet, scene_model, args, diagnostics)
     sounds = infer_media(audio, lambda path: predict_sounds(path, audio_model, args.top_k),
                          args.media_root, diagnostics, "audio")
     change = update_change(state, scene, image["captured_at_ms"] if image else None,
