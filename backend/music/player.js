@@ -18,6 +18,7 @@ let fading = false;
 let loading = false;
 let paused = false;
 let changingPause = false;
+let currentTrackFeedback = { trackId: null, action: null };
 let sessionToken = 0;
 let liveMode = false;
 let eventSource = null;
@@ -114,15 +115,15 @@ function renderQueue(state) {
       const genrePart = Array.isArray(t.genres) && t.genres.length ? t.genres.join('/') : t.style;
       const b = t.score_breakdown || {};
       const titleLine = document.createElement('div');
-      titleLine.textContent =
-        `${t.id} · ${t.title}${artistPart}${langPart}${localBadge} (${genrePart}, E=${t.energy}) — ` +
-        `Total ${(t.total_score ?? 0).toFixed(3)} [Pref ${(b.preference ?? t.preference_fit ?? 0).toFixed(2)} | ` +
-        `Ctx ${(b.context ?? t.context_fit ?? 0).toFixed(2)} | Smooth ${(b.transition ?? 0.75).toFixed(2)} | ` +
-        `Nov ${(b.novelty ?? 1).toFixed(2)} | FB ${(b.feedback ?? 0) >= 0 ? '+' : ''}${(b.feedback ?? 0).toFixed(2)}]`;
-      li.append(titleLine);
+      titleLine.className = 'q-title';
+      titleLine.textContent = t.title || t.id;
+
+      const artistLine = document.createElement('div');
+      artistLine.className = 'q-artist';
+      artistLine.textContent = t.artist || '';
 
       const playNowBtn = document.createElement('button');
-      playNowBtn.textContent = 'Play now';
+      playNowBtn.textContent = 'Play';
       playNowBtn.className = 'mini';
       playNowBtn.onclick = safe(() => triggerNextTrack(t.id));
 
@@ -136,9 +137,31 @@ function renderQueue(state) {
       skipBtn.className = 'mini secondary';
       skipBtn.onclick = safe(() => sendFeedback(t.id, 'skip'));
 
-      li.append(playNowBtn);
-      li.append(likeBtn);
-      li.append(skipBtn);
+      if (t.artwork && typeof document !== 'undefined' && typeof document.createElement === 'function') {
+        const row = document.createElement('div');
+        row.className = 'q-row';
+        const img = document.createElement('img');
+        img.className = 'q-thumb';
+        img.src = t.artwork.startsWith('/') ? t.artwork : '/' + t.artwork;
+        img.alt = t.title || '';
+        img.loading = 'lazy';
+        const body = document.createElement('div');
+        body.className = 'q-body';
+        body.append(titleLine);
+        if (t.artist) body.append(artistLine);
+        body.append(playNowBtn);
+        body.append(likeBtn);
+        body.append(skipBtn);
+        row.append(img);
+        row.append(body);
+        li.append(row);
+      } else {
+        li.append(titleLine);
+        if (t.artist) li.append(artistLine);
+        li.append(playNowBtn);
+        li.append(likeBtn);
+        li.append(skipBtn);
+      }
       $('queue').append(li);
     }
   }
@@ -160,18 +183,48 @@ function renderComparison(comp) {
   $('compare-output').textContent = lines.join('\n');
 }
 
+const FRIENDLY_SCENES = {
+  quiet_indoor: 'Quiet Indoor',
+  outdoor_park: 'Park',
+  campus: 'Campus',
+  outdoor_street: 'Street',
+  gym: 'Gym'
+};
+
 function updateOverlay(state, context) {
   if (!$('ov-profile')) return;
   const prof = DEMO.profiles[state.profile];
+  const profName = prof ? prof.name : state.profile;
   $('ov-profile').textContent = prof ? `${prof.name} (${state.profile})` : state.profile;
+  if ($('ov-profile-mini')) $('ov-profile-mini').textContent = profName;
   const activeTrack = current ? current.track : findTrack(state.current_track_id);
   $('ov-track').textContent = activeTrack
     ? `${activeTrack.title}${activeTrack.artist ? ' — ' + activeTrack.artist : ''} (${activeTrack.id})`
     : 'Stopped';
+  if ($('dev-track-params')) {
+    $('dev-track-params').textContent = activeTrack
+      ? `${activeTrack.id} · ${activeTrack.bpm || '—'} BPM · E=${activeTrack.energy ?? '—'} · ${activeTrack.style || '—'} (${activeTrack.energy_band || '—'})`
+      : '—';
+  }
+  if ($('dev-fade-badge')) {
+    $('dev-fade-badge').textContent = `Fade: ${state.fade_mode || 'adaptive'}`;
+  }
+  if ($('dev-ctx-sub')) {
+    $('dev-ctx-sub').textContent = `Profile: ${profName} · Target E=${Number(state.target_energy ?? 0.5).toFixed(2)}`;
+  }
   if (context) {
     $('ov-session').textContent = `${context.session_id} · sample ${context.sample_id} @ ${context.observed_at_ms} ms`;
     const sceneLabel = context.scene ? `${context.scene.label} (${context.scene.score})` : 'null (unavailable)';
     $('ov-context').textContent = `Scene: ${sceneLabel} | Activity: ${context.activity} | Change: ${context.change.state}`;
+    if ($('dev-ctx-params')) {
+      $('dev-ctx-params').textContent = `Scene: ${sceneLabel} · ${context.change.state}`;
+    }
+    if ($('ov-context-mini')) {
+      const rawScene = context.scene && context.scene.label;
+      $('ov-context-mini').textContent = (rawScene && FRIENDLY_SCENES[rawScene]) || rawScene || 'Ready';
+    }
+  } else if ($('dev-ctx-params')) {
+    $('dev-ctx-params').textContent = `Target E=${Number(state.target_energy ?? 0.5).toFixed(2)} (idle)`;
   }
 }
 
@@ -574,6 +627,7 @@ function createLoopedSource(track, startAt, initialGain, offsetSeconds = 0) {
 
 function updateHeroVisuals(track, isPlaying) {
   const art = $('hero-artwork');
+  const artImg = $('hero-art-img');
   if (art && art.classList) {
     art.classList.toggle('is-playing', Boolean(isPlaying));
     art.classList.remove('mood-calm', 'mood-warm', 'mood-groove', 'mood-peak');
@@ -586,23 +640,58 @@ function updateHeroVisuals(track, isPlaying) {
     } else {
       art.classList.add('mood-warm');
     }
+    if ($('now-title')) $('now-title').textContent = track ? track.title : 'Ready to Play';
+    if ($('now-artist')) $('now-artist').textContent = track ? (track.artist || 'Cadence') : 'Tap Play to begin';
+    const artUrl = track && track.artwork ? (track.artwork.startsWith('/') ? track.artwork : '/' + track.artwork) : '';
+    if (artImg) {
+      if (artUrl) {
+        if (artImg.getAttribute && artImg.getAttribute('src') !== artUrl) {
+          artImg.src = artUrl;
+        }
+        art.classList.add('has-art');
+      } else {
+        art.classList.remove('has-art');
+      }
+    }
+  }
+  syncFeedbackButtons(track ? track.id : null, !isPlaying || !track);
+}
+
+function syncFeedbackButtons(trackId, forceClear = false) {
+  if (forceClear || (trackId && currentTrackFeedback.trackId && currentTrackFeedback.trackId !== trackId)) {
+    currentTrackFeedback = { trackId: trackId || null, action: null };
   }
   const likeBtn = $('like-current');
-  if (likeBtn && likeBtn.classList && (!isPlaying || !track)) {
-    likeBtn.classList.remove('liked');
+  const skipBtn = $('skip-current');
+  const activeAction = (!forceClear && currentTrackFeedback.trackId === trackId) ? currentTrackFeedback.action : null;
+  if (likeBtn && likeBtn.classList) {
+    likeBtn.classList.toggle('liked', activeAction === 'like');
+    if (likeBtn.setAttribute) likeBtn.setAttribute('aria-pressed', String(activeAction === 'like'));
+  }
+  if (skipBtn && skipBtn.classList) {
+    skipBtn.classList.toggle('disliked', activeAction === 'skip');
+    if (skipBtn.setAttribute) skipBtn.setAttribute('aria-pressed', String(activeAction === 'skip'));
   }
 }
 
-function setCrossfadeVisual(active, remainingSec) {
+function setCrossfadeVisual(active, remainingSec, totalSec) {
   const trackEl = $('prog-track');
   const pillEl = $('fade-pill');
+  const fillEl = $('fade-pill-fill');
   if (trackEl && trackEl.classList) {
     trackEl.classList.toggle('is-fading', Boolean(active));
   }
   if (pillEl && pillEl.classList) {
     pillEl.classList.toggle('active', Boolean(active));
-    if (active && typeof remainingSec === 'number') {
-      pillEl.textContent = `Crossfading ${remainingSec.toFixed(1)}s…`;
+    let pct = 0;
+    if (active && typeof remainingSec === 'number' && typeof totalSec === 'number' && totalSec > 0) {
+      pct = Math.max(0, Math.min(100, Math.round((1 - (remainingSec / totalSec)) * 100)));
+    }
+    if (fillEl && fillEl.style) {
+      fillEl.style.width = `${pct}%`;
+    }
+    if (typeof pillEl.setAttribute === 'function') {
+      pillEl.setAttribute('aria-valuenow', String(pct));
     }
   }
 }
@@ -664,8 +753,8 @@ if (typeof setInterval === 'function') {
 }
 
 async function startPlayback() {
-  if (paused) return togglePause();
   if (changingPause) return;
+  if (current) return togglePause();
   const chosenPreview = recommender.selectInitialTrack();
   if (!hasPlayableAudio(chosenPreview)) {
     $('now').textContent = `Simulated active track (metadata-only): ${chosenPreview.title}${chosenPreview.artist ? ' — ' + chosenPreview.artist : ''} (${chosenPreview.id})`;
@@ -710,11 +799,33 @@ async function startPlayback() {
   }
 }
 
+const ICON_PAUSE_SVG = '<svg class="sf-ico" style="margin-left:0" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3.5" y="2.6" width="3.3" height="10.8" rx="1.2"/><rect x="9.2" y="2.6" width="3.3" height="10.8" rx="1.2"/></svg>';
+const ICON_PLAY_SVG = '<svg class="sf-ico" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.2 2.4a.95.95 0 0 1 1.44-.82l8.3 4.92a.95.95 0 0 1 0 1.64l-8.3 4.92a.95.95 0 0 1-1.44-.82V2.4Z"/></svg>';
+
 function syncPauseControl() {
+  const startBtn = $('start');
+  const isPlayingNow = Boolean(current && !paused);
+  if (startBtn && startBtn.getAttribute) {
+    const label = isPlayingNow ? 'Pause' : (paused ? 'Resume' : 'Play');
+    if (startBtn.getAttribute('aria-label') !== label) {
+      startBtn.setAttribute('aria-label', label);
+      startBtn.title = label;
+      if ('innerHTML' in startBtn) startBtn.innerHTML = isPlayingNow ? ICON_PAUSE_SVG : ICON_PLAY_SVG;
+    }
+  }
   const button = $('pause');
   if (!button) return;
   button.disabled = !current || loading || changingPause;
-  button.textContent = paused ? 'Resume' : 'Pause';
+  const label = paused ? 'Resume' : 'Pause';
+  if (button.getAttribute) {
+    if (button.getAttribute('aria-label') !== label) {
+      button.setAttribute('aria-label', label);
+      button.title = label;
+      if ('innerHTML' in button) button.innerHTML = paused ? ICON_PLAY_SVG : ICON_PAUSE_SVG;
+    }
+  } else {
+    button.textContent = label;
+  }
 }
 
 async function togglePause() {
@@ -992,15 +1103,15 @@ async function executeCrossfadeCommand(command, receivedWallMs = Date.now()) {
     $('now').textContent = `${oldSource.track.title} → ${nextTrack.title} (${durationSec.toFixed(1)}s)${cueSuffix}`;
     setStatus('Crossfade in progress');
     updateHeroVisuals(nextTrack, true);
-    if ($('like-current') && $('like-current').classList) $('like-current').classList.remove('liked');
-    setCrossfadeVisual(true, durationSec);
+    syncFeedbackButtons(nextTrack.id, true);
+    setCrossfadeVisual(true, durationSec, durationSec);
     updateOverlay(recommender.getState(), recommender.getState().last_context);
 
     const poll = () => {
       if (token !== sessionToken) return;
       const remaining = Math.max(0, endAt - ctx.currentTime);
       $('progress').textContent = `Crossfade remaining: ${remaining.toFixed(1)}s`;
-      setCrossfadeVisual(true, remaining);
+      setCrossfadeVisual(true, remaining, durationSec);
       if (ctx.currentTime >= endAt) {
         fading = false;
         setCrossfadeVisual(false);
@@ -1039,13 +1150,13 @@ async function executeCrossfadeCommand(command, receivedWallMs = Date.now()) {
 async function sendFeedback(trackId, action) {
   if (!trackId) throw new Error('No active track selected for feedback.');
   const notifyFeedbackUi = () => {
-    const likeBtn = $('like-current');
-    if (likeBtn && likeBtn.classList && current && current.track.id === trackId) {
-      if (action === 'like') likeBtn.classList.add('liked');
-      if (action === 'skip') likeBtn.classList.remove('liked');
+    const activeId = current ? current.track.id : recommender.currentTrackId;
+    if (activeId === trackId) {
+      currentTrackFeedback = { trackId, action };
+      syncFeedbackButtons(trackId);
     }
     if (typeof window !== 'undefined' && typeof window.showCadenceToast === 'function') {
-      window.showCadenceToast(action === 'like' ? '♥ Liked · Taste weights updated' : '✕ Skipped · Less like this');
+      window.showCadenceToast(action === 'like' ? 'Liked' : 'Disliked');
     }
     if (typeof window !== 'undefined' && typeof window.refreshCadenceDevVisuals === 'function') {
       window.refreshCadenceDevVisuals();
@@ -1233,7 +1344,7 @@ async function triggerNextTrack(targetTrackId) {
 
 function connectLiveServerIfAvailable() {
   if (typeof window === 'undefined' || !window.location || !window.location.protocol.startsWith('http')) {
-    if ($('mode-badge')) $('mode-badge').textContent = 'Mode: Standalone Offline (file://)';
+    if ($('mode-badge')) $('mode-badge').textContent = 'Offline';
     return;
   }
   if (typeof EventSource === 'undefined') return;
@@ -1241,7 +1352,7 @@ function connectLiveServerIfAvailable() {
     eventSource = new EventSource('/events');
     eventSource.onopen = () => {
       liveMode = true;
-      if ($('mode-badge')) $('mode-badge').textContent = 'Mode: Live HTTP + SSE Connected';
+      if ($('mode-badge')) $('mode-badge').textContent = 'Live';
       if (typeof fetch === 'function') {
         fetch('/local-audio-manifest')
           .then(r => (r.ok ? r.json() : null))
@@ -1309,7 +1420,7 @@ function connectLiveServerIfAvailable() {
     });
     eventSource.onerror = () => {
       liveMode = false;
-      if ($('mode-badge')) $('mode-badge').textContent = 'Mode: Offline Fallback (HTTP server unreachable)';
+      if ($('mode-badge')) $('mode-badge').textContent = 'Offline';
     };
   } catch {
     liveMode = false;
@@ -1350,36 +1461,104 @@ if ($('edge-replay')) {
   });
 }
 if ($('vibe-send')) {
-  const submitVibe = safe(async (overrideText) => {
+  let vibeBusy = false;
+  const submitVibe = safe(async (overrideText, sourceBtn) => {
+    if (vibeBusy) return;
     const text = (typeof overrideText === 'string' ? overrideText : ($('vibe-input') && $('vibe-input').value) || '').trim();
     if (!text) return;
+    vibeBusy = true;
+    const sendBtn = $('vibe-send');
+    const djEl = $('ov-dj');
+    const djBox = djEl && djEl.parentElement;
+    const allChips = document.querySelectorAll('[data-vibe]');
     if ($('vibe-input')) $('vibe-input').value = text;
-    if (!current) await startPlayback();
-    setStatus(`Offline AI DJ (CLAP + Qwen2.5) matching "${text}"...`);
-    const fadeChoice = $('fade') ? $('fade').value : 'auto';
-    const explicitFadeMs = fadeChoice === 'auto' ? null : Number(fadeChoice);
-    const resp = await fetch('/vibe-request', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prompt: text, auto_play: true, fade_ms: explicitFadeMs })
+    if (sendBtn) {
+      sendBtn.disabled = true;
+      sendBtn.textContent = 'Thinking…';
+    }
+    allChips.forEach(c => {
+      c.disabled = true;
+      if (c.classList) c.classList.toggle('active', c === sourceBtn);
     });
-    const data = await resp.json();
-    if (!resp.ok) throw new Error(data.error || 'AI DJ request failed');
-    if ($('ov-dj') && data.dj_note) $('ov-dj').textContent = data.dj_note;
-    if (data.state) renderQueue(data.state);
-    setStatus(`AI DJ matched "${data.top_matches[0].title}" in ${data.latency_ms} ms`);
+    if (djBox && djBox.classList) djBox.classList.add('is-thinking');
+    const t0 = Date.now();
+    const shortPrompt = text.length > 36 ? text.slice(0, 36) + '…' : text;
+    if (djEl) djEl.textContent = `Finding tracks for “${shortPrompt}”… 0.0s`;
+    if (typeof window !== 'undefined' && typeof window.showCadenceToast === 'function') {
+      window.showCadenceToast('AI DJ · Searching tracks…');
+    }
+    const tickTimer = setInterval(() => {
+      if (djEl) {
+        const elapsed = ((Date.now() - t0) / 1000).toFixed(1);
+        djEl.textContent = `Finding tracks for “${shortPrompt}”… ${elapsed}s`;
+      }
+    }, 200);
+    try {
+      if (!current) await startPlayback();
+      setStatus(`Offline AI DJ matching "${text}"...`);
+      const fadeChoice = $('fade') ? $('fade').value : 'auto';
+      const explicitFadeMs = fadeChoice === 'auto' ? null : Number(fadeChoice);
+      const resp = await fetch('/vibe-request', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt: text, auto_play: true, fade_ms: explicitFadeMs })
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || 'AI DJ request failed');
+      const topTitle = data.top_matches && data.top_matches[0] ? data.top_matches[0].title : 'next track';
+      if (djEl) djEl.textContent = data.dj_note || `Matched “${topTitle}”`;
+      if (data.state) renderQueue(data.state);
+      setStatus(`AI DJ matched "${topTitle}" in ${data.latency_ms} ms`);
+      if (typeof window !== 'undefined' && typeof window.showCadenceToast === 'function') {
+        window.showCadenceToast(`AI DJ · ${topTitle}`);
+      }
+    } catch (err) {
+      if (djEl) djEl.textContent = `Couldn't match vibe: ${err.message}`;
+      throw err;
+    } finally {
+      clearInterval(tickTimer);
+      vibeBusy = false;
+      if (sendBtn) {
+        sendBtn.disabled = false;
+        sendBtn.textContent = 'Go';
+      }
+      allChips.forEach(c => { c.disabled = false; });
+      if (djBox && djBox.classList) djBox.classList.remove('is-thinking');
+    }
   });
   $('vibe-send').onclick = () => submitVibe();
+  if ($('vibe-input')) {
+    $('vibe-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        submitVibe();
+      }
+    });
+  }
   document.querySelectorAll('[data-vibe]').forEach(btn => {
-    btn.onclick = () => submitVibe(btn.dataset.vibe);
+    btn.onclick = () => submitVibe(btn.dataset.vibe, btn);
   });
 }
 
+async function toggleCurrentFeedback(action) {
+  const activeId = current ? current.track.id : recommender.currentTrackId;
+  if (!activeId) throw new Error('No active track selected for feedback.');
+  if (currentTrackFeedback.trackId === activeId && currentTrackFeedback.action === action) {
+    currentTrackFeedback = { trackId: activeId, action: null };
+    syncFeedbackButtons(activeId);
+    if (typeof window !== 'undefined' && typeof window.showCadenceToast === 'function') {
+      window.showCadenceToast(action === 'like' ? 'Like removed' : 'Dislike removed');
+    }
+    return;
+  }
+  await sendFeedback(activeId, action);
+}
+
 if ($('like-current')) {
-  $('like-current').onclick = safe(() => sendFeedback(current ? current.track.id : recommender.currentTrackId, 'like'));
+  $('like-current').onclick = safe(() => toggleCurrentFeedback('like'));
 }
 if ($('skip-current')) {
-  $('skip-current').onclick = safe(() => sendFeedback(current ? current.track.id : recommender.currentTrackId, 'skip'));
+  $('skip-current').onclick = safe(() => toggleCurrentFeedback('skip'));
 }
 if ($('reset-learning')) {
   $('reset-learning').onclick = safe(async () => {

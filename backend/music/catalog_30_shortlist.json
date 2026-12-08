@@ -23,7 +23,8 @@
     "permission": "Shortlist metadata only; no local recording bundled.",
     "measured_bpm": 147,
     "measured_energy": 0.502,
-    "spectral_centroid_hz": 2459.2
+    "spectral_centroid_hz": 2459.2,
+    "artwork": "samples/artwork/shortlist_01.jpg"
   },
   {
     "id": "shortlist_02",
@@ -48,7 +49,8 @@
     "permission": "Shortlist metadata only; no local recording bundled.",
     "measured_bpm": 140,
     "measured_energy": 0.614,
-    "spectral_centroid_hz": 1885.5
+    "spectral_centroid_hz": 1885.5,
+    "artwork": "samples/artwork/shortlist_02.jpg"
   },
   {
     "id": "shortlist_03",
@@ -73,7 +75,8 @@
     "permission": "Shortlist metadata only; no local recording bundled.",
     "measured_bpm": 76,
     "measured_energy": 0.373,
-    "spectral_centroid_hz": 1574.1
+    "spectral_centroid_hz": 1574.1,
+    "artwork": "samples/artwork/shortlist_03.jpg"
   },
   {
     "id": "shortlist_04",
@@ -99,7 +102,8 @@
     "permission": "Shortlist metadata only; no local recording bundled.",
     "measured_bpm": 81,
     "measured_energy": 0.367,
-    "spectral_centroid_hz": 2161.3
+    "spectral_centroid_hz": 2161.3,
+    "artwork": "samples/artwork/shortlist_04.jpg"
   },
   {
     "id": "shortlist_05",
@@ -125,7 +129,8 @@
     "permission": "Shortlist metadata only; no local recording bundled.",
     "measured_bpm": 72,
     "measured_energy": 0.41,
-    "spectral_centroid_hz": 1398.3
+    "spectral_centroid_hz": 1398.3,
+    "artwork": "samples/artwork/shortlist_05.jpg"
   },
   {
     "id": "shortlist_06",
@@ -151,7 +156,8 @@
     "permission": "Shortlist metadata only; no local recording bundled.",
     "measured_bpm": 163,
     "measured_energy": 0.414,
-    "spectral_centroid_hz": 1687.9
+    "spectral_centroid_hz": 1687.9,
+    "artwork": "samples/artwork/shortlist_06.jpg"
   },
   {
     "id": "shortlist_07",
@@ -176,7 +182,8 @@
     "permission": "Shortlist metadata only; no local recording bundled.",
     "measured_bpm": 110,
     "measured_energy": 0.466,
-    "spectral_centroid_hz": 1963.3
+    "spectral_centroid_hz": 1963.3,
+    "artwork": "samples/artwork/shortlist_07.jpg"
   },
   {
     "id": "shortlist_08",
@@ -202,7 +209,8 @@
     "permission": "Shortlist metadata only; no local recording bundled.",
     "measured_bpm": 73,
     "measured_energy": 0.458,
-    "spectral_centroid_hz": 2019.6
+    "spectral_centroid_hz": 2019.6,
+    "artwork": "samples/artwork/shortlist_08.jpg"
   },
   {
     "id": "shortlist_09",
@@ -227,7 +235,8 @@
     "permission": "Shortlist metadata only; no local recording bundled.",
     "measured_bpm": 110,
     "measured_energy": 0.548,
-    "spectral_centroid_hz": 1598.4
+    "spectral_centroid_hz": 1598.4,
+    "artwork": "samples/artwork/shortlist_09.jpg"
   },
   {
     "id": "shortlist_10",
@@ -252,7 +261,8 @@
     "permission": "Shortlist metadata only; no local recording bundled.",
     "measured_bpm": 76,
     "measured_energy": 0.461,
-    "spectral_centroid_hz": 1716.7
+    "spectral_centroid_hz": 1716.7,
+    "artwork": "samples/artwork/shortlist_10.jpg"
   },
   {
     "id": "shortlist_11",
@@ -278,7 +288,8 @@
     "permission": "Shortlist metadata only; no local recording bundled.",
     "measured_bpm": 163,
     "measured_energy": 0.373,
-    "spectral_centroid_hz": 2308.2
+    "spectral_centroid_hz": 2308.2,
+    "artwork": "samples/artwork/shortlist_11.jpg"
   },
   {
     "id": "shortlist_12",
@@ -304,7 +315,8 @@
     "permission": "Shortlist metadata only; no local recording bundled.",
     "measured_bpm": 90,
     "measured_energy": 0.64,
-    "spectral_centroid_hz": 2126.3
+    "spectral_centroid_hz": 2126.3,
+    "artwork": "samples/artwork/shortlist_12.jpg"
   },
   {
     "id": "shortlist_13",
@@ -333,7 +345,8 @@
     "spectral_centroid_hz": 1680.1,
     "cue_points": {
       "intro": 21
-    }
+    },
+    "artwork": "samples/artwork/shortlist_13.jpg"
   },
   {
     "id": "shortlist_14",
@@ -359,7 +372,8 @@
     "permission": "Shortlist metadata only; no local recording bundled.",
     "measured_bpm": 96,
     "measured_energy": 0.274,
-    "spectral_centroid_hz": 1834.6
+    "spectral_centroid_hz": 1834.6,
+    "artwork": "samples/artwork/shortlist_14.jpg"
   },
   {
     "id": "shortlist_15",
@@ -385,7 +399,8 @@
     "permission": "Shortlist metadata only; no local recording bundled.",
     "measured_bpm": 118,
     "measured_energy": 0.326,
-    "spectral_centroid_hz": 1689.9
+    "spectral_centroid_hz": 1689.9,
+    "artwork": "samples/artwork/shortlist_15.jpg"
   },
   {
     "id": "shortlist_16",
@@ -411,7 +426,8 @@
     "permission": "Shortlist metadata only; no local recording bundled.",
     "measured_bpm": 87,
     "measured_energy": 0.62,
-    "spectral_centroid_hz": 2132.1
+    "spectral_centroid_hz": 2132.1,
+    "artwork": "samples/artwork/shortlist_16.jpg"
   },
   {
     "id": "shortlist_17",
@@ -436,7 +452,8 @@
     "permission": "Shortlist metadata only; no local recording bundled.",
     "measured_bpm": 75,
     "measured_energy": 0.364,
-    "spectral_centroid_hz": 1847.1
+    "spectral_centroid_hz": 1847.1,
+    "artwork": "samples/artwork/shortlist_17.jpg"
   },
   {
     "id": "shortlist_18",
@@ -465,7 +482,8 @@
     "spectral_centroid_hz": 1957.6,
     "cue_points": {
       "intro": 15
-    }
+    },
+    "artwork": "samples/artwork/shortlist_18.jpg"
   },
   {
     "id": "shortlist_19",
@@ -491,7 +509,8 @@
     "permission": "Shortlist metadata only; no local recording bundled.",
     "measured_bpm": 85,
     "measured_energy": 0.606,
-    "spectral_centroid_hz": 2182
+    "spectral_centroid_hz": 2182,
+    "artwork": "samples/artwork/shortlist_19.jpg"
   },
   {
     "id": "shortlist_20",
@@ -516,7 +535,8 @@
     "permission": "Shortlist metadata only; no local recording bundled.",
     "measured_bpm": 87,
     "measured_energy": 0.607,
-    "spectral_centroid_hz": 1673.6
+    "spectral_centroid_hz": 1673.6,
+    "artwork": "samples/artwork/shortlist_20.jpg"
   },
   {
     "id": "shortlist_21",
@@ -544,7 +564,8 @@
     "spectral_centroid_hz": 2354.2,
     "cue_points": {
       "intro": 11
-    }
+    },
+    "artwork": "samples/artwork/shortlist_21.jpg"
   },
   {
     "id": "shortlist_22",
@@ -572,7 +593,8 @@
     "spectral_centroid_hz": 2311.9,
     "cue_points": {
       "intro": 9
-    }
+    },
+    "artwork": "samples/artwork/shortlist_22.jpg"
   },
   {
     "id": "shortlist_23",
@@ -598,7 +620,8 @@
     "permission": "Shortlist metadata only; no local recording bundled.",
     "measured_bpm": 87,
     "measured_energy": 0.59,
-    "spectral_centroid_hz": 2100.2
+    "spectral_centroid_hz": 2100.2,
+    "artwork": "samples/artwork/shortlist_23.jpg"
   },
   {
     "id": "shortlist_24",
@@ -623,7 +646,8 @@
     "permission": "Shortlist metadata only; no local recording bundled.",
     "measured_bpm": 128,
     "measured_energy": 0.769,
-    "spectral_centroid_hz": 2781.3
+    "spectral_centroid_hz": 2781.3,
+    "artwork": "samples/artwork/shortlist_24.jpg"
   },
   {
     "id": "shortlist_25",
@@ -648,7 +672,8 @@
     "permission": "Shortlist metadata only; no local recording bundled.",
     "measured_bpm": 128,
     "measured_energy": 0.717,
-    "spectral_centroid_hz": 2789.3
+    "spectral_centroid_hz": 2789.3,
+    "artwork": "samples/artwork/shortlist_25.jpg"
   },
   {
     "id": "shortlist_26",
@@ -677,7 +702,8 @@
     "spectral_centroid_hz": 2209.7,
     "cue_points": {
       "intro": 26
-    }
+    },
+    "artwork": "samples/artwork/shortlist_26.jpg"
   },
   {
     "id": "shortlist_27",
@@ -703,7 +729,8 @@
     "permission": "Shortlist metadata only; no local recording bundled.",
     "measured_bpm": 102,
     "measured_energy": 0.733,
-    "spectral_centroid_hz": 2372.8
+    "spectral_centroid_hz": 2372.8,
+    "artwork": "samples/artwork/shortlist_27.jpg"
   },
   {
     "id": "shortlist_28",
@@ -729,7 +756,8 @@
     "permission": "Shortlist metadata only; no local recording bundled.",
     "measured_bpm": 85,
     "measured_energy": 0.573,
-    "spectral_centroid_hz": 1849.3
+    "spectral_centroid_hz": 1849.3,
+    "artwork": "samples/artwork/shortlist_28.jpg"
   },
   {
     "id": "shortlist_29",
@@ -755,7 +783,8 @@
     "permission": "Shortlist metadata only; no local recording bundled.",
     "measured_bpm": 110,
     "measured_energy": 0.593,
-    "spectral_centroid_hz": 2492.5
+    "spectral_centroid_hz": 2492.5,
+    "artwork": "samples/artwork/shortlist_29.jpg"
   },
   {
     "id": "shortlist_30",
@@ -780,7 +809,8 @@
     "permission": "Shortlist metadata only; no local recording bundled.",
     "measured_bpm": 128,
     "measured_energy": 0.615,
-    "spectral_centroid_hz": 2599.9
+    "spectral_centroid_hz": 2599.9,
+    "artwork": "samples/artwork/shortlist_30.jpg"
   },
   {
     "id": "shortlist_31",
@@ -809,7 +839,8 @@
     "spectral_centroid_hz": 1670.9,
     "cue_points": {
       "intro": 19
-    }
+    },
+    "artwork": "samples/artwork/shortlist_31.jpg"
   },
   {
     "id": "shortlist_32",
@@ -838,7 +869,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 90,
     "measured_energy": 0.279,
-    "spectral_centroid_hz": 1464.1
+    "spectral_centroid_hz": 1464.1,
+    "artwork": "samples/artwork/shortlist_32.jpg"
   },
   {
     "id": "shortlist_33",
@@ -867,7 +899,8 @@
     "spectral_centroid_hz": 1655.1,
     "cue_points": {
       "intro": 13
-    }
+    },
+    "artwork": "samples/artwork/shortlist_33.jpg"
   },
   {
     "id": "shortlist_34",
@@ -893,7 +926,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 90,
     "measured_energy": 0.313,
-    "spectral_centroid_hz": 1646.8
+    "spectral_centroid_hz": 1646.8,
+    "artwork": "samples/artwork/shortlist_34.jpg"
   },
   {
     "id": "shortlist_35",
@@ -919,7 +953,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 90,
     "measured_energy": 0.301,
-    "spectral_centroid_hz": 1639
+    "spectral_centroid_hz": 1639,
+    "artwork": "samples/artwork/shortlist_35.jpg"
   },
   {
     "id": "shortlist_36",
@@ -945,7 +980,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 128,
     "measured_energy": 0.328,
-    "spectral_centroid_hz": 1860.7
+    "spectral_centroid_hz": 1860.7,
+    "artwork": "samples/artwork/shortlist_36.jpg"
   },
   {
     "id": "shortlist_37",
@@ -971,7 +1007,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 87,
     "measured_energy": 0.506,
-    "spectral_centroid_hz": 1659.6
+    "spectral_centroid_hz": 1659.6,
+    "artwork": "samples/artwork/shortlist_37.jpg"
   },
   {
     "id": "shortlist_38",
@@ -997,7 +1034,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 134,
     "measured_energy": 0.346,
-    "spectral_centroid_hz": 1365.6
+    "spectral_centroid_hz": 1365.6,
+    "artwork": "samples/artwork/shortlist_38.jpg"
   },
   {
     "id": "shortlist_39",
@@ -1023,7 +1061,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 123,
     "measured_energy": 0.247,
-    "spectral_centroid_hz": 2408.3
+    "spectral_centroid_hz": 2408.3,
+    "artwork": "samples/artwork/shortlist_39.jpg"
   },
   {
     "id": "shortlist_40",
@@ -1049,7 +1088,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 114,
     "measured_energy": 0.27,
-    "spectral_centroid_hz": 1243.8
+    "spectral_centroid_hz": 1243.8,
+    "artwork": "samples/artwork/shortlist_40.jpg"
   },
   {
     "id": "shortlist_41",
@@ -1075,7 +1115,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 76,
     "measured_energy": 0.309,
-    "spectral_centroid_hz": 1614.8
+    "spectral_centroid_hz": 1614.8,
+    "artwork": "samples/artwork/shortlist_41.jpg"
   },
   {
     "id": "shortlist_42",
@@ -1101,7 +1142,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 114,
     "measured_energy": 0.444,
-    "spectral_centroid_hz": 1087.5
+    "spectral_centroid_hz": 1087.5,
+    "artwork": "samples/artwork/shortlist_42.jpg"
   },
   {
     "id": "shortlist_43",
@@ -1127,7 +1169,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 85,
     "measured_energy": 0.349,
-    "spectral_centroid_hz": 1325.4
+    "spectral_centroid_hz": 1325.4,
+    "artwork": "samples/artwork/shortlist_43.jpg"
   },
   {
     "id": "shortlist_44",
@@ -1153,7 +1196,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 76,
     "measured_energy": 0.325,
-    "spectral_centroid_hz": 1676.9
+    "spectral_centroid_hz": 1676.9,
+    "artwork": "samples/artwork/shortlist_44.jpg"
   },
   {
     "id": "shortlist_45",
@@ -1179,7 +1223,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 106,
     "measured_energy": 0.428,
-    "spectral_centroid_hz": 1367.3
+    "spectral_centroid_hz": 1367.3,
+    "artwork": "samples/artwork/shortlist_45.jpg"
   },
   {
     "id": "shortlist_46",
@@ -1205,7 +1250,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 93,
     "measured_energy": 0.692,
-    "spectral_centroid_hz": 1345
+    "spectral_centroid_hz": 1345,
+    "artwork": "samples/artwork/shortlist_46.jpg"
   },
   {
     "id": "shortlist_47",
@@ -1234,7 +1280,8 @@
     "spectral_centroid_hz": 1678.1,
     "cue_points": {
       "intro": 13
-    }
+    },
+    "artwork": "samples/artwork/shortlist_47.jpg"
   },
   {
     "id": "shortlist_48",
@@ -1260,7 +1307,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 128,
     "measured_energy": 0.502,
-    "spectral_centroid_hz": 1392.6
+    "spectral_centroid_hz": 1392.6,
+    "artwork": "samples/artwork/shortlist_48.jpg"
   },
   {
     "id": "shortlist_49",
@@ -1289,7 +1337,8 @@
     "spectral_centroid_hz": 1689.4,
     "cue_points": {
       "intro": 11
-    }
+    },
+    "artwork": "samples/artwork/shortlist_49.jpg"
   },
   {
     "id": "shortlist_50",
@@ -1315,7 +1364,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 81,
     "measured_energy": 0.58,
-    "spectral_centroid_hz": 2123.6
+    "spectral_centroid_hz": 2123.6,
+    "artwork": "samples/artwork/shortlist_50.jpg"
   },
   {
     "id": "shortlist_51",
@@ -1341,7 +1391,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 90,
     "measured_energy": 0.323,
-    "spectral_centroid_hz": 1823
+    "spectral_centroid_hz": 1823,
+    "artwork": "samples/artwork/shortlist_51.jpg"
   },
   {
     "id": "shortlist_52",
@@ -1370,7 +1421,8 @@
     "spectral_centroid_hz": 1282.5,
     "cue_points": {
       "intro": 9
-    }
+    },
+    "artwork": "samples/artwork/shortlist_52.jpg"
   },
   {
     "id": "shortlist_53",
@@ -1396,7 +1448,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 163,
     "measured_energy": 0.261,
-    "spectral_centroid_hz": 1498.9
+    "spectral_centroid_hz": 1498.9,
+    "artwork": "samples/artwork/shortlist_53.jpg"
   },
   {
     "id": "shortlist_54",
@@ -1422,7 +1475,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 140,
     "measured_energy": 0.43,
-    "spectral_centroid_hz": 2171.9
+    "spectral_centroid_hz": 2171.9,
+    "artwork": "samples/artwork/shortlist_54.jpg"
   },
   {
     "id": "shortlist_55",
@@ -1448,7 +1502,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 163,
     "measured_energy": 0.522,
-    "spectral_centroid_hz": 5022.4
+    "spectral_centroid_hz": 5022.4,
+    "artwork": "samples/artwork/shortlist_55.jpg"
   },
   {
     "id": "shortlist_56",
@@ -1477,7 +1532,8 @@
     "spectral_centroid_hz": 2092.4,
     "cue_points": {
       "intro": 15
-    }
+    },
+    "artwork": "samples/artwork/shortlist_56.jpg"
   },
   {
     "id": "shortlist_57",
@@ -1503,7 +1559,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 87,
     "measured_energy": 0.598,
-    "spectral_centroid_hz": 1653.8
+    "spectral_centroid_hz": 1653.8,
+    "artwork": "samples/artwork/shortlist_57.jpg"
   },
   {
     "id": "shortlist_58",
@@ -1529,7 +1586,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 128,
     "measured_energy": 0.503,
-    "spectral_centroid_hz": 1710.8
+    "spectral_centroid_hz": 1710.8,
+    "artwork": "samples/artwork/shortlist_58.jpg"
   },
   {
     "id": "shortlist_59",
@@ -1555,7 +1613,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 87,
     "measured_energy": 0.671,
-    "spectral_centroid_hz": 2456.1
+    "spectral_centroid_hz": 2456.1,
+    "artwork": "samples/artwork/shortlist_59.jpg"
   },
   {
     "id": "shortlist_60",
@@ -1581,7 +1640,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 90,
     "measured_energy": 0.542,
-    "spectral_centroid_hz": 2077.7
+    "spectral_centroid_hz": 2077.7,
+    "artwork": "samples/artwork/shortlist_60.jpg"
   },
   {
     "id": "shortlist_61",
@@ -1607,7 +1667,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 87,
     "measured_energy": 0.493,
-    "spectral_centroid_hz": 1826.4
+    "spectral_centroid_hz": 1826.4,
+    "artwork": "samples/artwork/shortlist_61.jpg"
   },
   {
     "id": "shortlist_62",
@@ -1633,7 +1694,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 102,
     "measured_energy": 0.482,
-    "spectral_centroid_hz": 2409
+    "spectral_centroid_hz": 2409,
+    "artwork": "samples/artwork/shortlist_62.jpg"
   },
   {
     "id": "shortlist_63",
@@ -1662,7 +1724,8 @@
     "spectral_centroid_hz": 1772.3,
     "cue_points": {
       "intro": 23
-    }
+    },
+    "artwork": "samples/artwork/shortlist_63.jpg"
   },
   {
     "id": "shortlist_64",
@@ -1688,7 +1751,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 128,
     "measured_energy": 0.423,
-    "spectral_centroid_hz": 1390.5
+    "spectral_centroid_hz": 1390.5,
+    "artwork": "samples/artwork/shortlist_64.jpg"
   },
   {
     "id": "shortlist_65",
@@ -1714,7 +1778,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 102,
     "measured_energy": 0.392,
-    "spectral_centroid_hz": 2300.8
+    "spectral_centroid_hz": 2300.8,
+    "artwork": "samples/artwork/shortlist_65.jpg"
   },
   {
     "id": "shortlist_66",
@@ -1740,7 +1805,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 114,
     "measured_energy": 0.562,
-    "spectral_centroid_hz": 1624.8
+    "spectral_centroid_hz": 1624.8,
+    "artwork": "samples/artwork/shortlist_66.jpg"
   },
   {
     "id": "shortlist_67",
@@ -1769,7 +1835,8 @@
     "spectral_centroid_hz": 1703.5,
     "cue_points": {
       "intro": 17
-    }
+    },
+    "artwork": "samples/artwork/shortlist_67.jpg"
   },
   {
     "id": "shortlist_68",
@@ -1795,7 +1862,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 72,
     "measured_energy": 0.361,
-    "spectral_centroid_hz": 1701.6
+    "spectral_centroid_hz": 1701.6,
+    "artwork": "samples/artwork/shortlist_68.jpg"
   },
   {
     "id": "shortlist_69",
@@ -1821,7 +1889,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 90,
     "measured_energy": 0.597,
-    "spectral_centroid_hz": 2135.3
+    "spectral_centroid_hz": 2135.3,
+    "artwork": "samples/artwork/shortlist_69.jpg"
   },
   {
     "id": "shortlist_70",
@@ -1847,7 +1916,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 114,
     "measured_energy": 0.46,
-    "spectral_centroid_hz": 2013.9
+    "spectral_centroid_hz": 2013.9,
+    "artwork": "samples/artwork/shortlist_70.jpg"
   },
   {
     "id": "shortlist_71",
@@ -1873,7 +1943,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 73,
     "measured_energy": 0.736,
-    "spectral_centroid_hz": 2304.9
+    "spectral_centroid_hz": 2304.9,
+    "artwork": "samples/artwork/shortlist_71.jpg"
   },
   {
     "id": "shortlist_72",
@@ -1902,7 +1973,8 @@
     "spectral_centroid_hz": 2362.5,
     "cue_points": {
       "intro": 9
-    }
+    },
+    "artwork": "samples/artwork/shortlist_72.jpg"
   },
   {
     "id": "shortlist_73",
@@ -1931,7 +2003,8 @@
     "spectral_centroid_hz": 1027,
     "cue_points": {
       "intro": 39
-    }
+    },
+    "artwork": "samples/artwork/shortlist_73.jpg"
   },
   {
     "id": "shortlist_74",
@@ -1957,30 +2030,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 99,
     "measured_energy": 0.64,
-    "spectral_centroid_hz": 2199.3
-  },
-  {
-    "id": "shortlist_75",
-    "title": "Day 1",
-    "artist": "HONNE",
-    "language": "en",
-    "style": "electronic",
-    "genres": [
-      "groove_pop",
-      "synth_pop"
-    ],
-    "energy": 0.6,
-    "energy_band": "medium",
-    "bpm": null,
-    "vocal_density": "moderate",
-    "rhythm_stability": "steady",
-    "timbre": "electronic",
-    "characteristics": "Warm electronic R&B; cafe or evening walk for User B",
-    "project_use": "Warm electronic R&B; cafe or evening walk for User B",
-    "playable": false,
-    "file": null,
-    "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
-    "permission": "Local user-supplied file; excluded from Git."
+    "spectral_centroid_hz": 2199.3,
+    "artwork": "samples/artwork/shortlist_74.jpg"
   },
   {
     "id": "shortlist_76",
@@ -2006,7 +2057,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 114,
     "measured_energy": 0.29,
-    "spectral_centroid_hz": 1306
+    "spectral_centroid_hz": 1306,
+    "artwork": "samples/artwork/shortlist_76.jpg"
   },
   {
     "id": "shortlist_77",
@@ -2032,7 +2084,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 106,
     "measured_energy": 0.533,
-    "spectral_centroid_hz": 2981.2
+    "spectral_centroid_hz": 2981.2,
+    "artwork": "samples/artwork/shortlist_77.jpg"
   },
   {
     "id": "shortlist_78",
@@ -2058,30 +2111,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 81,
     "measured_energy": 0.671,
-    "spectral_centroid_hz": 2248.9
-  },
-  {
-    "id": "shortlist_79",
-    "title": "憨人",
-    "artist": "五月天",
-    "language": "zh",
-    "style": "ambient",
-    "genres": [
-      "pop_rock",
-      "indie_rock"
-    ],
-    "energy": 0.84,
-    "energy_band": "high",
-    "bpm": null,
-    "vocal_density": "dense",
-    "rhythm_stability": "driving",
-    "timbre": "acoustic",
-    "characteristics": "Driving live rock energy; high-energy User A workout",
-    "project_use": "Driving live rock energy; high-energy User A workout",
-    "playable": false,
-    "file": null,
-    "metadata_basis": "Expanded 100-song CN/EN catalog; acoustic BPM/energy/CLAP features measured on Raspberry Pi 4B.",
-    "permission": "Local user-supplied file; excluded from Git."
+    "spectral_centroid_hz": 2248.9,
+    "artwork": "samples/artwork/shortlist_78.jpg"
   },
   {
     "id": "shortlist_80",
@@ -2107,7 +2138,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 85,
     "measured_energy": 0.744,
-    "spectral_centroid_hz": 2439.3
+    "spectral_centroid_hz": 2439.3,
+    "artwork": "samples/artwork/shortlist_80.jpg"
   },
   {
     "id": "shortlist_81",
@@ -2133,7 +2165,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 154,
     "measured_energy": 0.282,
-    "spectral_centroid_hz": 1860.3
+    "spectral_centroid_hz": 1860.3,
+    "artwork": "samples/artwork/shortlist_81.jpg"
   },
   {
     "id": "shortlist_82",
@@ -2159,7 +2192,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 72,
     "measured_energy": 0.546,
-    "spectral_centroid_hz": 2194.8
+    "spectral_centroid_hz": 2194.8,
+    "artwork": "samples/artwork/shortlist_82.jpg"
   },
   {
     "id": "shortlist_83",
@@ -2185,7 +2219,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 123,
     "measured_energy": 0.359,
-    "spectral_centroid_hz": 2650.3
+    "spectral_centroid_hz": 2650.3,
+    "artwork": "samples/artwork/shortlist_83.jpg"
   },
   {
     "id": "shortlist_84",
@@ -2211,7 +2246,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 87,
     "measured_energy": 0.516,
-    "spectral_centroid_hz": 1871.2
+    "spectral_centroid_hz": 1871.2,
+    "artwork": "samples/artwork/shortlist_84.jpg"
   },
   {
     "id": "shortlist_85",
@@ -2240,7 +2276,8 @@
     "spectral_centroid_hz": 2015.1,
     "cue_points": {
       "intro": 19
-    }
+    },
+    "artwork": "samples/artwork/shortlist_85.jpg"
   },
   {
     "id": "shortlist_86",
@@ -2266,7 +2303,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 110,
     "measured_energy": 0.475,
-    "spectral_centroid_hz": 1338.3
+    "spectral_centroid_hz": 1338.3,
+    "artwork": "samples/artwork/shortlist_86.jpg"
   },
   {
     "id": "shortlist_87",
@@ -2295,7 +2333,8 @@
     "spectral_centroid_hz": 2300.9,
     "cue_points": {
       "intro": 13
-    }
+    },
+    "artwork": "samples/artwork/shortlist_87.jpg"
   },
   {
     "id": "shortlist_88",
@@ -2321,7 +2360,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 99,
     "measured_energy": 0.406,
-    "spectral_centroid_hz": 2611.3
+    "spectral_centroid_hz": 2611.3,
+    "artwork": "samples/artwork/shortlist_88.jpg"
   },
   {
     "id": "shortlist_89",
@@ -2347,7 +2387,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 90,
     "measured_energy": 0.294,
-    "spectral_centroid_hz": 2129.9
+    "spectral_centroid_hz": 2129.9,
+    "artwork": "samples/artwork/shortlist_89.jpg"
   },
   {
     "id": "shortlist_90",
@@ -2373,7 +2414,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 123,
     "measured_energy": 0.612,
-    "spectral_centroid_hz": 2408.1
+    "spectral_centroid_hz": 2408.1,
+    "artwork": "samples/artwork/shortlist_90.jpg"
   },
   {
     "id": "shortlist_91",
@@ -2399,7 +2441,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 118,
     "measured_energy": 0.449,
-    "spectral_centroid_hz": 2125.2
+    "spectral_centroid_hz": 2125.2,
+    "artwork": "samples/artwork/shortlist_91.jpg"
   },
   {
     "id": "shortlist_92",
@@ -2425,7 +2468,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 134,
     "measured_energy": 0.296,
-    "spectral_centroid_hz": 1865.7
+    "spectral_centroid_hz": 1865.7,
+    "artwork": "samples/artwork/shortlist_92.jpg"
   },
   {
     "id": "shortlist_93",
@@ -2451,7 +2495,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 147,
     "measured_energy": 0.781,
-    "spectral_centroid_hz": 2787.5
+    "spectral_centroid_hz": 2787.5,
+    "artwork": "samples/artwork/shortlist_93.jpg"
   },
   {
     "id": "shortlist_94",
@@ -2477,7 +2522,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 154,
     "measured_energy": 0.678,
-    "spectral_centroid_hz": 2227.7
+    "spectral_centroid_hz": 2227.7,
+    "artwork": "samples/artwork/shortlist_94.jpg"
   },
   {
     "id": "shortlist_95",
@@ -2503,7 +2549,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 128,
     "measured_energy": 0.642,
-    "spectral_centroid_hz": 2450.6
+    "spectral_centroid_hz": 2450.6,
+    "artwork": "samples/artwork/shortlist_95.jpg"
   },
   {
     "id": "shortlist_96",
@@ -2529,7 +2576,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 123,
     "measured_energy": 0.352,
-    "spectral_centroid_hz": 2727.8
+    "spectral_centroid_hz": 2727.8,
+    "artwork": "samples/artwork/shortlist_96.jpg"
   },
   {
     "id": "shortlist_97",
@@ -2558,7 +2606,8 @@
     "spectral_centroid_hz": 2646.3,
     "cue_points": {
       "intro": 13
-    }
+    },
+    "artwork": "samples/artwork/shortlist_97.jpg"
   },
   {
     "id": "shortlist_98",
@@ -2584,7 +2633,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 83,
     "measured_energy": 0.571,
-    "spectral_centroid_hz": 2773.5
+    "spectral_centroid_hz": 2773.5,
+    "artwork": "samples/artwork/shortlist_98.jpg"
   },
   {
     "id": "shortlist_99",
@@ -2610,7 +2660,8 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 123,
     "measured_energy": 0.296,
-    "spectral_centroid_hz": 2526.1
+    "spectral_centroid_hz": 2526.1,
+    "artwork": "samples/artwork/shortlist_99.jpg"
   },
   {
     "id": "shortlist_100",
@@ -2636,6 +2687,7 @@
     "permission": "Local user-supplied file; excluded from Git.",
     "measured_bpm": 73,
     "measured_energy": 0.695,
-    "spectral_centroid_hz": 2111
+    "spectral_centroid_hz": 2111,
+    "artwork": "samples/artwork/shortlist_100.jpg"
   }
 ]

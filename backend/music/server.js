@@ -21,6 +21,10 @@ const MIME_TYPES = {
   '.wav': 'audio/wav',
   '.mp3': 'audio/mpeg',
   '.m4a': 'audio/mp4',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
   '.md': 'text/markdown; charset=utf-8'
 };
 
@@ -98,20 +102,52 @@ function createCadenceServer(options = {}) {
   let ramAudioCacheBytes = 0;
   const ramAudioCacheEnabled = Boolean(options.cacheAudioInRam || process.env.CACHE_AUDIO_RAM === '1');
   const ramAudioCacheMaxBytes = Math.max(8, Number(options.ramAudioCacheMaxMb || process.env.RAM_AUDIO_CACHE_MAX_MB || 64)) * 1024 * 1024;
+  let ramAudioCacheMode = 'lru'; // 'lru' (64 MB on-demand) | 'all' (preload all bound MP3s)
 
   function putRamAudioCache(key, buffer, mime) {
-    if (!ramAudioCacheEnabled || !buffer || buffer.length > ramAudioCacheMaxBytes) return;
+    if (!ramAudioCacheEnabled || !buffer) return;
+    if (ramAudioCacheMode === 'lru' && buffer.length > ramAudioCacheMaxBytes) return;
     if (ramAudioCache.has(key)) {
       ramAudioCacheBytes -= ramAudioCache.get(key).buffer.length;
       ramAudioCache.delete(key);
     }
-    while (ramAudioCache.size > 0 && ramAudioCacheBytes + buffer.length > ramAudioCacheMaxBytes) {
-      const oldestKey = ramAudioCache.keys().next().value;
-      ramAudioCacheBytes -= ramAudioCache.get(oldestKey).buffer.length;
-      ramAudioCache.delete(oldestKey);
+    if (ramAudioCacheMode === 'lru') {
+      while (ramAudioCache.size > 0 && ramAudioCacheBytes + buffer.length > ramAudioCacheMaxBytes) {
+        const oldestKey = ramAudioCache.keys().next().value;
+        ramAudioCacheBytes -= ramAudioCache.get(oldestKey).buffer.length;
+        ramAudioCache.delete(oldestKey);
+      }
     }
     ramAudioCache.set(key, { buffer, mime });
     ramAudioCacheBytes += buffer.length;
+  }
+
+  function setRamAudioCacheMode(mode) {
+    if (mode !== 'lru' && mode !== 'all') {
+      throw new Error('Invalid audio cache mode. Use "lru" or "all".');
+    }
+    ramAudioCacheMode = mode;
+    if (mode === 'all') {
+      for (const relUrl of Object.values(localAudioManifest)) {
+        const key = '/' + relUrl.replace(/\\/g, '/');
+        if (ramAudioCache.has(key)) continue;
+        const fullPath = path.join(ROOT_DIR, relUrl);
+        try {
+          const buf = fs.readFileSync(fullPath);
+          const mime = MIME_TYPES[path.extname(fullPath).toLowerCase()] || 'application/octet-stream';
+          ramAudioCache.set(key, { buffer: buf, mime });
+          ramAudioCacheBytes += buf.length;
+        } catch {}
+      }
+    } else {
+      // Trim back to <= 64 MB LRU cap immediately
+      while (ramAudioCache.size > 0 && ramAudioCacheBytes > ramAudioCacheMaxBytes) {
+        const oldestKey = ramAudioCache.keys().next().value;
+        ramAudioCacheBytes -= ramAudioCache.get(oldestKey).buffer.length;
+        ramAudioCache.delete(oldestKey);
+      }
+    }
+    return getSystemMetrics();
   }
 
   let trackWaveformsCache = { bars: 64, tracks: 0, waveforms: {} };
@@ -148,8 +184,10 @@ function createCadenceServer(options = {}) {
       memory_free_mb: freeMb,
       memory_used_pct: totalMb > 0 ? Number(((usedMb / totalMb) * 100).toFixed(1)) : 0,
       cpu_temp_c: readCpuTempC(),
+      ram_audio_cache_mode: ramAudioCacheMode,
       ram_audio_cache_files: ramAudioCache.size,
       ram_audio_cache_mb: Number((ramAudioCacheBytes / (1024 * 1024)).toFixed(1)),
+      hold_auto_switch: holdAutoSwitch,
       connected_players: sseClients.size,
       catalog_mode: recommender.catalogMode,
       local_audio_bound: Object.keys(localAudioManifest).length
@@ -234,6 +272,7 @@ function createCadenceServer(options = {}) {
 
   let recording = null;
   let recordingStatus = { state: 'idle' };
+  let holdAutoSwitch = false;
 
   function stopRecording() {
     if (recording && recordingStatus.state !== 'stopping') {
@@ -309,6 +348,57 @@ function createCadenceServer(options = {}) {
 
     if (pathname === '/recording' && req.method === 'GET') {
       return sendJson(res, 200, { ...recordingStatus, cliLive: process.env.CADENCE_CLI_LIVE === '1' });
+    }
+
+    if (pathname === '/recording/log' && req.method === 'GET') {
+      try {
+        let logFile = null;
+        if (recordingStatus.session) {
+          const base = path.join(ROOT_DIR, recordingStatus.session);
+          for (const name of ['pipeline.log', 'capture.log']) {
+            const cand = path.join(base, name);
+            if (fs.existsSync(cand)) { logFile = cand; break; }
+          }
+        }
+        if (!logFile) {
+          const capRoot = path.join(ROOT_DIR, 'samples', 'live_capture');
+          if (fs.existsSync(capRoot)) {
+            const dirs = fs.readdirSync(capRoot)
+              .map(n => ({ n, p: path.join(capRoot, n) }))
+              .filter(d => fs.statSync(d.p).isDirectory())
+              .sort((a, b) => fs.statSync(b.p).mtimeMs - fs.statSync(a.p).mtimeMs);
+            for (const d of dirs) {
+              for (const name of ['pipeline.log', 'capture.log']) {
+                const cand = path.join(d.p, name);
+                if (fs.existsSync(cand)) { logFile = cand; break; }
+              }
+              if (logFile) break;
+            }
+          }
+        }
+        if (!logFile) {
+          return sendJson(res, 200, { ok: true, file: null, text: 'No pipeline.log or capture.log found yet. Tap Activate Cadence first.' });
+        }
+        const raw = fs.readFileSync(logFile, 'utf8');
+        const tail = raw.split(/\r?\n/).slice(-45).join('\n').trim() || '(log file is currently empty)';
+        return sendJson(res, 200, { ok: true, file: path.relative(ROOT_DIR, logFile).replace(/\\/g, '/'), text: tail });
+      } catch (err) {
+        return sendJson(res, 500, { ok: false, error: err.message });
+      }
+    }
+
+    if (req.method === 'POST' && pathname === '/pi/hold-switch') {
+      try {
+        const body = await readJsonBody(req);
+        holdAutoSwitch = Boolean(body.hold);
+        return sendJson(res, 200, {
+          ok: true,
+          hold_auto_switch: holdAutoSwitch,
+          message: holdAutoSwitch ? 'Auto-switch HELD (context still logging)' : 'Auto-switch RESUMED'
+        });
+      } catch (err) {
+        return sendJson(res, 400, { ok: false, error: err.message });
+      }
     }
 
     if (req.method === 'POST' && ['/recording/start', '/recording/activate', '/recording/stop'].includes(pathname)) {
@@ -566,9 +656,9 @@ function createCadenceServer(options = {}) {
         broadcast('context_update', {
           context: body,
           state: recommender.getState(),
-          action: result.action
+          action: holdAutoSwitch && result.crossfade_command ? 'held_by_operator' : result.action
         });
-        if (result.crossfade_command) {
+        if (result.crossfade_command && !holdAutoSwitch) {
           broadcast('crossfade_command', {
             command: result.crossfade_command,
             state: recommender.getState()
@@ -922,6 +1012,19 @@ function createCadenceServer(options = {}) {
         req2.end();
       })));
       return sendJson(res, 200, { ok: true, message: 'Unloaded Ollama Qwen models from RAM (freed ~1–2 GB).' });
+    }
+
+    if (req.method === 'POST' && pathname === '/pi/audio-cache-mode') {
+      try {
+        const body = await readJsonBody(req);
+        const metrics = setRamAudioCacheMode(body.mode);
+        const message = metrics.ram_audio_cache_mode === 'all'
+          ? `Preloaded all ${metrics.ram_audio_cache_files} MP3s into RAM (${metrics.ram_audio_cache_mb} MB)`
+          : `Switched to 64 MB LRU cache (${metrics.ram_audio_cache_files} MP3s, ${metrics.ram_audio_cache_mb} MB)`;
+        return sendJson(res, 200, { ok: true, message, metrics });
+      } catch (err) {
+        return sendJson(res, 400, { ok: false, error: err.message });
+      }
     }
 
     if (req.method === 'POST' && pathname === '/reset') {
