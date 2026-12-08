@@ -313,7 +313,7 @@
     /* Buttons */
     .transport-main {
       display: grid;
-      grid-template-columns: 1.25fr 1.25fr 0.75fr;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 9px;
       margin-bottom: 10px;
     }
@@ -1067,6 +1067,7 @@
 
             <div class="transport-main">
               <button id="start" class="btn-primary">▶ Play</button>
+              <button id="pause" class="btn-soft" disabled>Pause</button>
               <button id="next-track" class="btn-dark">⏭ Next</button>
               <button id="stop" class="btn-soft">■ Stop</button>
             </div>

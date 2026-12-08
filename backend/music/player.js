@@ -16,6 +16,8 @@ let recordDestination = null;
 let current = null;
 let fading = false;
 let loading = false;
+let paused = false;
+let changingPause = false;
 let sessionToken = 0;
 let liveMode = false;
 let eventSource = null;
@@ -173,6 +175,7 @@ function updateOverlay(state, context) {
 }
 
 async function initAudio() {
+  if (paused || changingPause) throw new Error('Resume playback first.');
   if (!ctx) {
     ctx = new AudioContext();
     master = ctx.createGain();
@@ -622,6 +625,7 @@ function renderTrackWaveform(trackId) {
 }
 
 function syncPlaybackProgress() {
+  syncPauseControl();
   const trackEl = $('prog-track');
   const elEl = $('prog-elapsed');
   const totEl = $('prog-total');
@@ -659,6 +663,8 @@ if (typeof setInterval === 'function') {
 }
 
 async function startPlayback() {
+  if (paused) return togglePause();
+  if (changingPause) return;
   const chosenPreview = recommender.selectInitialTrack();
   if (!hasPlayableAudio(chosenPreview)) {
     $('now').textContent = `Simulated active track (metadata-only): ${chosenPreview.title}${chosenPreview.artist ? ' — ' + chosenPreview.artist : ''} (${chosenPreview.id})`;
@@ -703,7 +709,35 @@ async function startPlayback() {
   }
 }
 
+function syncPauseControl() {
+  const button = $('pause');
+  if (!button) return;
+  button.disabled = !current || loading || changingPause;
+  button.textContent = paused ? 'Resume' : 'Pause';
+}
+
+async function togglePause() {
+  if (!current || !ctx || loading || changingPause) return;
+  const token = sessionToken;
+  const resume = paused;
+  changingPause = true;
+  syncPauseControl();
+  try {
+    if (resume) await ctx.resume();
+    else await ctx.suspend();
+    if (token !== sessionToken) return;
+    paused = !resume;
+    setStatus(paused ? 'Paused' : (fading ? 'Crossfade in progress' : 'Playing'));
+    updateHeroVisuals(current.track, !paused);
+    recordLog({ action: paused ? 'pause' : 'resume', outcome: 'completed' });
+  } finally {
+    changingPause = false;
+    syncPauseControl();
+  }
+}
+
 function stopPlayback() {
+  paused = false;
   sessionToken += 1;
   for (const s of activeSources) {
     try { s.stop(); } catch {}
@@ -726,6 +760,7 @@ function stopPlayback() {
 }
 
 async function executeCrossfadeCommand(command, receivedWallMs = Date.now()) {
+  if (paused || changingPause) return { executed: false, reason: 'paused' };
   CadenceCore.validateCrossfadeCommand(command, recommender.catalog);
   const key = CadenceCore.eventKey(command.session_id, command.event_id);
 
@@ -883,7 +918,12 @@ async function executeCrossfadeCommand(command, receivedWallMs = Date.now()) {
         incoming.lowPass.frequency.exponentialRampToValueAtTime(20000, incomingStartAt + incomingFadeDur * 0.6);
       }
 
-      setTimeout(() => {
+      const cleanupAt = endAt + 2;
+      const cleanupReverb = () => {
+        if (token === sessionToken && ctx.currentTime < cleanupAt) {
+          setTimeout(cleanupReverb, 250);
+          return;
+        }
         try {
           oldSource.trimGain.disconnect(reverbSend);
           reverbSend.disconnect();
@@ -891,7 +931,8 @@ async function executeCrossfadeCommand(command, receivedWallMs = Date.now()) {
           wetFilter.disconnect();
           reverbReturn.disconnect();
         } catch {}
-      }, Math.round((durationSec + 2.0) * 1000));
+      };
+      setTimeout(cleanupReverb, Math.round((durationSec + 2.0) * 1000));
     } else {
       // Vocal-Duck EQ Crossfade or Apple Music-style Beat-Matched Mix
       oldSource.gain.gain.setValueCurveAtTime(curves.outgoing, startAt, durationSec);
@@ -1179,6 +1220,7 @@ async function refreshEdgeMetrics() {
 }
 
 async function triggerNextTrack(targetTrackId) {
+  if (paused || changingPause) return;
   if (!current) {
     await startPlayback();
   }
@@ -1311,6 +1353,7 @@ function safe(fn) {
 
 $('start').onclick = safe(startPlayback);
 $('stop').onclick = stopPlayback;
+if ($('pause')) $('pause').onclick = safe(togglePause);
 $('trigger').onclick = safe(submitContextFromEditor);
 
 if ($('next-track')) {
