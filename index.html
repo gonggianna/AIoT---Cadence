@@ -39,7 +39,9 @@
       margin: 0;
       font-family: var(--font);
       font-size: 15px;
-      line-height: 1.45;
+      line-height: 1.48;
+      font-optical-sizing: auto;
+      -webkit-font-smoothing: antialiased;
       color: var(--ink);
       background: var(--bg);
       min-height: 100vh;
@@ -47,30 +49,25 @@
       padding: env(safe-area-inset-top, 12px) 16px calc(36px + env(safe-area-inset-bottom, 0px));
     }
 
-    /* Ambient luminous mesh behind Liquid Glass */
+    /* Ambient luminous mesh behind Liquid Glass (static to prevent vestibular discomfort) */
     body::before,
     body::after {
       content: "";
       position: fixed;
-      inset: -15%;
+      inset: -12%;
       z-index: -1;
       pointer-events: none;
     }
     body::before {
       background:
-        radial-gradient(circle at 18% 14%, rgba(250, 36, 60, 0.24) 0%, transparent 42%),
-        radial-gradient(circle at 84% 18%, rgba(88, 86, 214, 0.24) 0%, transparent 44%),
-        radial-gradient(circle at 52% 86%, rgba(52, 199, 89, 0.18) 0%, transparent 45%),
-        radial-gradient(circle at 82% 76%, rgba(0, 199, 190, 0.20) 0%, transparent 42%);
+        radial-gradient(circle at 18% 14%, rgba(250, 36, 60, 0.22) 0%, transparent 42%),
+        radial-gradient(circle at 84% 18%, rgba(88, 86, 214, 0.22) 0%, transparent 44%),
+        radial-gradient(circle at 52% 86%, rgba(52, 199, 89, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 82% 76%, rgba(0, 199, 190, 0.18) 0%, transparent 42%);
       filter: blur(42px);
-      animation: liquidDrift 18s ease-in-out infinite alternate;
     }
     body::after {
-      background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.32), transparent 70%);
-    }
-    @keyframes liquidDrift {
-      0% { transform: translate3d(0, 0, 0) scale(1); }
-      100% { transform: translate3d(2%, -2%, 0) scale(1.06); }
+      background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.34), transparent 70%);
     }
 
     .app-shell {
@@ -110,12 +107,15 @@
     .brand h1 {
       font-size: 24px;
       font-weight: 700;
-      letter-spacing: -0.025em;
+      line-height: 1.1;
+      letter-spacing: -0.028em;
+      font-optical-sizing: auto;
       margin: 0;
     }
     .badge {
       font-size: 11.5px;
       font-weight: 600;
+      letter-spacing: 0.01em;
       color: var(--ink);
       background: var(--glass-fill);
       backdrop-filter: blur(22px) saturate(180%);
@@ -131,6 +131,7 @@
     }
 
     .segmented {
+      position: relative;
       display: grid;
       grid-template-columns: 1fr 1fr;
       background: rgba(255, 255, 255, 0.38);
@@ -141,8 +142,30 @@
       padding: 4px;
       border-radius: 999px;
       margin-bottom: 16px;
+      isolation: isolate;
+    }
+    .seg-indicator {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      width: calc(50% - 4px);
+      border-radius: 999px;
+      background: var(--glass-fill-strong);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: inset 0 1px 1px #ffffff, 0 4px 14px rgba(0, 0, 0, 0.09);
+      transform: translate3d(0%, 0, 0);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .segmented[data-active="dev"] .seg-indicator {
+      transform: translate3d(100%, 0, 0);
     }
     .seg-btn {
+      position: relative;
+      z-index: 1;
       border: 1px solid transparent;
       background: transparent;
       color: var(--muted);
@@ -151,13 +174,11 @@
       padding: 9px 12px;
       border-radius: 999px;
       cursor: pointer;
-      transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+      touch-action: manipulation;
+      transition: color 0.22s ease, transform 100ms ease-out;
     }
     .seg-btn.active {
       color: var(--ink);
-      background: var(--glass-fill-strong);
-      border-color: rgba(255, 255, 255, 0.92);
-      box-shadow: inset 0 1px 1px #ffffff, 0 4px 14px rgba(0, 0, 0, 0.09);
     }
 
     /* Liquid Glass Cards */
@@ -331,10 +352,16 @@
       border-radius: 999px;
       padding: 12px 14px;
       cursor: pointer;
-      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.15s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.18s ease;
+      touch-action: manipulation;
+      user-select: none;
+      transition: transform 100ms ease-out, opacity 0.16s ease, background 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
     }
-    button:active { transform: scale(0.95); }
+    button:active:not(:disabled) { transform: scale(0.97); }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+      outline: 2.5px solid var(--blue);
+      outline-offset: 2px;
+    }
 
     .btn-primary {
       background: linear-gradient(180deg, rgba(255, 58, 82, 0.94) 0%, rgba(235, 24, 52, 0.96) 100%);
@@ -392,11 +419,14 @@
       -webkit-appearance: none;
       appearance: none;
       flex: 1;
-      height: 5px;
+      height: 6px;
       border-radius: 999px;
-      background: rgba(0, 0, 0, 0.12);
+      background: linear-gradient(90deg, var(--accent) var(--vol-pct, 50%), rgba(0, 0, 0, 0.12) var(--vol-pct, 50%));
       outline: none;
+      touch-action: none;
+      transition: height 140ms cubic-bezier(0.22, 1, 0.36, 1);
     }
+    input[type="range"]:active { height: 8px; }
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       width: 22px;
@@ -406,7 +436,9 @@
       border: 1px solid rgba(255, 255, 255, 0.95);
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18), inset 0 1px 1px #ffffff;
       cursor: pointer;
+      transition: transform 100ms ease-out;
     }
+    input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.12); }
 
     /* Quick Interactive Pills in Player */
     .quick-pills {
@@ -917,20 +949,31 @@
     /* Hidden compatibility telemetry anchors */
     .compat-anchors { display: none; }
 
-    /* Unmistakable iOS Liquid Glass Shutdown Confirmation Modal */
+    /* Unmistakable iOS Liquid Glass Confirmation Sheet (Materialize + 1:1 Swipe Dismiss) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background: rgba(10, 10, 14, 0.55);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      display: none;
+      background: rgba(10, 10, 14, 0.48);
+      backdrop-filter: blur(0px);
+      -webkit-backdrop-filter: blur(0px);
+      display: flex;
       align-items: center;
       justify-content: center;
       padding: 20px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1), backdrop-filter 260ms ease, -webkit-backdrop-filter 260ms ease, visibility 0s linear 240ms;
     }
-    .modal-backdrop.open { display: flex; }
+    .modal-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1), backdrop-filter 260ms ease, -webkit-backdrop-filter 260ms ease, visibility 0s linear 0s;
+    }
     .modal-sheet {
       width: 100%;
       max-width: 360px;
@@ -938,8 +981,25 @@
       border: 1.5px solid rgba(255, 255, 255, 0.96);
       border-radius: 28px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35), inset 0 1.5px 1px #ffffff;
-      padding: 24px 20px 20px;
+      padding: 14px 20px 20px;
       text-align: center;
+      touch-action: none;
+      transform: translate3d(0, 18px, 0) scale(0.94);
+      opacity: 0;
+      will-change: transform, opacity;
+      transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+    }
+    .modal-backdrop.open .modal-sheet {
+      transform: translate3d(0, 0, 0) scale(1);
+      opacity: 1;
+    }
+    .modal-sheet.is-dragging { transition: none !important; }
+    .sheet-handle {
+      width: 38px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(22, 22, 26, 0.18);
+      margin: 0 auto 14px;
     }
     .modal-icon {
       width: 56px;
@@ -1021,6 +1081,52 @@
     }
     .svc-row .svc-left { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-weight: 600; min-width: 0; }
     .svc-row button { padding: 5px 11px; font-size: 11.5px; }
+
+    /* Tabular numbers prevent horizontal jitter during live telemetry & playback ticks */
+    .prog-times, #progress, .sp-val, .viz-val, .count-chip, .delta-chip, .score-bar-label span:last-child, .hw-tile .v {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Apple Accessibility Signals: Reduced Motion, Reduced Transparency & High Contrast */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+      }
+      .seg-indicator, .modal-sheet, .toast-banner, button {
+        transition: opacity 160ms ease, background-color 160ms ease, color 160ms ease !important;
+      }
+      .modal-sheet { transform: none !important; }
+    }
+    @media (prefers-reduced-transparency: reduce) {
+      .card, .badge, .segmented, .seg-indicator, details.drawer, .btn-soft, button.secondary, .hw-tile, .svc-row {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        background: rgba(255, 255, 255, 0.95) !important;
+      }
+      .terminal-card {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        background: #16161c !important;
+      }
+      .modal-backdrop {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        background: rgba(10, 10, 14, 0.72) !important;
+      }
+    }
+    @media (prefers-contrast: more) {
+      .card, details.drawer, .segmented, .badge {
+        background: #ffffff !important;
+        border: 1.5px solid #16161a !important;
+      }
+      .terminal-card {
+        background: #0d0d12 !important;
+        border: 1.5px solid #ffffff !important;
+      }
+      .muted, .card-title { color: #2f2f38 !important; }
+    }
   </style>
 </head>
 <body>
@@ -1033,9 +1139,10 @@
       <div id="mode-badge" class="badge">Connecting…</div>
     </header>
 
-    <nav class="segmented" aria-label="View mode">
-      <button type="button" id="tab-player" class="seg-btn active">Player</button>
-      <button type="button" id="tab-dev" class="seg-btn">Dev Lab</button>
+    <nav id="view-segmented" class="segmented" data-active="player" aria-label="View mode">
+      <span class="seg-indicator" aria-hidden="true"></span>
+      <button type="button" id="tab-player" class="seg-btn active" aria-pressed="true">Player</button>
+      <button type="button" id="tab-dev" class="seg-btn" aria-pressed="false">Dev Lab</button>
     </nav>
 
     <!-- ==================== MINIMALIST APPLE PLAYER VIEW ==================== -->
@@ -1203,22 +1310,17 @@
         </div>
 
         <div class="scene-rail" aria-label="Quick scene triggers">
-          <button type="button" class="scene-pill" data-event="quiet_indoor" data-auto-send="1">🏠 Quiet</button>
-          <button type="button" class="scene-pill" data-event="rainy_indoor" data-auto-send="1">🌧️ Rainy</button>
-          <button type="button" class="scene-pill" data-event="cafe_indoor" data-auto-send="1">☕ Cafe</button>
+          <button type="button" class="scene-pill" data-event="quiet_indoor" data-auto-send="1">🏠 Quiet Indoor</button>
           <button type="button" class="scene-pill" data-event="outdoor_park" data-auto-send="1">🌳 Park</button>
-          <button type="button" class="scene-pill" data-event="outdoor_walking" data-auto-send="1">🚶 Street</button>
-          <button type="button" class="scene-pill" data-event="commute_transit" data-auto-send="1">🚇 Commute</button>
-          <button type="button" class="scene-pill" data-event="brisk_jog" data-auto-send="1">🏃 Jog</button>
-          <button type="button" class="scene-pill" data-event="active_running" data-auto-send="1">🏋️ Gym</button>
-          <button type="button" class="scene-pill" data-event="candidate_noise" data-auto-send="1">⚡ Noise (Hold)</button>
-          <button type="button" class="scene-pill" data-event="sensor_dropout" data-auto-send="1">📷 Cam Dropout</button>
+          <button type="button" class="scene-pill" data-event="campus" data-auto-send="1">🏫 Campus</button>
+          <button type="button" class="scene-pill" data-event="outdoor_street" data-auto-send="1">🚶 Street</button>
+          <button type="button" class="scene-pill" data-event="gym" data-auto-send="1">🏋️ Gym</button>
         </div>
 
-        <!-- Real 98-Track Catalog Energy Map -->
+        <!-- Real Catalog Energy Map -->
         <div class="viz-box">
           <div class="viz-header">
-            <span class="viz-title">98-Track Catalog Energy Map</span>
+            <span class="viz-title">Catalog Energy Map</span>
             <span class="viz-val" id="viz-energy-label">Target Energy 0.50</span>
           </div>
           <svg id="energy-map-svg" width="100%" height="96" viewBox="0 0 320 96" aria-label="Catalog energy scatter map"></svg>
@@ -1274,6 +1376,7 @@
               <select id="catalog-mode">
                 <option value="playable_10">Playable Local Audio (10 WAV tracks)</option>
                 <option value="shortlist_30">100-Song CN/EN Catalog (Local MP3s)</option>
+                <option value="shortlist_180">180-Song Balanced Full Catalog (CN/EN + Classical/OST/Rock)</option>
               </select>
             </label>
             <label class="setting-item">Listener Profile
@@ -1309,8 +1412,8 @@
             </label>
             <label class="setting-item">Smart Entry Cue
               <select id="entry-cue">
+                <option value="auto" selected>Auto (skip flat intro / match energy)</option>
                 <option value="intro">Clean Intro (skip silence only)</option>
-                <option value="auto">Auto (skip flat intro / match energy)</option>
                 <option value="groove">Always Main Groove</option>
                 <option value="peak">Always Chorus / Peak</option>
                 <option value="start">Off (exact 0:00)</option>
@@ -1465,9 +1568,10 @@
   <!-- Toast feedback banner -->
   <div id="toast-banner" class="toast-banner" role="status" aria-live="polite"></div>
 
-  <!-- Unmistakable iOS Liquid Glass Shutdown Confirmation Modal -->
+  <!-- Unmistakable iOS Liquid Glass Confirmation Sheet -->
   <div id="shutdown-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="shutdown-modal-title">
-    <div class="modal-sheet">
+    <div id="shutdown-sheet" class="modal-sheet">
+      <div class="sheet-handle" aria-hidden="true"></div>
       <div class="modal-icon">⏻</div>
       <h3 id="shutdown-modal-title">Shut Down Raspberry Pi?</h3>
       <p>This will stop all Cadence music &amp; AI services on <strong>thomas-pi</strong>.<br>Wait until the green LED stays off for 5 seconds before unplugging USB-C power.</p>
@@ -1530,22 +1634,45 @@
   <script src="backend/music/player.js"></script>
   <script>
     (function () {
+      const viewSeg = document.getElementById('view-segmented');
       const tabPlayer = document.getElementById('tab-player');
       const tabDev = document.getElementById('tab-dev');
       const panelPlayer = document.getElementById('panel-player');
       const panelDev = document.getElementById('panel-dev');
 
+      function haptic(ms = 8) {
+        try { if (navigator && typeof navigator.vibrate === 'function') navigator.vibrate(ms); } catch {}
+      }
+
       function setTab(mode) {
         const isDev = mode === 'dev';
+        if (viewSeg) viewSeg.dataset.active = isDev ? 'dev' : 'player';
         tabPlayer.classList.toggle('active', !isDev);
         tabDev.classList.toggle('active', isDev);
+        tabPlayer.setAttribute('aria-pressed', String(!isDev));
+        tabDev.setAttribute('aria-pressed', String(isDev));
         panelPlayer.classList.toggle('hidden', isDev);
         panelDev.classList.toggle('visible', isDev);
+        haptic(8);
         if (isDev) updateDevVisuals();
       }
       if (tabPlayer && tabDev) {
         tabPlayer.onclick = () => setTab('player');
         tabDev.onclick = () => setTab('dev');
+      }
+
+      // 1:1 continuous fill track for Volume slider
+      const volSlider = document.getElementById('volume');
+      if (volSlider) {
+        const syncVolFill = () => {
+          const min = Number(volSlider.min || 0);
+          const max = Number(volSlider.max || 1);
+          const val = Number(volSlider.value || 0);
+          const pct = Math.max(0, Math.min(100, ((val - min) / Math.max(0.001, max - min)) * 100));
+          volSlider.style.setProperty('--vol-pct', pct.toFixed(1) + '%');
+        };
+        syncVolFill();
+        volSlider.addEventListener('input', syncVolFill);
       }
 
       // Toast helper exposed globally so player.js can trigger crisp feedback
@@ -2135,10 +2262,11 @@
         };
       }
 
-      // Safe Raspberry Pi Shutdown & Reboot with unmistakable Liquid Glass modal confirmation
+      // Safe Raspberry Pi Shutdown & Reboot Sheet (Materialize + 1:1 Pointer Drag + Rubber-Band + Momentum Projection)
       const shutdownBtn = document.getElementById('pi-shutdown-btn');
       const rebootBtn = document.getElementById('pi-reboot-btn');
       const shutdownModal = document.getElementById('shutdown-modal');
+      const shutdownSheet = document.getElementById('shutdown-sheet');
       const shutdownCancel = document.getElementById('shutdown-cancel');
       const shutdownConfirm = document.getElementById('shutdown-confirm');
       const shutdownStatus = document.getElementById('pi-shutdown-status');
@@ -2147,8 +2275,23 @@
       const modalDesc = shutdownModal && shutdownModal.querySelector('p');
       let pendingPowerAction = 'shutdown';
 
+      function rubberband(overshoot, dim = 260, c = 0.55) {
+        return (overshoot * dim * c) / (dim + c * Math.abs(overshoot));
+      }
+      function projectMomentum(velocityPxPerSec, decel = 0.992) {
+        return (velocityPxPerSec / 1000) * decel / (1 - decel);
+      }
+      function closePowerModal() {
+        if (shutdownSheet) {
+          shutdownSheet.classList.remove('is-dragging');
+          shutdownSheet.style.transform = '';
+          shutdownSheet.style.opacity = '';
+        }
+        if (shutdownModal) shutdownModal.classList.remove('open');
+      }
       function openPowerModal(mode) {
         pendingPowerAction = mode;
+        haptic(10);
         if (modalIcon) modalIcon.textContent = mode === 'reboot' ? '🔄' : '⏻';
         if (modalTitle) modalTitle.textContent = mode === 'reboot' ? 'Reboot Raspberry Pi?' : 'Shut Down Raspberry Pi?';
         if (modalDesc) {
@@ -2157,16 +2300,76 @@
             : 'This will stop all Cadence music &amp; AI services on <strong>thomas-pi</strong>.<br>Wait until the green LED stays off for 5 seconds before unplugging USB-C power.';
         }
         if (shutdownConfirm) shutdownConfirm.textContent = mode === 'reboot' ? 'Reboot Now' : 'Shut Down Now';
+        if (shutdownSheet) {
+          shutdownSheet.classList.remove('is-dragging');
+          shutdownSheet.style.transform = '';
+          shutdownSheet.style.opacity = '';
+        }
         if (shutdownModal) shutdownModal.classList.add('open');
       }
+
+      if (shutdownSheet && shutdownModal) {
+        let dragStartY = 0;
+        let currentDy = 0;
+        let dragging = false;
+        let samples = [];
+
+        shutdownSheet.addEventListener('pointerdown', (e) => {
+          if (e.target.closest('button')) return;
+          dragging = true;
+          dragStartY = e.clientY;
+          currentDy = 0;
+          samples = [{ y: e.clientY, t: performance.now() }];
+          shutdownSheet.setPointerCapture(e.pointerId);
+          shutdownSheet.classList.add('is-dragging');
+        });
+        shutdownSheet.addEventListener('pointermove', (e) => {
+          if (!dragging) return;
+          const rawDy = e.clientY - dragStartY;
+          currentDy = rawDy < 0 ? rubberband(rawDy, 220, 0.45) : rawDy;
+          const fade = Math.max(0.45, 1 - Math.max(0, currentDy) / 360);
+          shutdownSheet.style.transform = `translate3d(0, ${currentDy.toFixed(1)}px, 0)`;
+          shutdownSheet.style.opacity = fade.toFixed(3);
+          const now = performance.now();
+          samples.push({ y: e.clientY, t: now });
+          if (samples.length > 5) samples.shift();
+        });
+        const endDrag = () => {
+          if (!dragging) return;
+          dragging = false;
+          shutdownSheet.classList.remove('is-dragging');
+          let velocity = 0;
+          if (samples.length >= 2) {
+            const first = samples[0], last = samples[samples.length - 1];
+            const dt = Math.max(1, last.t - first.t) / 1000;
+            velocity = (last.y - first.y) / dt;
+          }
+          const projected = currentDy + projectMomentum(velocity);
+          if (projected > 110 || velocity > 650) {
+            closePowerModal();
+          } else {
+            shutdownSheet.style.transform = '';
+            shutdownSheet.style.opacity = '';
+          }
+        };
+        shutdownSheet.addEventListener('pointerup', endDrag);
+        shutdownSheet.addEventListener('pointercancel', endDrag);
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && shutdownModal && shutdownModal.classList.contains('open')) {
+          closePowerModal();
+        }
+      });
 
       if (shutdownBtn && shutdownModal && shutdownCancel && shutdownConfirm) {
         shutdownBtn.onclick = () => openPowerModal('shutdown');
         if (rebootBtn) rebootBtn.onclick = () => openPowerModal('reboot');
-        shutdownCancel.onclick = () => shutdownModal.classList.remove('open');
-        shutdownModal.onclick = (e) => { if (e.target === shutdownModal) shutdownModal.classList.remove('open'); };
+        shutdownCancel.onclick = closePowerModal;
+        shutdownModal.onclick = (e) => { if (e.target === shutdownModal) closePowerModal(); };
         shutdownConfirm.onclick = async () => {
-          shutdownModal.classList.remove('open');
+          closePowerModal();
+          haptic(14);
           const ep = pendingPowerAction === 'reboot' ? '/system-reboot' : '/system-shutdown';
           if (shutdownStatus) shutdownStatus.textContent = `Sending safe ${pendingPowerAction} command to Raspberry Pi…`;
           try {

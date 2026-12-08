@@ -88,9 +88,31 @@ function sendJson(res, statusCode, payload) {
 function createCadenceServer(options = {}) {
   const catalog = options.catalog || loadJson('backend/music/catalog.json');
   const shortlistCatalog = options.shortlistCatalog || loadJson('backend/music/catalog_30_shortlist.json');
-  const localAudioManifest = attachLocalAudioFiles(shortlistCatalog);
+  const fullCatalogPath = path.join(ROOT_DIR, 'backend/music/catalog_180_full.json');
+  const fullCatalog = options.fullCatalog || (fs.existsSync(fullCatalogPath) ? loadJson('backend/music/catalog_180_full.json') : shortlistCatalog);
+  const shortlistAudioManifest = attachLocalAudioFiles(shortlistCatalog);
+  const fullAudioManifest = fullCatalog === shortlistCatalog ? shortlistAudioManifest : attachLocalAudioFiles(fullCatalog);
+  const localAudioManifest = { ...shortlistAudioManifest, ...fullAudioManifest };
+  const initialCatalogMode = options.catalogMode || process.env.CATALOG_MODE || 'playable_10';
   const ramAudioCache = new Map();
   let ramAudioCacheBytes = 0;
+  const ramAudioCacheEnabled = Boolean(options.cacheAudioInRam || process.env.CACHE_AUDIO_RAM === '1');
+  const ramAudioCacheMaxBytes = Math.max(8, Number(options.ramAudioCacheMaxMb || process.env.RAM_AUDIO_CACHE_MAX_MB || 64)) * 1024 * 1024;
+
+  function putRamAudioCache(key, buffer, mime) {
+    if (!ramAudioCacheEnabled || !buffer || buffer.length > ramAudioCacheMaxBytes) return;
+    if (ramAudioCache.has(key)) {
+      ramAudioCacheBytes -= ramAudioCache.get(key).buffer.length;
+      ramAudioCache.delete(key);
+    }
+    while (ramAudioCache.size > 0 && ramAudioCacheBytes + buffer.length > ramAudioCacheMaxBytes) {
+      const oldestKey = ramAudioCache.keys().next().value;
+      ramAudioCacheBytes -= ramAudioCache.get(oldestKey).buffer.length;
+      ramAudioCache.delete(oldestKey);
+    }
+    ramAudioCache.set(key, { buffer, mime });
+    ramAudioCacheBytes += buffer.length;
+  }
 
   let trackWaveformsCache = { bars: 64, tracks: 0, waveforms: {} };
   try {
@@ -99,20 +121,6 @@ function createCadenceServer(options = {}) {
       trackWaveformsCache = JSON.parse(fs.readFileSync(wfPath, 'utf8'));
     }
   } catch {}
-
-  if (options.cacheAudioInRam || process.env.CACHE_AUDIO_RAM === '1') {
-    for (const relUrl of Object.values(localAudioManifest)) {
-      const fullPath = path.join(ROOT_DIR, relUrl);
-      try {
-        const buf = fs.readFileSync(fullPath);
-        ramAudioCache.set('/' + relUrl.replace(/\\/g, '/'), {
-          buffer: buf,
-          mime: MIME_TYPES[path.extname(fullPath).toLowerCase()] || 'application/octet-stream'
-        });
-        ramAudioCacheBytes += buf.length;
-      } catch {}
-    }
-  }
 
   function readCpuTempC() {
     try {
@@ -165,11 +173,12 @@ function createCadenceServer(options = {}) {
   const recommender = new CadenceRecommender({
     catalog,
     shortlistCatalog,
+    fullCatalog,
     profiles,
     contextMap,
     initialProfile: options.initialProfile || process.env.INITIAL_PROFILE || 'atmospheric',
     fadeMode: options.fadeMode || process.env.FADE_MODE || 'auto',
-    catalogMode: options.catalogMode || process.env.CATALOG_MODE || 'playable_10',
+    catalogMode: initialCatalogMode,
     compatibilityMatrix
   });
   recommender.selectInitialTrack();
@@ -934,10 +943,13 @@ function createCadenceServer(options = {}) {
     if (req.method === 'GET') {
       const cached = ramAudioCache.get(pathname);
       if (cached) {
+        // Refresh LRU recency
+        ramAudioCache.delete(pathname);
+        ramAudioCache.set(pathname, cached);
         res.writeHead(200, {
           'Content-Type': cached.mime,
           'Content-Length': cached.buffer.length,
-          'X-Cadence-Cache': 'RAM'
+          'X-Cadence-Cache': 'RAM-LRU'
         });
         res.end(cached.buffer);
         return;
@@ -951,7 +963,21 @@ function createCadenceServer(options = {}) {
       }
       if (fs.existsSync(fullPath) && fs.statSync(fullPath).isFile()) {
         const ext = path.extname(fullPath).toLowerCase();
-        res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
+        const mime = MIME_TYPES[ext] || 'application/octet-stream';
+        if (ramAudioCacheEnabled && (ext === '.mp3' || ext === '.wav' || ext === '.m4a')) {
+          try {
+            const buf = fs.readFileSync(fullPath);
+            putRamAudioCache(pathname, buf, mime);
+            res.writeHead(200, {
+              'Content-Type': mime,
+              'Content-Length': buf.length,
+              'X-Cadence-Cache': 'DISK-TO-LRU'
+            });
+            res.end(buf);
+            return;
+          } catch {}
+        }
+        res.writeHead(200, { 'Content-Type': mime });
         fs.createReadStream(fullPath).pipe(res);
         return;
       }

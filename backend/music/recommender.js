@@ -1,7 +1,7 @@
 // Stateful Cadence Recommendation Engine (Member C).
 // Features:
 // - Strict context_update.schema.json -> crossfade_command.schema.json contract
-// - Dual-catalog switching: playable_10 (local WAVs) <-> shortlist_30 (CN/EN 30-song metadata)
+// - Multi-catalog switching: playable_10 (local WAVs) <-> shortlist_30 (100-song CN/EN) <-> shortlist_180 (180-song balanced full)
 // - Multi-feature scoring (preference, context energy, transition smoothness, novelty)
 // - Real-time Like/Skip feedback learning per listener profile
 // - Anti-churn provisional queue + (session_id, event_id) deduplication
@@ -33,6 +33,7 @@
     constructor({
       catalog,
       shortlistCatalog = null,
+      fullCatalog = null,
       profiles,
       contextMap,
       initialProfile = 'atmospheric',
@@ -46,9 +47,11 @@
       if (!profiles || !profiles[initialProfile]) {
         throw new Error(`Unknown initial profile: ${initialProfile}`);
       }
+      const shortlist100 = Array.isArray(shortlistCatalog) && shortlistCatalog.length >= 2 ? shortlistCatalog : catalog;
       this.catalogs = {
         playable_10: catalog,
-        shortlist_30: Array.isArray(shortlistCatalog) && shortlistCatalog.length >= 2 ? shortlistCatalog : catalog
+        shortlist_30: shortlist100,
+        shortlist_180: Array.isArray(fullCatalog) && fullCatalog.length >= 2 ? fullCatalog : shortlist100
       };
       this.catalogMode = this.catalogs[catalogMode] ? catalogMode : 'playable_10';
       this.profiles = profiles;
@@ -184,7 +187,7 @@
 
     setCatalogMode(mode) {
       if (!this.catalogs[mode]) {
-        throw new Error(`Unknown catalog mode: ${mode}. Use "playable_10" or "shortlist_30".`);
+        throw new Error(`Unknown catalog mode: ${mode}. Use "playable_10", "shortlist_30", or "shortlist_180".`);
       }
       this.catalogMode = mode;
       this.currentTrackId = null;

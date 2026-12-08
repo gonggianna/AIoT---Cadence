@@ -6,7 +6,8 @@ set -euo pipefail
 # and optionally starts the live ESP32 -> Inference -> Music pipeline.
 #
 # Usage:
-#   ./scripts/start_pi.sh                 # Music server only (test phone playback right away)
+#   ./scripts/start_pi.sh                 # Music server only (180-song default, 64 MB on-demand LRU cache)
+#   ./scripts/start_pi.sh --100           # Music server with 100-song CN/EN catalog
 #   ./scripts/start_pi.sh --live          # Music server + live ESP32 capture + Places365 + YAMNet
 #   ./scripts/start_pi.sh --live --siglip # Music server + live ESP32 capture + SigLIP-2 + YAMNet
 
@@ -24,6 +25,8 @@ for arg in "$@"; do
     --live) MODE="live" ;;
     --pipeline-only) MODE="pipeline" ;;
     --siglip) SCENE_MODEL="siglip2" ;;
+    --100) CATALOG_MODE="shortlist_30" ;;
+    --180) CATALOG_MODE="shortlist_180" ;;
   esac
 done
 
@@ -34,7 +37,7 @@ if [[ "$MODE" == "live" ]]; then
   export CADENCE_SCENE_MODEL="$SCENE_MODEL"
   export CADENCE_CLI_LIVE=1
 fi
-export CATALOG_MODE="${CATALOG_MODE:-shortlist_30}"
+export CATALOG_MODE="${CATALOG_MODE:-shortlist_180}"
 export CACHE_AUDIO_RAM="${CACHE_AUDIO_RAM:-1}"
 
 if [[ "$MODE" != "pipeline" ]]; then

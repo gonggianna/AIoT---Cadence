@@ -36,6 +36,7 @@ const activeSources = new Set();
 const recommender = new CadenceRecommenderModule.CadenceRecommender({
   catalog: DEMO.catalog,
   shortlistCatalog: DEMO.shortlist_30 || DEMO.catalog,
+  fullCatalog: DEMO.shortlist_180 || DEMO.shortlist_30 || DEMO.catalog,
   profiles: DEMO.profiles,
   contextMap: DEMO.context_map,
   initialProfile: ($('profile') && $('profile').value) || 'atmospheric',
@@ -418,7 +419,7 @@ function analyzeTrackAudio(track, decoded) {
 }
 
 function selectEntryCue(track, options = {}) {
-  const modeSetting = ($('entry-cue') && $('entry-cue').value) || 'intro';
+  const modeSetting = ($('entry-cue') && $('entry-cue').value) || 'auto';
   if (modeSetting === 'start') {
     return { mode: 'start', offset: 0 };
   }
@@ -1100,68 +1101,41 @@ async function submitContextFromEditor() {
 }
 
 const EXTRA_PRESET_EVENTS = {
-  rainy_indoor: {
-    session_id: 'dev-sim',
-    sample_id: 'rainy-01',
-    observed_at_ms: 10000,
-    scene: { label: 'quiet_indoor', score: 0.86 },
-    sound_events: [{ label: 'rain', score: 0.88 }, { label: 'silence', score: 0.14 }],
-    activity: 'stationary',
-    change: { state: 'confirmed', event_id: 'change-rainy' }
-  },
-  cafe_indoor: {
-    session_id: 'dev-sim',
-    sample_id: 'cafe-01',
-    observed_at_ms: 12000,
-    scene: { label: 'cafe_indoor', score: 0.82 },
-    sound_events: [{ label: 'speech', score: 0.62 }, { label: 'music', score: 0.41 }],
-    activity: 'stationary',
-    change: { state: 'confirmed', event_id: 'change-cafe' }
-  },
   outdoor_park: {
     session_id: 'dev-sim',
     sample_id: 'park-01',
     observed_at_ms: 14000,
     scene: { label: 'outdoor_park', score: 0.91 },
-    sound_events: [{ label: 'footsteps', score: 0.72 }, { label: 'speech', score: 0.22 }],
-    activity: 'walking',
+    sound_events: [],
+    activity: 'unknown',
     change: { state: 'confirmed', event_id: 'change-park' }
   },
-  commute_transit: {
+  campus: {
     session_id: 'dev-sim',
-    sample_id: 'commute-01',
-    observed_at_ms: 16000,
-    scene: { label: 'outdoor_street', score: 0.84 },
-    sound_events: [{ label: 'speech', score: 0.78 }, { label: 'footsteps', score: 0.65 }, { label: 'siren', score: 0.35 }],
-    activity: 'walking',
-    change: { state: 'confirmed', event_id: 'change-commute' }
-  },
-  brisk_jog: {
-    session_id: 'dev-sim',
-    sample_id: 'jog-01',
-    observed_at_ms: 18000,
-    scene: { label: 'outdoor_park', score: 0.88 },
-    sound_events: [{ label: 'footsteps', score: 0.86 }],
-    activity: 'running',
-    change: { state: 'confirmed', event_id: 'change-jog' }
-  },
-  candidate_noise: {
-    session_id: 'dev-sim',
-    sample_id: 'cand-01',
-    observed_at_ms: 20000,
-    scene: { label: 'outdoor_street', score: 0.61 },
-    sound_events: [{ label: 'siren', score: 0.55 }],
-    activity: 'walking',
-    change: { state: 'candidate' }
-  },
-  sensor_dropout: {
-    session_id: 'dev-sim',
-    sample_id: 'drop-01',
-    observed_at_ms: 22000,
-    scene: null,
-    sound_events: [{ label: 'rain', score: 0.82 }],
+    sample_id: 'campus-01',
+    observed_at_ms: 15000,
+    scene: { label: 'campus', score: 0.89 },
+    sound_events: [],
     activity: 'unknown',
-    change: { state: 'stable' }
+    change: { state: 'confirmed', event_id: 'change-campus' }
+  },
+  outdoor_street: {
+    session_id: 'dev-sim',
+    sample_id: 'street-01',
+    observed_at_ms: 16000,
+    scene: { label: 'outdoor_street', score: 0.88 },
+    sound_events: [],
+    activity: 'unknown',
+    change: { state: 'confirmed', event_id: 'change-street' }
+  },
+  gym: {
+    session_id: 'dev-sim',
+    sample_id: 'gym-01',
+    observed_at_ms: 18000,
+    scene: { label: 'gym', score: 0.92 },
+    sound_events: [],
+    activity: 'unknown',
+    change: { state: 'confirmed', event_id: 'change-gym' }
   }
 };
 
@@ -1274,11 +1248,13 @@ function connectLiveServerIfAvailable() {
           .then(data => {
             if (!data || !data.files) return;
             let bound = 0;
-            for (const track of (recommender.catalogs.shortlist_30 || [])) {
-              if (data.files[track.id]) {
-                track.playable = true;
-                track.file = data.files[track.id];
-                bound += 1;
+            for (const modeKey of ['shortlist_30', 'shortlist_180']) {
+              for (const track of (recommender.catalogs[modeKey] || [])) {
+                if (data.files[track.id]) {
+                  track.playable = true;
+                  track.file = data.files[track.id];
+                  bound += 1;
+                }
               }
             }
             if (bound > 0) {

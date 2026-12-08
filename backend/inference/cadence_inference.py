@@ -32,6 +32,7 @@ SIGLIP_SCENES = {
     "outdoor_park": {"siglip_text": "an outdoor park, forest path, trees, or green garden"},
     "outdoor_street": {"siglip_text": "an outdoor city street, sidewalk, crosswalk, or plaza"},
     "campus": {"siglip_text": "a university campus courtyard, quad, or pedestrian path between academic buildings"},
+    "gym": {"siglip_text": "a fitness gym, weight room, treadmill, or outdoor running track"},
 }
 
 
