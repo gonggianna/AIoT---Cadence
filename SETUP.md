@@ -14,23 +14,24 @@ Use this section when bringing the pre-configured **Raspberry Pi 4B (`thomas-pi`
 1. **Power on ESP32-S3 Sense (`CadenceMedia.ino`) first.** Wait ~5 s until Wi-Fi AP **`Cadence-Media`** (password **`cadence-bench`**, IP **`192.168.4.1`**) appears.
 2. **Power on Raspberry Pi 4B** using a **5V 3A USB-C power bank / adapter**.
    - The Pi automatically joins `Cadence-Media` with static IP **`192.168.4.10`** (`autoconnect-priority 5`).
-   - All 4 `systemd` services (`ollama`, `cadence-music :8765`, `cadence-music-ai :8767`, `cadence-edge-ai :8766`) auto-start and load all 5 neural networks + 98 MP3s + 294 CLAP vectors into RAM within ~25–35 s.
-3. **Connect your iPhone (and Mac if debugging)** to Wi-Fi **`Cadence-Media`** (`cadence-bench`).
-4. **Open the Player & Dev Lab on your phone:**
-   - **On `Cadence-Media` AP (school/field):** `http://192.168.4.10:8765/`
-   - **On home/lab Wi-Fi:** `http://thomas-pi.local:8765/` (or `http://<Pi-IP>:8765/`)
+   - All 4 `systemd` services (`ollama`, `cadence-music :8765`, `cadence-music-ai :8767`, `cadence-edge-ai :8766`) auto-start and load the 178-song catalog (with 64 MB on-demand LRU RAM cache), CLAP vectors, and sensing models within ~35–50 s.
+3. **Connect your iPhone (and optional second phone / Mac) to Wi-Fi `Cadence-Media` (`cadence-bench`).**
+4. **Open the Player & Dev Lab on your phone(s):**
+   - **Demo Phone (Audio & Visuals):** `http://192.168.4.10:8765/` — tap **Play** to start audio.
+   - **Monitor / Remote Phone (Optional, silent):** `http://192.168.4.10:8765/#dev` — opens Dev Lab directly via SSE sync without starting a second audio stream; use **Hold Auto-Switch** or **Reset Session** remotely while filming.
+   - **On home/lab Ethernet or Wi-Fi:** `http://thomas-pi.local:8765/` (or `http://<Pi-IP>:8765/`)
 
 ### 2. Verify Hardware & Sensors Directly from Phone (No Laptop Needed)
-1. Switch to **Dev Lab** at the top of `http://192.168.4.10:8765/`.
-2. Check the 3 green health LEDs at the top (`Pi 4B Thermal & Load`, `Charles · Sensing :8766`, `Thomas · Music AI :8767`) and the 8 GB RAM bar (~53.5% used / 3.5+ GB free).
+1. Tap the top-right **sliders icon** (or open `#dev`) to enter **Dev Lab**.
+2. Check the 3 green health LEDs (`Pi 4B Thermal & Load`, `Charles · Sensing :8766`, `Thomas · Music AI :8767`) and the 8 GB RAM bar (~50–59% used under full load / 3.2+ GB free).
 3. Expand **`📡 ESP32-S3 Sensor & Live Feed Debug`** (port 80 via Pi proxy):
    - Tap **Check** to ping `GET http://192.168.4.1/health` and inspect latency + camera/mic status.
-   - With the regular `cadence-music` service running, tap **Activate Cadence** to start live capture, SigLIP 2 + YAMNet inference, and context-driven recommendations. Wait for the first context update, then tap **Play** on the playback device to enable audio.
+   - Tap **Activate Cadence** to start live ESP32 capture, 5-scene SigLIP 2 (`quiet_indoor`, `outdoor_park`, `campus`, `outdoor_street`, `gym`) + YAMNet inference, and context-driven recommendations. Wait for the first context update, then tap **Play** on the playback phone.
+   - Tap **📄 Pipeline Log** anytime to view the live tail of `pipeline.log` directly on your phone.
    - Tap **Stop Cadence** to stop sensing and inference while leaving the site available. **Start recording** remains available for raw sensor capture when Cadence is stopped.
-   - Browser activation uses the Pi's existing Python environment and model cache. If activation fails, inspect `pipeline.log` in the displayed session folder.
    - Tap **📷 Grab Snapshot** or **▶ Auto-Refresh (2s)** to view live ESP32 camera frames.
    - Tap **🎙️ Record & Play Mic** to capture `/mic.wav`, play it on your phone, and verify the peak level bar.
-4. Expand **`🖥️ Raspberry Pi System Monitor & Control`** to check Wi-Fi SSID/IP, power/throttling (`0x0 · Healthy`), ARM clock/temp, 64 GB microSD space, individual service **Restart** buttons, **Free Ollama RAM**, live `journalctl` logs, and **Safe Reboot**.
+4. Expand **`🖥️ Raspberry Pi System Monitor & Control`** to check Wi-Fi SSID/IP, power/throttling (`0x0 · Healthy`), ARM clock/temp, 64 GB microSD space, **⚡ Preload All 178 MP3s / 64 MB LRU** cache toggle, individual service **Restart** buttons, **Free Ollama RAM**, live `journalctl` logs, and **Safe Shutdown**.
 
 ### 3. Live SSH & Command-Line Debugging from Mac / Laptop
 Once your laptop is on `Cadence-Media` (or the same lab Wi-Fi):
@@ -156,7 +157,7 @@ cd ~/Cadence
 Four `systemd` services keep the entire AIoT stack warm in the 8 GB RAM on boot:
 
 1. **`ollama.service` (`:11434`):** Local LLM runtime for offline AI DJ (`qwen2.5:3b` / `qwen2.5:1.5b`).
-2. **`cadence-music.service` (`:8765`, Thomas):** Runs `node backend/music/server.js` with `HOST=0.0.0.0`, `CATALOG_MODE=shortlist_30`, `CACHE_AUDIO_RAM=1`, and `FADE_MODE=adaptive` (caches all 98 MP3s = 434.7 MB + 98 waveforms in RAM).
+2. **`cadence-music.service` (`:8765`, Thomas):** Runs `node backend/music/server.js` with `HOST=0.0.0.0`, `CATALOG_MODE=shortlist_180` (via systemd drop-in `/etc/systemd/system/cadence-music.service.d/catalog180.conf`), `AUDIO_CACHE_MAX_MB=64` (on-demand LRU RAM cache, live-toggleable to preload all 178 MP3s), and `FADE_MODE=adaptive`.
 3. **`cadence-music-ai.service` (`:8767`, Thomas):** Runs `backend/music/music_ai.py --threads 4` with `HF_HUB_DISABLE_XET=1` and `ATEN_CPU_CAPABILITY=default`. Encodes **3 segments per track (Intro / Verse / Chorus = 294 LAION-CLAP vectors)** into `.cadence-cache/clap_3seg_embeddings.npz`, builds the segment-aware `evidence/music_compatibility_matrix.json`, and warms Ollama `qwen2.5:3b` (`~22 s` subsequent boot from cache).
 4. **`cadence-edge-ai.service` (`:8766`, Charles):** Runs `backend/inference/edge_daemon.py --enable-siglip --threads 4` to keep YAMNet v1, Places365 ResNet-18, and SigLIP-2 warm in RAM.
 

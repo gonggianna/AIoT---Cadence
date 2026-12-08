@@ -21,23 +21,24 @@ For step-by-step installation and Raspberry Pi 4B deployment instructions from s
 +-------------------------------------------------------------------------+
 |  2. Raspberry Pi 4B (8 GB) Edge Compute Node (192.168.4.10 / .local)    |
 |                                                                         |
-|  [Charles — Sensing AI]            [Thomas — Edge Music Engine]      |
-|  · Places365 / SigLIP-2 (scenes)    · Node.js HTTP + SSE Server (:8765) |
-|  · YAMNet v1 (sound events)         · 98-MP3 RAM Audio Cache (434.7 MB) |
-|  · Persistence filter               · 3-Segment LAION-CLAP (294 vecs)   |
-|    (stable -> candidate -> confirmed)  & 98x98 Handoff Compat Matrix    |
+|  [Charles — Sensing AI]            [Thomas — Edge Music Engine]         |
+|  · SigLIP-2 (5-scene ladder)        · Node.js HTTP + SSE Server (:8765) |
+|    + Places365 + YAMNet v1          · 178-Song Balanced Catalog +       |
+|  · Persistence filter                 64 MB LRU RAM Cache (toggleable)  |
+|    (stable -> candidate -> confirmed) · 3-Segment LAION-CLAP & Matrix   |
 |                                     · Offline Ollama qwen2.5:3b / 1.5b  |
 |                                     · Multi-feature + Context Guard     |
 +-----------------------------------+-------------------------------------+
                                     |  HTTP + SSE (Wi-Fi LAN)
                                     v  (crossfade_command.schema.json)
 +-------------------------------------------------------------------------+
-|  3. Mobile Browser Player & Control UI (Thomas · index.html)          |
-|  · Web Audio playback + 64-bar real acoustic waveform progress scrubber |
-|  · Vocal-safe Warm Dip Handoff (3.2–5.8s adaptive) + Beat-Matched Mix   |
-|  · Beat / Bar-Aligned Exit Windows + verified MV/live intro skip cues   |
-|  · Instant EN / fast CN Offline AI DJ + live Qwen 1.5B/3B model switch  |
-|  · Dev Lab: 98-track Energy Map, ESP32 live cam/mic & Pi system control |
+|  3. Mobile Browser Player & Control UI (Thomas · index.html)            |
+|  · Apple Music Dark Liquid Glass UI + 178 offline 400x400 album covers  |
+|  · Web Audio playback + 64-bar real acoustic waveform + Liquid Glass    |
+|    crossfade progress pill + Vocal-safe Warm Dip / Beat-Matched Mix     |
+|  · Collapsible AI DJ & Playing Next drawers (iPhone / Foldable / Web)   |
+|  · Two-phone live demo support: Player on Phone A, `#dev` on Phone B    |
+|  · Dev Lab: 178-track Energy Map, Hold Auto-Switch, Reset, ESP32 & Pi   |
 +-------------------------------------------------------------------------+
 ```
 
@@ -70,8 +71,9 @@ Three strict JSON Schemas in `schemas/` define the subsystem boundaries so each 
 │       ├── player.js                      # Web Audio playback, loudness norm, Beat/Bar exits, Smart Entry Cues
 │       ├── music_ai.py                    # Thomas Edge Music AI (:8767): LAION-CLAP 30-MP3 vectors + Ollama AI DJ
 │       ├── catalog.json                   # 10 built-in synthetic test tracks
-│       ├── catalog_30_shortlist.json      # 30 CN/EN shortlist songs (metadata + auto-bound local MP3s)
-│       ├── context_map.json               # Scene/sound/activity -> target energy [0, 1] & fade policy
+│       ├── catalog_30_shortlist.json      # 98 CN/EN core shortlist songs (local MP3 + offline artwork)
+│       ├── catalog_180_full.json          # 178 balanced 6-cell (style x energy) full catalog (Pi 4 default)
+│       ├── context_map.json               # 5-scene ladder (quiet_indoor..gym) -> target energy [0, 1]
 │       ├── profiles.json                  # Two contrasting listener profiles (atmospheric vs. energetic)
 │       └── data.js                        # Embedded bundle for offline file:// playback
 ├── schemas/                               # Strict JSON Schema v1 contracts + playback log schema
@@ -86,6 +88,7 @@ Three strict JSON Schemas in `schemas/` define the subsystem boundaries so each 
 │   ├── evaluate_logs.py                   # Summarizes exported playback/evaluation logs
 │   └── generate_visualizations.js         # Generates Part C interactive visualization report
 ├── samples/
+│   ├── artwork/                           # 178 borderless 400x400 offline album covers + Cadence brand assets
 │   ├── audio/                             # 10 synthetic WAV test tracks (track_01.wav .. track_10.wav)
 │   ├── events/                            # Single-shot sample context_update payloads
 │   └── fixtures/                          # Ordered test sessions (stable, confirmed transition, two-user demo)
@@ -97,26 +100,26 @@ Three strict JSON Schemas in `schemas/` define the subsystem boundaries so each 
 
 ## Raspberry Pi 4B (8 GB) Edge Memory Budget
 
-Measured live on `thomas-pi` (Raspberry Pi 4B 8 GB, Debian 13 ARM64, `torch 2.7.1+cpu`, `tensorflow 2.19.1`, `ollama qwen2.5:3b` + `1.5b` hot-switchable):
+Stress-tested live under full simultaneous load on `thomas-pi` (Raspberry Pi 4B 8 GB, Debian 13 ARM64, `torch 2.7.1+cpu`, `tensorflow 2.19.1`, `ollama qwen2.5:3b` + `1.5b` hot-switchable):
 
 | Edge Service | Models / Workload | Resident RAM | Port |
 |---|---|---|---|
-| `cadence-music.service` (Thomas) | Node.js HTTP+SSE server + **98-MP3 RAM Audio Cache** + 64-bar waveforms | ~500 MB (434.7 MB audio) | `:8765` |
-| `cadence-music-ai.service` + `ollama` (Thomas) | **3-Segment LAION-CLAP** (294×512 Intro/Verse/Chorus vectors + 98×98 handoff matrix) + **Ollama `qwen2.5:3b`** offline AI DJ | ~2.0 GB | `:8767` / `:11434` |
-| `cadence-edge-ai.service` (Charles) | Warm **YAMNet v1 + Places365 ResNet-18 + SigLIP-2** | ~1.69 GB | `:8766` |
-| **Combined Live Footprint** | **All 5 neural networks + 98 MP3s in RAM simultaneously** | **~4.08 GB / 7.64 GB (53.5%)** | — |
-| **Free Headroom Reserved** | Safe headroom for Charles live inference bursts & OS | **~3.55 GB free** | — |
+| `cadence-music.service` (Thomas) | Node.js HTTP+SSE server + **178-song catalog** + **64 MB on-demand LRU Audio Cache** (runtime toggle to preload all 178 MP3s) + 64-bar waveforms | ~127 MB (64 MB LRU) | `:8765` |
+| `cadence-music-ai.service` + `ollama` (Thomas) | **3-Segment LAION-CLAP** + **Ollama `qwen2.5:3b`** offline AI DJ | ~2.4 GB | `:8767` / `:11434` |
+| `cadence-edge-ai.service` + Live Inference (Charles) | Warm **YAMNet v1 + Places365 + SigLIP-2** (5-scene ladder including `gym`) + active capture inference | ~1.7–2.8 GB | `:8766` |
+| **Peak Full-Load Stress Footprint** | **All services + Ollama 3B + live SigLIP-2 + full LRU active simultaneously** | **4.61 GB / 7.82 GB (59.0%)** | — |
+| **Free Headroom Reserved** | Verified thermal stability (`63.3°C` peak, zero OOM/throttling) | **3.21 GB free** | — |
 
 ---
 
 ## Thomas Implemented Features (Core + Semester Stretch Goals)
 
-- **Multi-Feature Recommendation with Context-Energy Mismatch Guard (`core.js`, `recommender.js`):** Scores candidates on listener preference (36%), context energy fit (30%, with extreme-mismatch protection so high-energy gym/running contexts never select slow ballads), CLAP/BPM transition compatibility (22%), novelty with recent-play cooldown (12%), and real-time **Like / Skip** online learning.
-- **3-Segment LAION-CLAP Embeddings & 98×98 Segment-Aware Handoff Matrix (`music_ai.py`, `evidence/music_compatibility_matrix.json`):** Encodes 3 structural segments per track (Intro / Verse / Chorus = **294 512-D audio vectors**) on the Pi 4B and computes outgoing-chorus → incoming-intro transition compatibility blended with BPM ratio and spectral smoothness.
-- **4-Core Acoustic Feature & 64-Bar Waveform Extraction (`scripts/analyze_audio_features.py`, `scripts/extract_waveforms.py`):** Measures real BPM, RMS energy, spectral centroid, and 64-bar loudness waveforms across all 98 local MP3s on Raspberry Pi 4B (`evidence/measured_audio_features.json`, `evidence/track_waveforms.json`).
-- **Vocal-Safe Warm Dip Handoff & 3.2–5.8 s Adaptive Crossfades (`core.js`, `server.js`, `player.js`):** Smoothly yields the outgoing vocal track before lifting the incoming intro to prevent vocal/chord clashes, with automatic `Beat-Matched Mix` when BPMs align (±5%) and Beat/Bar-aligned exit windows (capped at 1.2 s).
-- **Verified MV/Live Intro Skip Cues & Loudness Normalization (`player.js`, `catalog_30_shortlist.json`):** ReplayGain-style RMS normalization, extended 75 s quiet-intro detection, plus verified skip cues across 19 tracks with MV dialogue or concert intros.
-- **Apple Liquid Glass Mobile UI & Field Debug Console (`index.html`, `server.js`):** Real 64-bar acoustic waveform scrubber, dynamic mood artwork, one-tap User A/B profile switch, fast offline AI DJ (0.3 s EN CLAP match + async Ollama `qwen2.5:3b`/`1.5b` hot-switchable notes), 98-track Catalog Energy Map, ESP32-S3 live camera/mic debug proxy, and Raspberry Pi system monitor/service control with safe reboot & shutdown modals.
+- **Balanced 178-Song Dual Catalog (`catalog_180_full.json`, `catalog_30_shortlist.json`):** 100% locally playable balanced 6-cell (`style × energy`) catalog (178 tracks default on Pi 4, plus 98-track CN/EN subset), paired with 178 borderless 400×400 offline album covers (`samples/artwork/`) and a 64 MB on-demand LRU RAM audio cache with a live Dev Lab toggle (`64 MB LRU` ↔ `Preload All 178 MP3s`).
+- **Multi-Feature Recommendation with Context-Energy Mismatch Guard (`core.js`, `recommender.js`):** Scores candidates on listener preference (36%), context energy fit (30%, across the 5-scene ladder `quiet_indoor 0.22 → outdoor_park 0.45 → campus 0.56 → outdoor_street 0.68 → gym 0.88`, with extreme-mismatch protection), CLAP/BPM transition compatibility (22%), novelty with recent-play cooldown (12%), and toggleable **Like / Dislike** online learning.
+- **3-Segment LAION-CLAP Embeddings & Segment-Aware Handoff Matrix (`music_ai.py`, `evidence/music_compatibility_matrix.json`):** Encodes 3 structural segments per track (Intro / Verse / Chorus) on the Pi 4B and computes outgoing-chorus → incoming-intro transition compatibility blended with BPM ratio and spectral smoothness.
+- **4-Core Acoustic Feature & 64-Bar Waveform Extraction (`scripts/analyze_audio_features.py`, `scripts/extract_waveforms.py`):** Measures real BPM, RMS energy, spectral centroid, and 64-bar loudness waveforms across all local MP3s (`evidence/measured_audio_features.json`, `evidence/track_waveforms.json`).
+- **Vocal-Safe Warm Dip Handoff & 3.2–5.8 s Adaptive Crossfades (`core.js`, `server.js`, `player.js`):** Smoothly yields the outgoing vocal track before lifting the incoming intro to prevent vocal/chord clashes, with automatic `Beat-Matched Mix` when BPMs align (±5%), `auto` Smart Entry Cues, and a **Liquid Glass** crossfade progress pill.
+- **Apple Music Dark Liquid Glass UI & Two-Phone Field Demo Console (`index.html`, `server.js`):** Mood-reactive ambient backdrop, real album art + 64-bar waveform scrubber, collapsible **AI DJ** and **Playing Next** drawers (split-pane on desktop, compact mini-player on mobile/foldables), minimalist topbar Dev Lab toggle (plus `#dev` direct URL hash for second-phone monitoring), **Hold Auto-Switch**, **Reset Session**, **Live Pipeline Log**, ESP32 live cam/mic proxy, and Pi system monitor with safe reboot & shutdown sheets.
 
 ---
 
@@ -140,7 +143,11 @@ Default address: `http://0.0.0.0:8765` (on Pi: `http://thomas-pi.local:8765/` or
 | `POST /trigger-edge-replay` | Replays saved ESP32 capture frames through live Pi multimodal inference |
 | `POST /profile` | Switch listener profile (`atmospheric` \| `energetic`) and/or `fade_mode` (`adaptive` \| `auto` \| ms) |
 | `POST /feedback` | Submit real-time `like` or `skip` feedback for a track |
-| `POST /catalog-mode` | Switch between `playable_10` and `shortlist_30` |
+| `POST /catalog-mode` | Switch between `playable_10`, `shortlist_30` (98 songs), and `shortlist_180` (178 songs) |
+| `POST /pi/audio-cache-mode` | Live toggle between `lru` (64 MB on-demand RAM cache) and `all` (preload all 178 MP3s) |
+| `POST /pi/hold-switch` | Lock/unlock automatic context-triggered track switching during filming |
+| `POST /recording/activate` | Start/stop live ESP32 capture + SigLIP-2/YAMNet inference pipeline from the browser |
+| `GET /recording/log` | Tail live `pipeline.log` from the active recording/inference session |
 | `POST /reset-learning` | Clear Like/Skip preference deltas for the active profile |
 | `GET /compare` | Compare Top-3 rankings for both listener profiles on the current context |
 | `POST /playback-ack` | Browser player posts scheduled/completed transition timings |
