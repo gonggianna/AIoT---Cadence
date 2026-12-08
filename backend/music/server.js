@@ -149,7 +149,10 @@ function createCadenceServer(options = {}) {
   }
 
   const profiles = options.profiles || loadJson('backend/music/profiles.json');
-  const contextMap = options.contextMap || loadJson('backend/music/context_map.json');
+  const configuredMap = options.contextMap || loadJson('backend/music/context_map.json');
+  const contextMap = process.env.CADENCE_SCENE_MODEL === 'siglip2'
+    ? { ...configuredMap, min_scene_score: 0 }
+    : configuredMap;
   let compatibilityMatrix = null;
   try {
     const compatPath = path.join(ROOT_DIR, 'evidence', 'music_compatibility_matrix.json');

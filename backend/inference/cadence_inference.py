@@ -29,10 +29,9 @@ class SessionState:
 
 SIGLIP_SCENES = {
     "quiet_indoor": {"siglip_text": "a quiet indoor room, bedroom, library, or study desk"},
-    "cafe_indoor": {"siglip_text": "a cozy indoor cafe, restaurant, or lounge"},
     "outdoor_park": {"siglip_text": "an outdoor park, forest path, trees, or green garden"},
     "outdoor_street": {"siglip_text": "an outdoor city street, sidewalk, crosswalk, or plaza"},
-    "gym": {"siglip_text": "a fitness gym, running track, or workout space"},
+    "campus": {"siglip_text": "a university campus courtyard, quad, or pedestrian path between academic buildings"},
 }
 
 
@@ -48,7 +47,8 @@ def parse_args(argv=None):
     parser.add_argument("--cache", type=Path, default=Path(".cadence-cache"))
     parser.add_argument("--threads", type=int, default=1)
     parser.add_argument("--audio-seconds", type=float, default=5.0)
-    parser.add_argument("--scene-threshold", type=float, default=0.45)
+    parser.add_argument("--scene-threshold", type=float,
+                        help="Override the default cutoff (0.45 for Places365, none for SigLIP 2).")
     parser.add_argument("--scene-persistence", type=int, default=2)
     parser.add_argument("--top-k", type=int, default=3)
     parser.add_argument("--post-url", type=str, default=None,
@@ -58,6 +58,8 @@ def parse_args(argv=None):
     args = parser.parse_args(argv)
     if args.scene_model == "places365" and args.places_weights is None:
         parser.error("--places-weights is required when --scene-model=places365")
+    if args.scene_threshold is None:
+        args.scene_threshold = 0.0 if args.scene_model == "siglip2" else 0.45
     if not 0 <= args.scene_threshold <= 1:
         parser.error("--scene-threshold must be between 0 and 1")
     if args.threads < 1 or args.scene_persistence < 1 or args.top_k < 1:

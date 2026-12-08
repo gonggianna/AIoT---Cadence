@@ -28,6 +28,10 @@ done
 
 export HOST="0.0.0.0"
 export PORT="$PORT"
+export CADENCE_SCENE_MODEL="${CADENCE_SCENE_MODEL:-$SCENE_MODEL}"
+if [[ "$MODE" == "live" ]]; then
+  export CADENCE_SCENE_MODEL="$SCENE_MODEL"
+fi
 export CATALOG_MODE="${CATALOG_MODE:-shortlist_30}"
 export CACHE_AUDIO_RAM="${CACHE_AUDIO_RAM:-1}"
 

@@ -97,7 +97,7 @@ class EdgeAIEngine:
             predictor = self.siglip_predictor or self.places_predictor
 
         t0 = time.perf_counter()
-        threshold = 0.20 if model_name == "siglip2" else self.args.scene_threshold
+        threshold = 0.0 if model_name == "siglip2" else self.args.scene_threshold
         scene = None
         if image_path and image_path.is_file() and predictor is not None:
             scene = predict_scene(image_path, predictor, threshold, scene_model=model_name)
