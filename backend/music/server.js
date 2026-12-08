@@ -229,42 +229,67 @@ function createCadenceServer(options = {}) {
   function stopRecording() {
     if (recording && recordingStatus.state !== 'stopping') {
       recordingStatus = { ...recordingStatus, state: 'stopping' };
-      recording.kill('SIGINT');
+      if (recordingStatus.mode === 'live' && recording.pid) {
+        try {
+          process.kill(-recording.pid, 'SIGINT');
+        } catch (error) {
+          if (error.code !== 'ESRCH') throw error;
+        }
+      } else {
+        recording.kill('SIGINT');
+      }
     }
   }
 
-  function startRecording() {
+  function startRecording(mode) {
     const venv = path.join(ROOT_DIR, '.venv', 'bin', 'python');
     const python = fs.existsSync(venv) ? venv : 'python3';
     const parent = path.join(ROOT_DIR, 'samples', 'live_capture');
     fs.mkdirSync(parent, { recursive: true });
-    const directory = fs.mkdtempSync(path.join(parent, 'pi_ui_'));
+    const isLive = mode === 'live';
+    const address = server.address();
+    const directory = fs.mkdtempSync(path.join(parent, isLive ? 'pi_live_ui_' : 'pi_ui_'));
     const session = path.relative(ROOT_DIR, directory).split(path.sep).join('/');
-    const log = fs.openSync(path.join(directory, 'capture.log'), 'a');
+    const logName = isLive ? 'pipeline.log' : 'capture.log';
+    const log = fs.openSync(path.join(directory, logName), 'a');
     let child;
     try {
-      child = spawn(python, [
+      const captureArgs = [
         'scripts/capture_esp32.py',
         '--esp-url', process.env.ESP_URL || 'http://192.168.4.1',
         '--session-id', path.basename(directory),
         '--media-dir', directory,
         '--jsonl-out', path.join(directory, 'sensor_log.jsonl'),
-      ], { cwd: ROOT_DIR, stdio: ['ignore', 'ignore', log] });
+      ];
+      child = isLive
+        ? spawn('bash', ['scripts/start_pi.sh', '--pipeline-only', '--siglip'], {
+          cwd: ROOT_DIR,
+          detached: true,
+          env: {
+            ...process.env,
+            PORT: String(address.port),
+            ESP_URL: process.env.ESP_URL || process.env.ESP32_URL || 'http://192.168.4.1',
+            SESSION_DIR: directory,
+            CAPTURE_SESSION_ID: path.basename(directory),
+          },
+          stdio: ['ignore', log, log],
+        })
+        : spawn(python, captureArgs, { cwd: ROOT_DIR, stdio: ['ignore', 'ignore', log] });
     } finally {
       fs.closeSync(log);
     }
     recording = child;
-    recordingStatus = { state: 'starting', session };
+    recordingStatus = { state: 'starting', session, mode };
     child.once('spawn', () => {
-      if (recordingStatus.state === 'starting') recordingStatus = { state: 'recording', session };
+      if (!isLive && recordingStatus.state === 'starting') recordingStatus = { ...recordingStatus, state: 'recording' };
     });
     let spawnError;
     child.once('error', error => { spawnError = error.message; });
-    child.once('close', (code, signal) => {
-      const stopped = recordingStatus.state === 'stopping' && (code === 0 || signal === 'SIGINT');
-      recordingStatus = spawnError || (!stopped && code !== 0)
-        ? { state: 'error', session, error: spawnError || 'Capture exited. Check capture.log in the session folder.' }
-        : { state: 'stopped', session };
+    child.once('close', (code) => {
+      const stopped = recordingStatus.state === 'stopping';
+      recordingStatus = spawnError || (!stopped && (isLive || code !== 0))
+        ? { state: 'error', session, mode, error: spawnError || `Capture exited. Check ${logName} in the session folder.` }
+        : { state: 'stopped', session, mode };
       recording = null;
     });
   }
@@ -274,20 +299,24 @@ function createCadenceServer(options = {}) {
     const pathname = urlObj.pathname;
 
     if (pathname === '/recording' && req.method === 'GET') {
-      return sendJson(res, 200, recordingStatus);
+      return sendJson(res, 200, { ...recordingStatus, cliLive: process.env.CADENCE_CLI_LIVE === '1' });
     }
 
-    if (req.method === 'POST' && ['/recording/start', '/recording/stop'].includes(pathname)) {
+    if (req.method === 'POST' && ['/recording/start', '/recording/activate', '/recording/stop'].includes(pathname)) {
       if (req.headers['x-cadence-recording'] !== '1') {
         return sendJson(res, 403, { error: 'Use the Cadence recording controls.' });
       }
       if (pathname.endsWith('/stop')) {
         stopRecording();
-      } else if (recording) {
-        return sendJson(res, 409, { error: 'A recording is already active.' });
+      } else if (recording || process.env.CADENCE_CLI_LIVE === '1') {
+        return sendJson(res, 409, { error: 'Cadence is already using the sensors.' });
       } else {
         try {
-          startRecording();
+          const mode = pathname.endsWith('/activate') ? 'live' : 'capture';
+          if (mode === 'live' && process.platform !== 'linux') {
+            return sendJson(res, 501, { error: 'Browser activation requires the Cadence server on the Pi.' });
+          }
+          startRecording(mode);
         } catch (error) {
           return sendJson(res, 500, { error: error.message });
         }
@@ -512,7 +541,19 @@ function createCadenceServer(options = {}) {
     if (req.method === 'POST' && pathname === '/context-update') {
       try {
         const body = await readJsonBody(req);
-        const result = recommender.processContextUpdate(body);
+        const browserLive = recording && recordingStatus.mode === 'live'
+          && body?.session_id === path.basename(recordingStatus.session);
+        const priorMap = recommender.contextMap;
+        let result;
+        try {
+          if (browserLive) recommender.contextMap = { ...priorMap, min_scene_score: 0 };
+          result = recommender.processContextUpdate(body);
+        } finally {
+          recommender.contextMap = priorMap;
+        }
+        if (browserLive && result.accepted && recordingStatus.state === 'starting') {
+          recordingStatus = { ...recordingStatus, state: 'recording' };
+        }
         broadcast('context_update', {
           context: body,
           state: recommender.getState(),

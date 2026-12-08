@@ -1376,6 +1376,7 @@
           </div>
 
           <div class="dj-input-row">
+            <button type="button" id="cadence-activate" class="btn-dark" disabled>Activate Cadence</button>
             <button type="button" id="recording-start" class="btn-dark" disabled>Start recording</button>
             <button type="button" id="recording-stop" class="btn-dark" disabled>Stop recording</button>
           </div>
@@ -1478,6 +1479,7 @@
 
   <script>
     (() => {
+      const activate = document.getElementById('cadence-activate');
       const start = document.getElementById('recording-start');
       const stop = document.getElementById('recording-stop');
       const status = document.getElementById('recording-status');
@@ -1487,7 +1489,7 @@
       async function update(action) {
         if (pending) return;
         pending = true;
-        if (action) start.disabled = stop.disabled = true;
+        if (action) activate.disabled = start.disabled = stop.disabled = true;
         try {
           const response = await fetch(action ? '/recording/' + action : '/recording', action
             ? { method: 'POST', headers: { 'X-Cadence-Recording': '1' } }
@@ -1498,17 +1500,21 @@
           }
           const data = await response.json();
           const active = ['starting', 'recording', 'stopping'].includes(data.state);
-          start.disabled = active;
+          activate.disabled = start.disabled = active || data.cliLive;
           stop.disabled = !active || data.state === 'stopping';
-          const message = [labels[data.state], data.session, data.error].filter(Boolean).join(' · ');
+          stop.textContent = data.mode === 'live' ? 'Stop Cadence' : 'Stop recording';
+          const liveLabels = { starting: 'Starting live inference. Wait for the first context update.', recording: 'Cadence is live. Tap Play in the player to listen.', stopped: 'Cadence stopped', error: 'Live pipeline failed' };
+          const label = data.cliLive ? 'Cadence is running from the terminal' : (data.mode === 'live' && liveLabels[data.state]) || labels[data.state];
+          const message = [label, data.session, data.error].filter(Boolean).join(' · ');
           if (status.textContent !== message) status.textContent = message;
         } catch (error) {
-          start.disabled = stop.disabled = true;
+          activate.disabled = start.disabled = stop.disabled = true;
           status.textContent = error.message;
         } finally {
           pending = false;
         }
       }
+      activate.addEventListener('click', () => update('activate'));
       start.addEventListener('click', () => update('start'));
       stop.addEventListener('click', () => update('stop'));
       const drawer = document.getElementById('drawer-esp32');

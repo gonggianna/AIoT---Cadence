@@ -25,6 +25,9 @@ Use this section when bringing the pre-configured **Raspberry Pi 4B (`thomas-pi`
 2. Check the 3 green health LEDs at the top (`Pi 4B Thermal & Load`, `Charles · Sensing :8766`, `Thomas · Music AI :8767`) and the 8 GB RAM bar (~53.5% used / 3.5+ GB free).
 3. Expand **`📡 ESP32-S3 Sensor & Live Feed Debug`** (port 80 via Pi proxy):
    - Tap **Check** to ping `GET http://192.168.4.1/health` and inspect latency + camera/mic status.
+   - With the regular `cadence-music` service running, tap **Activate Cadence** to start live capture, SigLIP 2 + YAMNet inference, and context-driven recommendations. Wait for the first context update, then tap **Play** on the playback device to enable audio.
+   - Tap **Stop Cadence** to stop sensing and inference while leaving the site available. **Start recording** remains available for raw sensor capture when Cadence is stopped.
+   - Browser activation uses the Pi's existing Python environment and model cache. If activation fails, inspect `pipeline.log` in the displayed session folder.
    - Tap **📷 Grab Snapshot** or **▶ Auto-Refresh (2s)** to view live ESP32 camera frames.
    - Tap **🎙️ Record & Play Mic** to capture `/mic.wav`, play it on your phone, and verify the peak level bar.
 4. Expand **`🖥️ Raspberry Pi System Monitor & Control`** to check Wi-Fi SSID/IP, power/throttling (`0x0 · Healthy`), ARM clock/temp, 64 GB microSD space, individual service **Restart** buttons, **Free Ollama RAM**, live `journalctl` logs, and **Safe Reboot**.
