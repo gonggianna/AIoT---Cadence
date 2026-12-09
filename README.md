@@ -12,24 +12,24 @@ For step-by-step installation and Raspberry Pi 4B deployment instructions from s
 
 ```text
 +--------------------------------------+
-|  1. Wearable Hardware (Gianna)     |  Wi-Fi AP: "Cadence-Media" (192.168.4.1)
+|  1. Wearable Hardware (Gianna)       |  Wi-Fi AP: "Cadence-Media" (192.168.4.1)
 |  Seeed XIAO ESP32-S3 Sense           |  GET /health, /snapshot.jpg, /mic.wav
 |  (CadenceMedia.ino)                  |
 +------------------+-------------------+
-                   |  scripts/capture_esp32.py
+                   |  scripts/capture_esp32.py (Thomas)
                    v  (sensor_sample.schema.json JSONL)
 +-------------------------------------------------------------------------+
 |  2. Raspberry Pi 4B (8 GB) Edge Compute Node (192.168.4.10 / .local)    |
 |                                                                         |
 |  [Charles — Sensing AI]            [Thomas — Edge Music Engine]         |
-|  · SigLIP-2 (5-scene ladder)        · Node.js HTTP + SSE Server (:8765) |
-|    + Places365 + YAMNet v1          · 178-Song Balanced Catalog +       |
-|  · Persistence filter                 64 MB LRU RAM Cache (toggleable)  |
-|    (stable -> candidate -> confirmed) · 3-Segment LAION-CLAP & Matrix   |
-|                                     · Offline Ollama qwen2.5:3b / 1.5b  |
-|                                     · Multi-feature + Context Guard     |
+|  · SigLIP-2 (5-scene ladder)       · Node.js HTTP + SSE Server (:8765)  |
+|    + Places365 + YAMNet v1         · 178-Song Balanced Catalog +        |
+|  · Persistence filter                64 MB LRU RAM Cache (toggleable)   |
+|    (stable -> candidate ->           · 3-Segment LAION-CLAP & Matrix    |
+|     confirmed)                     · Offline Ollama qwen2.5:3b / 1.5b   |
+|                                    · Multi-feature + Context Guard      |
 +-----------------------------------+-------------------------------------+
-                                    |  HTTP + SSE (Wi-Fi LAN)
+                                    |  HTTP + SSE (Wi-Fi LAN · Thomas)
                                     v  (crossfade_command.schema.json)
 +-------------------------------------------------------------------------+
 |  3. Mobile Browser Player & Control UI (Thomas · index.html)            |
@@ -37,7 +37,7 @@ For step-by-step installation and Raspberry Pi 4B deployment instructions from s
 |  · Web Audio playback + 64-bar real acoustic waveform + Liquid Glass    |
 |    crossfade progress pill + Vocal-safe Warm Dip / Beat-Matched Mix     |
 |  · Collapsible AI DJ & Playing Next drawers (iPhone / Foldable / Web)   |
-|  · Two-phone live demo support: Player on Phone A, `#dev` on Phone B    |
+|  · Two-phone live demo support: Player on Phone A, #dev on Phone B      |
 |  · Dev Lab: 178-track Energy Map, Hold Auto-Switch, Reset, ESP32 & Pi   |
 +-------------------------------------------------------------------------+
 ```
